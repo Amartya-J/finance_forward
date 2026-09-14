@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Finance Forward",
+    "slug": "finance-forward",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": { "backgroundColor": "#0f172a" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.financeforward.mobile" },
+    "android": { "package": "com.financeforward.mobile" }
+  }
+}

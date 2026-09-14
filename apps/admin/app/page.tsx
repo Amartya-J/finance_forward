@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function HomePage() { return <main className="shell"><nav className="nav"><Link className="brand" href="/">Finance Forward</Link><div className="navlinks"><Link href="/privacy">Privacy</Link><Link href="/admin">Admin</Link></div></nav><section className="hero"><span className="eyebrow">OPERATIONS CONSOLE</span><h1>Make every financial decision feel forward.</h1><p className="lede">The Finance Forward admin workspace is being prepared. Use the dashboard to review product health and support workflows.</p></section></main>; }

@@ -1,0 +1,7 @@
+-- Seed data is intentionally opt-in: the migration creates an empty production-safe database.
+-- To create a local demo, sign up through Supabase Auth, then replace USER_ID below with that id.
+-- insert into public.accounts (user_id, name, type, institution, current_balance)
+-- values ('00000000-0000-0000-0000-000000000000', 'Everyday checking', 'checking', 'Demo Bank', 1250.00);
+-- insert into public.transactions (user_id, account_id, amount, type, category, description, occurred_on)
+-- select '00000000-0000-0000-0000-000000000000', id, 42.50, 'expense', 'food', 'Demo lunch', current_date
+-- from public.accounts where user_id = '00000000-0000-0000-0000-000000000000' limit 1;

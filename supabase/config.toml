@@ -1,0 +1,7 @@
+project_id = "finance-forward"
+[db]
+major_version = 15
+[auth]
+site_url = "http://localhost:8081"
+[storage]
+enabled = true
