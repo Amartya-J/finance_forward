@@ -3,7 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "main": "expo/AppEntry.js",
-  "scripts": { "dev": "expo start", "typecheck": "tsc --noEmit" },
+  "scripts": {
+    "dev": "expo start",
+    "ios": "expo run:ios",
+    "ios:prebuild": "expo prebuild --platform ios",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@finance-forward/shared": "0.1.0",
     "@react-navigation/native": "^6.1.18",

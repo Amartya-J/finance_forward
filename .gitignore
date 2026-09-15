@@ -4,10 +4,14 @@ node_modules/
 out/
 dist/
 coverage/
+apps/mobile/ios/
+apps/mobile/android/
+apps/admin/.next/
+supabase/.temp/
 .env
 .env.local
 .env.*.local
-supabase/.temp/
+!.env.example
 *.log
 .DS_Store
 npm-debug.log*

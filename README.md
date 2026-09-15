@@ -26,6 +26,32 @@ Finance Forward is a privacy-first personal finance workspace: an Expo mobile cl
    npm run dev --workspace apps/admin
    ```
 
+### Open the mobile app in Xcode
+
+The mobile app uses Expo's managed workflow. The native `ios/` project is generated
+locally from `app.json` so generated build files and machine-specific signing
+settings are not committed to the repository.
+
+1. Install Node 20+, npm 10+, Xcode, and CocoaPods.
+2. Install dependencies from the repository root with `npm install`.
+3. Generate the native iOS project:
+
+   ```sh
+   npm run ios:prebuild --workspace apps/mobile
+   ```
+
+4. Open the generated workspace in Xcode:
+
+   ```sh
+   open apps/mobile/ios/FinanceForward.xcworkspace
+   ```
+
+5. Select an iPhone Simulator or a signed development team, then press Run.
+
+For a normal Expo development session, use `npm run ios --workspace apps/mobile`.
+The generated `apps/mobile/ios` directory is intentionally ignored; rerun
+prebuild after changing native configuration in `app.json`.
+
 To run the local database, install the [Supabase CLI](https://supabase.com/docs/guides/cli), run `supabase start`, then `supabase db reset`. The migration creates the schema, policies, and private receipt storage bucket; `supabase/seed.sql` adds safe demo data.
 
 ## Checks
