@@ -4,9 +4,9 @@ Finance Forward is a privacy-first personal finance workspace: an Expo mobile cl
 
 ## Repository layout
 
-- `apps/mobile` — Expo + React Native TypeScript app with authentication and tab navigation placeholders.
-- `apps/admin` — Next.js App Router admin shell (`/admin`) and public privacy page (`/privacy`).
-- `packages/shared` — shared domain types and display constants.
+- `apps/mobile` — Expo + React Native TypeScript member experience with a demo auth flow, dashboard, budget/debt/savings/bills tools, learning hub, community, resources, ambassador portal, and settings. The five-tab experience is backed by local mock data and is ready for Supabase repositories to be wired in.
+- `apps/admin` — Next.js App Router operations console (`/admin`) with mock metrics, activity, and navigable CMS, workshops, users, donations, notifications, moderation, and analytics sections. Public privacy page remains at `/privacy`.
+- `packages/shared` — shared domain types, display constants, and safe demo fixtures used by both clients.
 - `supabase` — database migration, RLS policies, storage setup, and local seed data.
 
 ## Getting started
@@ -60,3 +60,7 @@ To run the local database, install the [Supabase CLI](https://supabase.com/docs/
 - `npm run lint` and `npm run build` run the corresponding workspace checks.
 
 This repository contains no credentials. Keep production keys in your deployment secret manager.
+
+## Current MVP scope
+
+Both apps run without credentials in demo mode. The mobile auth screen intentionally signs in locally, while the data layer uses typed fixtures in `packages/shared`; these are the seams for Supabase Auth, Postgres queries, and realtime community features. The admin routes similarly show realistic operational states without exposing member data. Replace fixtures with repository calls after configuring the Supabase environment variables.
