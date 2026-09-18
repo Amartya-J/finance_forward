@@ -4,12 +4,12 @@ A free app for financial education and practical money tools for single mothers 
 
 ## Download the project
 
-**Easiest way:** open [Finance Forward on GitHub](https://github.com/Amartya-J/Finance_Forward), choose **Code → Download ZIP**, and extract the folder. Open a terminal in the extracted folder.
+**Easiest way:** open [Finance Forward on GitHub](https://github.com/Amartya-J/useless_repo), choose **Code → Download ZIP**, and extract the folder. Open a terminal in the extracted folder.
 
 **Using Git:**
 
 ```sh
-git clone https://github.com/Amartya-J/Finance_Forward.git
+git clone https://github.com/Amartya-J/useless_repo.git Finance_Forward
 cd Finance_Forward
 ```
 
