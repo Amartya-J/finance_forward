@@ -83,10 +83,12 @@ Set your Expo project ID in `apps/mobile/.env` using `.env.example` as a templat
 
 ## Connect the live backend
 
+Finance Forward now has a provisioned Supabase backend. See [the live project and configuration status](docs/live-backend.md). The original development machine is connected; fresh downloads use the demo until environment files are supplied.
+
 1. Create a Supabase project. Apply migrations and seed content using the Supabase CLI; see [backend setup](docs/backend.md).
 2. Copy `apps/mobile/.env.example` to `apps/mobile/.env`, and `apps/admin/.env.example` to `apps/admin/.env.local`.
 3. Fill the public project URL and anon key. Keep the service role key exclusively on servers. Never add it to an `EXPO_PUBLIC_` or `NEXT_PUBLIC_` variable.
-4. Enable email auth and Google OAuth in Supabase. Configure redirect allowlists for your real app scheme and browser URL. Set up the Google OAuth client in its provider console.
+4. Configure an SMTP sender for public signup emails and redirect allowlists for your real app scheme and browser URL. Google login is optional: configure its OAuth client in Google and Supabase, then set `EXPO_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
 5. Create the first administrator through the Supabase dashboard and assign its profile role there. Signing up must not grant administrator access.
 6. Configure the Expo project and notification credentials. Supply your actual privacy and support URLs before distribution.
 

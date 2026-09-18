@@ -2,6 +2,8 @@
 
 Finance Forward is completely free. There is no payment provider, checkout, donation ledger, payment status, or payment secret configuration. All workshops use free registration.
 
+The hosted backend is now provisioned. See [live backend status](live-backend.md) for the project, completed integration checks, local configuration, and remaining email/OAuth setup.
+
 ## Local setup and deployment
 
 Install the Supabase CLI and Docker to run the full local stack, then run from the repository root:
@@ -13,7 +15,7 @@ supabase functions serve --env-file supabase/.env.local
 node supabase/tests/rls.mjs
 ```
 
-The standalone SQL harness requires the root development dependency `@electric-sql/pglite`. It creates in-memory Postgres with minimal Supabase auth/storage stubs, applies all three real migrations and seed, and exercises real Postgres grants, RLS, and RPCs. It omits only `create extension pgcrypto` because PGlite already provides `gen_random_uuid`. It does not substitute for testing GoTrue, PostgREST, real object storage, Edge runtime, email, OAuth, or Expo delivery.
+The standalone SQL harness requires the root development dependency `@electric-sql/pglite`. It creates in-memory Postgres with minimal Supabase auth/storage stubs, applies all four real migrations and seed, and exercises real Postgres grants, RLS, and RPCs. It omits only `create extension pgcrypto` because PGlite already provides `gen_random_uuid`. It does not substitute for testing GoTrue, PostgREST, real object storage, Edge runtime, email, OAuth, or Expo delivery.
 
 For hosted deployment:
 
@@ -114,7 +116,7 @@ Clients record video opens and brochure link opens. These counts represent uniqu
 
 ## Verification
 
-`node supabase/tests/rls.mjs` passes against all three migrations and seed in PGlite. Coverage includes role escalation, owner isolation, free RSVP and own cancellation, narrow progress grants, invalid/missing lessons, malformed quiz keys/options, partial and correct grading, retry idempotency, staff-only certifications, milestone awards, unpublished analytics rejection, per-user/day deduplication, admin-only analytics reads, report visibility, anonymous RPC denial, and account-deletion cascades. A live Supabase stack and Edge functions have not been run by this harness; the release checks below remain required.
+`node supabase/tests/rls.mjs` passes against all four migrations and seed in PGlite. Coverage includes role escalation, owner isolation, free RSVP and own cancellation, narrow progress grants, invalid/missing lessons, malformed quiz keys/options, partial and correct grading, retry idempotency, staff-only certifications, milestone awards, unpublished analytics rejection, per-user/day deduplication, admin-only analytics reads, report visibility, anonymous RPC denial, and account-deletion cascades. A live Supabase stack and Edge functions have not been run by this harness; the release checks below remain required.
 
 ## Edge functions
 

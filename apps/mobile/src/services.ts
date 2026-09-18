@@ -9,6 +9,8 @@ import Constants from "expo-constants";
 import { AppState, Platform } from "react-native";
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+export const googleLoginEnabled =
+  process.env.EXPO_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 // Chunk sessions to stay below native keychain value limits, including OAuth tokens.
 const secureStorage = {
   async getItem(key: string) {

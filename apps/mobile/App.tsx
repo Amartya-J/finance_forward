@@ -20,6 +20,7 @@ import {
   disableNotifications,
   enableNotifications,
   googleLogin,
+  googleLoginEnabled,
   openUrl,
   remind,
   supabase,
@@ -244,8 +245,8 @@ function Screen() {
             {input("email", t("Email", "Correo electrónico"))}
             <Field
               label={t(
-                "Password (8+ characters)",
-                "Contraseña (8+ caracteres)",
+                "Password (10+ characters)",
+                "Contraseña (10+ caracteres)",
               )}
               value={f("password")}
               onChange={(v) => setForm((o) => ({ ...o, password: v }))}
@@ -275,11 +276,16 @@ function Screen() {
               )}
               onPress={() =>
                 run(async () => {
-                  if (!f("email").includes("@") || f("password").length < 8)
+                  if (
+                    !f("email").includes("@") ||
+                    (authMode === "signup"
+                      ? f("password").length < 10
+                      : !f("password"))
+                  )
                     throw new Error(
                       t(
-                        "Enter an email and a password of at least 8 characters.",
-                        "Ingresa un correo y una contraseña de al menos 8 caracteres.",
+                        "Enter an email and password. New passwords need at least 10 characters.",
+                        "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
                       ),
                     );
                   const result =
@@ -310,12 +316,14 @@ function Screen() {
                 })
               }
             />
-            <Button
-              disabled={busy || !supabase}
-              secondary
-              label={t("Continue with Google", "Continuar con Google")}
-              onPress={() => run(googleLogin)}
-            />
+            {googleLoginEnabled && (
+              <Button
+                disabled={busy || !supabase}
+                secondary
+                label={t("Continue with Google", "Continuar con Google")}
+                onPress={() => run(googleLogin)}
+              />
+            )}
             {!supabase && (
               <Body>
                 {t(

@@ -14,10 +14,10 @@ Verified locally on September 17, 2026.
 
 ## Requires external setup and verification
 
-The app is ready to run locally as a demo. It has not been deployed to a production Supabase project or submitted to either app store.
+On September 18, 2026, the live Supabase project was provisioned, all four migrations applied, and both Edge Functions deployed. Live integration tests passed for password sign-in, profile/role protection, private data isolation, free RSVP, grading, Storage ownership, and authenticated account deletion with cleanup. Browser checks also passed for participant login and persisted database writes, administrator login, and immediate API denial after role revocation. All disposable accounts and content were removed. See [live backend status](live-backend.md). Neither native app has been submitted to a store.
 
-- Provision Supabase, configure auth/OAuth and redirects, apply migrations, set server credentials, and deploy the Edge Functions.
-- Exercise the full live stack with real test accounts, including access denial after role revocation, signup email, Google login, account deletion, storage uploads, and opt-in push delivery.
+- Configure custom SMTP for public signup emails, optional Google OAuth, and production URLs.
+- Verify delivery to real email inboxes and opt-in native push delivery.
 - Build signed native apps with Expo/EAS. JavaScript exports are not signed installable applications and do not replace physical-device testing of maps, keychain storage, notifications, and accessibility.
 - Replace demonstration media, workshop venues and resource listings with approved content.
 - Finalize the privacy policy, support contact, branding, and store disclosures; test on TestFlight and Android internal distribution before publication.
