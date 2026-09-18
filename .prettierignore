@@ -1,0 +1,7 @@
+node_modules
+.next
+.next-dev
+.expo
+dist
+package-lock.json
+apps/admin/next-env.d.ts

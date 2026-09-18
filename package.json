@@ -1,0 +1,27 @@
+{
+  "name": "finance-forward",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace=@finance-forward/admin",
+    "admin": "npm run dev --workspace=@finance-forward/admin",
+    "mobile": "npm run start --workspace=@finance-forward/mobile",
+    "build": "npm run build --workspace=@finance-forward/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --experimental-strip-types --test packages/shared/src/*.test.ts tests/*.test.ts && node supabase/tests/rls.mjs",
+    "test:ui": "node tests/smoke.mjs",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,json}\" \"tests/*.{ts,mjs}\" \"*.{md,json}\" \"docs/*.md\""
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@playwright/test": "^1.63.0",
+    "prettier": "^3.9.8"
+  }
+}
