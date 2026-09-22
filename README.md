@@ -108,6 +108,8 @@ See [validation results and remaining launch steps](docs/validation.md). The sou
 
 See [release checklist](docs/release.md) for device testing and store submission. External account setup, device notifications, and store submission require the project owner's service accounts and credentials; a successful local build does not establish these integrations are live.
 
+For iOS, use the [App Store submission packet](docs/app-store/submission.md), listing metadata, and `npm run ios:release-check`. Production builds reject incomplete live configuration and exclude demo entry points. Apple/Expo signing, public email delivery, finalized privacy/support pages, approved content, and TestFlight verification remain required.
+
 ## Data and calculations
 
 Sample courses and resources are demonstration content, not vetted service listings. Replace and review them before launch. The payoff calculator is an estimate with fixed interest rates, monthly compounding, and a fixed payment budget; it excludes fees and lender-specific rounding rules.

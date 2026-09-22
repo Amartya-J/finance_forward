@@ -90,6 +90,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
       "ambassador_certifications",
       "user_badges",
       "notifications",
+      "community_blocks",
     ];
     const results = await Promise.all(
       tables.map(async (t) => {
@@ -125,8 +126,9 @@ export function Provider({ children }: { children: React.ReactNode }) {
           const s = JSON.parse(raw);
           if (s.version === 1) {
             setData(restoreData(s.data));
-            if (s.active) setLanguageState(s.language || "en");
-            if (s.active) {
+            if (s.active && process.env.EXPO_PUBLIC_APP_MODE !== "production")
+              setLanguageState(s.language || "en");
+            if (s.active && process.env.EXPO_PUBLIC_APP_MODE !== "production") {
               demoRef.current = true;
               setDemo(true);
               setProfile(s.profile);
@@ -164,6 +166,8 @@ export function Provider({ children }: { children: React.ReactNode }) {
       ).catch((e) => setError(e.message));
   }, [data, profile, language, demo, ready]);
   async function startDemo(role: "mom" | "ambassador" = "mom") {
+    if (process.env.EXPO_PUBLIC_APP_MODE === "production")
+      throw new Error("Demo mode is unavailable in the store build.");
     loadVersion.current++;
     const raw = await AsyncStorage.getItem(KEY);
     let saved = null;

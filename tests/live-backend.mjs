@@ -188,6 +188,82 @@ try {
   );
   assert((Array.isArray(completion) ? completion[0] : completion).completed_at);
   console.log("PASS live lesson progress and server-graded completion");
+  const post = ok(
+    await a.client
+      .from("forum_posts")
+      .insert({
+        user_id: a.id,
+        title: "Disposable review test",
+        body: "A post awaiting review",
+      })
+      .select()
+      .single(),
+    "Queue community post",
+  );
+  assert.equal(post.hidden, true);
+  assert.equal(
+    ok(
+      await b.client.from("forum_posts").select("id").eq("id", post.id),
+      "Hidden before approval",
+    ).length,
+    0,
+  );
+  ok(
+    await admin
+      .from("forum_posts")
+      .update({ hidden: false, flagged: false })
+      .eq("id", post.id),
+    "Approve test post",
+  );
+  assert.equal(
+    ok(
+      await b.client.from("forum_posts").select("id").eq("id", post.id),
+      "Visible after approval",
+    ).length,
+    1,
+  );
+  ok(
+    await b.client.from("community_blocks").insert({ blocked_user_id: a.id }),
+    "Block test author",
+  );
+  assert.equal(
+    ok(
+      await b.client.from("forum_posts").select("id").eq("id", post.id),
+      "Blocked author hidden",
+    ).length,
+    0,
+  );
+  ok(
+    await b.client
+      .from("community_blocks")
+      .delete()
+      .eq("blocked_user_id", a.id),
+    "Unblock author",
+  );
+  assert.equal(
+    ok(
+      await b.client.from("forum_posts").select("id").eq("id", post.id),
+      "Unblocked author visible",
+    ).length,
+    1,
+  );
+  ok(
+    await a.client
+      .from("forum_posts")
+      .update({ body: "Edited review test" })
+      .eq("id", post.id),
+    "Queue edited content",
+  );
+  assert.equal(
+    ok(
+      await b.client.from("forum_posts").select("id").eq("id", post.id),
+      "Edit hidden pending review",
+    ).length,
+    0,
+  );
+  console.log(
+    "PASS live pre-publication moderation, edits, user blocking and unblocking",
+  );
   const avatar = `${a.id}/integration.png`;
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV9sAAAAASUVORK5CYII=",
@@ -218,6 +294,44 @@ try {
       await page.goto(process.env.MOBILE_URL || "http://localhost:8081", {
         timeout: 120000,
       });
+      if (process.env.FF_TEST_RECOVERY === "1") {
+        const recovery = ok(
+          await admin.auth.admin.generateLink({
+            type: "recovery",
+            email: a.email,
+          }),
+          "Generate disposable recovery code",
+        );
+        const newPassword = randomUUID() + "aA1!";
+        await page
+          .getByRole("button", { name: "Forgot password?", exact: true })
+          .click();
+        await page.getByLabel("Recovery email", { exact: true }).fill(a.email);
+        await page
+          .getByLabel("Recovery code", { exact: true })
+          .fill(recovery.properties.email_otp);
+        await page
+          .getByLabel("New password (10+ characters)", { exact: true })
+          .fill(newPassword);
+        await page
+          .getByRole("button", { name: "Save new password", exact: true })
+          .click();
+        await expect(
+          page.getByText("Welcome back", { exact: true }),
+        ).toBeVisible({ timeout: 30000 });
+        const renewed = ok(
+          await a.client.auth.signInWithPassword({
+            email: a.email,
+            password: newPassword,
+          }),
+          "Verify recovered password",
+        );
+        a.password = newPassword;
+        a.token = renewed.session.access_token;
+        console.log(
+          "PASS in-app recovery code and password change (delivery bypassed for disposable test)",
+        );
+      }
       await page.getByLabel("Email", { exact: true }).fill(a.email);
       await page
         .getByLabel("Password (10+ characters)", { exact: true })

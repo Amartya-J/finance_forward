@@ -1,0 +1,16 @@
+{
+  "name": "Finance Forward",
+  "subtitle": "Build confidence with money",
+  "primaryCategory": "FINANCE",
+  "secondaryCategory": "EDUCATION",
+  "price": "Free",
+  "promotionalText": "Take small steps toward your financial goals with budgeting tools, guided lessons, savings goals, and community support. All features are free.",
+  "description": "Finance Forward helps single mothers build practical money skills at their own pace.\n\nPlan your month\nTrack income and expenses, set savings goals, estimate a debt payoff plan, and organize bill reminders.\n\nLearn step by step\nRead guided lessons, check your understanding with quizzes, and track your learning progress.\n\nFind community\nExplore free workshops and local resources in supported Texas cities. Ask questions and share progress in a moderated community, with reporting and user blocking.\n\nAlways free\nNo subscriptions, purchases, or bank connections are required. English and Spanish interfaces are available.\n\nFinancial tools use the information you enter. Debt payoff estimates exclude lender fees and lender-specific rules. Educational content is for general learning.\n\nAn account and internet connection are required for live features. Workshop availability and community resources vary by city.",
+  "keywords": "budget,savings,money,education,mothers,community,workshops,debt,financial literacy",
+  "version": "1.0.0",
+  "copyright": "REQUIRED: year and verified legal rights holder",
+  "supportUrl": "REQUIRED: finalized public HTTPS support page",
+  "privacyPolicyUrl": "REQUIRED: finalized public HTTPS privacy policy",
+  "reviewContact": "REQUIRED: account owner's App Review contact details",
+  "reviewAccount": "REQUIRED: dedicated member account; never provide the owner administrator account"
+}

@@ -2,6 +2,12 @@
 
 Verified locally on September 17, 2026.
 
+## iOS preparation — September 21, 2026
+
+Expo Doctor passed all 18 checks. TypeScript and 10 unit tests passed, as did the database security suite. The fifth migration adds private blocking lists and pre-publication review for member posts/edits; it was deployed and verified against the live database. Browser checks verified the password-recovery code flow using a disposable generated token, participant writes, admin role revocation, and existing demo workflows. This does not verify email delivery: custom SMTP is still missing and Supabase refused the recovery template without it.
+
+An isolated Expo iOS prebuild succeeded. The iOS icon is 1024×1024 without an alpha channel; tracking is disabled in the app privacy manifest, and the unused Face ID permission is removed. This is native project generation, not a compiled, signed, or device-tested archive. Production configuration and `npm run ios:release-check` intentionally fail until the remaining settings and [release evidence](app-store/readiness.json) are supplied. No App Store submission has been made.
+
 ## Passed
 
 - TypeScript checking for both application workspaces.

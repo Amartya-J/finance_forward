@@ -1,4 +1,12 @@
 import type { ExpoConfig } from "expo/config";
+const { releaseProblems } = require("./release-config.cjs");
+if (process.env.EAS_BUILD_PROFILE === "production") {
+  const problems: string[] = releaseProblems(process.env);
+  if (problems.length)
+    throw new Error(
+      `iOS release configuration is incomplete:\n${problems.join("\n")}`,
+    );
+}
 const config: ExpoConfig = {
   name: "Finance Forward",
   slug: "finance-forward",
@@ -13,9 +21,17 @@ const config: ExpoConfig = {
     backgroundColor: "#163F35",
   },
   ios: {
+    icon: "../../brand/icon-ios.png",
     bundleIdentifier: "org.financeforward.mobile",
     supportsTablet: true,
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      CFBundleLocalizations: ["en", "es"],
+    },
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyTrackingDomains: [],
+    },
   },
   android: {
     package: "org.financeforward.mobile",
@@ -28,7 +44,7 @@ const config: ExpoConfig = {
     "expo-localization",
     "expo-web-browser",
     "expo-notifications",
-    "expo-secure-store",
+    ["expo-secure-store", { faceIDPermission: false }],
   ],
   extra: { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } },
   web: { bundler: "metro" },

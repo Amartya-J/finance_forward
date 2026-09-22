@@ -15,7 +15,7 @@ supabase functions serve --env-file supabase/.env.local
 node supabase/tests/rls.mjs
 ```
 
-The standalone SQL harness requires the root development dependency `@electric-sql/pglite`. It creates in-memory Postgres with minimal Supabase auth/storage stubs, applies all four real migrations and seed, and exercises real Postgres grants, RLS, and RPCs. It omits only `create extension pgcrypto` because PGlite already provides `gen_random_uuid`. It does not substitute for testing GoTrue, PostgREST, real object storage, Edge runtime, email, OAuth, or Expo delivery.
+The standalone SQL harness requires the root development dependency `@electric-sql/pglite`. It creates in-memory Postgres with minimal Supabase auth/storage stubs, applies all five real migrations and seed, and exercises real Postgres grants, RLS, and RPCs. It omits only `create extension pgcrypto` because PGlite already provides `gen_random_uuid`. It does not substitute for testing GoTrue, PostgREST, real object storage, Edge runtime, email, OAuth, or Expo delivery.
 
 For hosted deployment:
 
@@ -116,7 +116,7 @@ Clients record video opens and brochure link opens. These counts represent uniqu
 
 ## Verification
 
-`node supabase/tests/rls.mjs` passes against all four migrations and seed in PGlite. Coverage includes role escalation, owner isolation, free RSVP and own cancellation, narrow progress grants, invalid/missing lessons, malformed quiz keys/options, partial and correct grading, retry idempotency, staff-only certifications, milestone awards, unpublished analytics rejection, per-user/day deduplication, admin-only analytics reads, report visibility, anonymous RPC denial, and account-deletion cascades. A live Supabase stack and Edge functions have not been run by this harness; the release checks below remain required.
+`node supabase/tests/rls.mjs` passes against all five migrations and seed in PGlite. Coverage includes role escalation, owner isolation, free RSVP and own cancellation, narrow progress grants, invalid/missing lessons, malformed quiz keys/options, partial and correct grading, retry idempotency, staff-only certifications, milestone awards, unpublished analytics rejection, per-user/day deduplication, admin-only analytics reads, report visibility, anonymous RPC denial, and account-deletion cascades. A live Supabase stack and Edge functions have not been run by this harness; the release checks below remain required.
 
 ## Edge functions
 
@@ -133,3 +133,9 @@ Public buckets `videos` (100 MiB MP4/WebM), `brochures` (20 MiB PDF), and `avata
 Production release still requires a live Supabase migration run, Auth/OAuth testing, native signup/login/deletion tests, actual Storage MIME/size checks, and Expo device delivery/receipt verification. Set quotas, abuse controls, monitoring, backup retention, and a recovery process. SQL tests do not test concurrency across separate database connections; the database uniqueness constraints enforce duplicate registration safety.
 
 Implementation references: [Supabase function authentication](https://supabase.com/docs/guides/functions/auth), [verified getUser calls](https://supabase.com/docs/reference/javascript/auth-getuser), and [function configuration](https://supabase.com/docs/guides/functions/function-configuration).
+
+## iOS community safeguards
+
+Migration 5 adds private `community_blocks` rows. Restrictive read policies hide blocked authors in posts and replies. Members can insert and delete only their own block records. New and edited member content is hidden and flagged for staff review before publication; the existing moderation RPC or gated admin dashboard approves it. Staff-authored content bypasses this queue. The participant UI includes reply reports, author blocking, and Settings unblock controls. Operators must staff the moderation queue and publish a support contact before release.
+
+Password recovery uses the code in `supabase/templates/recovery.html` and `verifyOtp(type: recovery)` followed by `updateUser`. The live template could not be applied until custom SMTP is configured. Keep `EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED=false` until actual email delivery and the code flow are verified; production builds require it enabled.

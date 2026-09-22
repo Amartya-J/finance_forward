@@ -41,6 +41,7 @@ export const tables = [
   "badges",
   "user_badges",
   "notifications",
+  "community_blocks",
 ] as const;
 export type Table = (typeof tables)[number];
 export type Data = Record<Table, Row[]>;

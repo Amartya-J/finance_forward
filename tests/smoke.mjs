@@ -91,10 +91,21 @@ try {
     page.getByText("Our browser test win", { exact: true }),
   ).toBeVisible();
   console.log("PASS community post");
+  await page.getByRole("button", { name: "Block author", exact: true }).click();
+  await expect(
+    page.getByText("Small steps count / Cada paso cuenta", { exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("tab", { name: "More", exact: true }).click();
   await page
     .getByRole("button", { name: /Your profile & preferences/ })
     .click();
+  await page
+    .getByRole("button", { name: "Unblock account 1", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Unblock account 1", exact: true }),
+  ).toHaveCount(0);
+  console.log("PASS community block and unblock controls");
   await page.getByRole("button", { name: "Español", exact: true }).click();
   await expect(
     page.getByRole("tab", { name: "Inicio", exact: true }),

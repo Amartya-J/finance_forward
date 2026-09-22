@@ -2,6 +2,8 @@
 
 All app features and workshops are free. There is no payment integration.
 
+Start with the [iOS submission packet](app-store/submission.md), listing metadata, and evidence checklist. `npm run ios:release-check` reports blockers; a failed check means the app must not be represented as ready for submission.
+
 ## Service setup
 
 - Create Supabase, Expo/EAS, Vercel, and store developer accounts owned by Finance Forward.

@@ -57,7 +57,12 @@ function Screen() {
     [filter, setFilter] = useState(""),
     [map, setMap] = useState(false),
     [strategy, setStrategy] = useState<"snowball" | "avalanche">("snowball"),
-    [confirmDelete, setConfirmDelete] = useState(false);
+    [confirmDelete, setConfirmDelete] = useState(false),
+    [recovering, setRecovering] = useState(false),
+    [recoveryEmail, setRecoveryEmail] = useState(""),
+    [recoveryCode, setRecoveryCode] = useState(""),
+    [recoveryPassword, setRecoveryPassword] = useState(""),
+    [recoveryVerified, setRecoveryVerified] = useState(false);
   useEffect(() => {
     setForm({});
     setSelected(null);
@@ -162,6 +167,125 @@ function Screen() {
       />
     </Card>
   ) : null;
+  if (recovering)
+    return (
+      <SafeAreaView style={s.page}>
+        <ScrollView
+          contentContainerStyle={s.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Heading>
+            {t("Reset your password", "Restablece tu contraseña")}
+          </Heading>
+          <Body>
+            {t(
+              "Request a code, then enter the code from your email and a new password. Never share the code with anyone.",
+              "Solicita un código y luego ingresa el código del correo y una contraseña nueva. No compartas el código con nadie.",
+            )}
+          </Body>
+          {error}
+          <Field
+            label={t("Recovery email", "Correo de recuperación")}
+            value={recoveryEmail}
+            onChange={setRecoveryEmail}
+          />
+          <Button
+            disabled={busy || recoveryVerified}
+            label={t("Send recovery code", "Enviar código de recuperación")}
+            onPress={() =>
+              run(async () => {
+                if (!recoveryEmail.includes("@"))
+                  throw new Error(
+                    t(
+                      "Enter your account email.",
+                      "Ingresa el correo de tu cuenta.",
+                    ),
+                  );
+                const r = await supabase!.auth.resetPasswordForEmail(
+                  recoveryEmail.trim(),
+                );
+                if (r.error) throw r.error;
+                setNotice(
+                  t(
+                    "If this account exists, a recovery code has been sent. Check your inbox and spam folder.",
+                    "Si la cuenta existe, se envió un código. Revisa tu correo y la carpeta de spam.",
+                  ),
+                );
+              })
+            }
+          />
+          <Field
+            label={t("Recovery code", "Código de recuperación")}
+            value={recoveryCode}
+            onChange={setRecoveryCode}
+            numeric
+          />
+          <Field
+            label={t(
+              "New password (10+ characters)",
+              "Contraseña nueva (10+ caracteres)",
+            )}
+            value={recoveryPassword}
+            onChange={setRecoveryPassword}
+            secure
+          />
+          <Button
+            disabled={busy}
+            label={t("Save new password", "Guardar contraseña nueva")}
+            onPress={() =>
+              run(async () => {
+                if (recoveryPassword.length < 10)
+                  throw new Error(
+                    t(
+                      "Use at least 10 characters.",
+                      "Usa al menos 10 caracteres.",
+                    ),
+                  );
+                if (!recoveryVerified) {
+                  const verified = await supabase!.auth.verifyOtp({
+                    email: recoveryEmail.trim(),
+                    token: recoveryCode.trim(),
+                    type: "recovery",
+                  });
+                  if (verified.error) throw verified.error;
+                  setRecoveryVerified(true);
+                }
+                const updated = await supabase!.auth.updateUser({
+                  password: recoveryPassword,
+                });
+                if (updated.error) throw updated.error;
+                await supabase!.auth.signOut();
+                setRecovering(false);
+                setRecoveryCode("");
+                setRecoveryPassword("");
+                setRecoveryVerified(false);
+                setNotice(
+                  t(
+                    "Password updated. Sign in with your new password.",
+                    "Contraseña actualizada. Inicia sesión con tu contraseña nueva.",
+                  ),
+                );
+              })
+            }
+          />
+          {notice && <Body>{notice}</Body>}
+          <Button
+            secondary
+            disabled={busy}
+            label={t("Back to sign in", "Volver a iniciar sesión")}
+            onPress={() =>
+              run(async () => {
+                if (recoveryVerified) await supabase!.auth.signOut();
+                setRecovering(false);
+                setRecoveryVerified(false);
+                setRecoveryCode("");
+                setRecoveryPassword("");
+              })
+            }
+          />
+        </ScrollView>
+      </SafeAreaView>
+    );
   if (!profile)
     return (
       <SafeAreaView style={s.page}>
@@ -209,26 +333,28 @@ function Screen() {
             </Text>
           </View>
           {error}
-          <Card>
-            <Heading>{t("Come as you are", "Ven tal como eres")}</Heading>
-            <Body>
-              {t(
-                "Explore with sample data. Your progress is saved on this device.",
-                "Explora con datos de ejemplo. Tu progreso se guarda en este dispositivo.",
-              )}
-            </Body>
-            <Button
-              disabled={busy}
-              label={t("Explore the demo →", "Explorar la demo →")}
-              onPress={() => run(() => st.startDemo())}
-            />
-            <Button
-              disabled={busy}
-              secondary
-              label={t("Explore ambassador demo", "Demo de embajadora")}
-              onPress={() => run(() => st.startDemo("ambassador"))}
-            />
-          </Card>
+          {process.env.EXPO_PUBLIC_APP_MODE !== "production" && (
+            <Card>
+              <Heading>{t("Come as you are", "Ven tal como eres")}</Heading>
+              <Body>
+                {t(
+                  "Explore with sample data. Your progress is saved on this device.",
+                  "Explora con datos de ejemplo. Tu progreso se guarda en este dispositivo.",
+                )}
+              </Body>
+              <Button
+                disabled={busy}
+                label={t("Explore the demo →", "Explorar la demo →")}
+                onPress={() => run(() => st.startDemo())}
+              />
+              <Button
+                disabled={busy}
+                secondary
+                label={t("Explore ambassador demo", "Demo de embajadora")}
+                onPress={() => run(() => st.startDemo("ambassador"))}
+              />
+            </Card>
+          )}
           <Card>
             <Pills
               values={["login", "signup"]}
@@ -316,6 +442,20 @@ function Screen() {
                 })
               }
             />
+            {supabase &&
+              process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED === "true" && (
+                <Button
+                  secondary
+                  disabled={busy}
+                  label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
+                  onPress={() => {
+                    setRecoveryEmail(f("email"));
+                    setRecovering(true);
+                    setNotice("");
+                    st.setError("");
+                  }}
+                />
+              )}
             {googleLoginEnabled && (
               <Button
                 disabled={busy || !supabase}
@@ -333,6 +473,24 @@ function Screen() {
               </Body>
             )}
             {notice && <Body>{notice}</Body>}
+            {process.env.EXPO_PUBLIC_PRIVACY_URL && (
+              <Button
+                secondary
+                label={t("Privacy policy", "Política de privacidad")}
+                onPress={() =>
+                  run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
+                }
+              />
+            )}
+            {process.env.EXPO_PUBLIC_SUPPORT_URL && (
+              <Button
+                secondary
+                label={t("Contact support", "Contactar soporte")}
+                onPress={() =>
+                  run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
+                }
+              />
+            )}
           </Card>
         </ScrollView>
       </SafeAreaView>
@@ -1349,6 +1507,12 @@ function Screen() {
                     <Heading>
                       {t("Your voice matters", "Tu voz importa")}
                     </Heading>
+                    <Body>
+                      {t(
+                        "Be kind. No harassment, threats, scams, or private information about others. New posts and replies are reviewed before publication. Report harmful content or block its author.",
+                        "Sé amable. No publiques acoso, amenazas, estafas ni información privada de otras personas. Las publicaciones y respuestas nuevas se revisan antes de publicarse. Reporta contenido dañino o bloquea a su autor.",
+                      )}
+                    </Body>
                     {input(
                       "title",
                       t(
@@ -1388,13 +1552,26 @@ function Screen() {
                   </Card>
                   {data.forum_posts
                     .filter(
-                      (p) => !p.hidden && (!filter || p.category === filter),
+                      (p) =>
+                        (!p.hidden || p.user_id === profile.id) &&
+                        !data.community_blocks.some(
+                          (b) => b.blocked_user_id === p.user_id,
+                        ) &&
+                        (!filter || p.category === filter),
                     )
                     .map((p) => (
                       <Card key={p.id}>
                         <Text style={s.label}>{p.category}</Text>
                         <Heading>{p.title}</Heading>
                         <Body>{p.body}</Body>
+                        {p.hidden && (
+                          <Body>
+                            {t(
+                              "Not public · awaiting moderation",
+                              "No es pública · pendiente de moderación",
+                            )}
+                          </Body>
+                        )}
                         <View style={s.row}>
                           <Button
                             secondary
@@ -1425,7 +1602,14 @@ function Screen() {
                           )}
                         </View>
                         {data.forum_comments
-                          .filter((c) => c.post_id === p.id && !c.hidden)
+                          .filter(
+                            (c) =>
+                              c.post_id === p.id &&
+                              (!c.hidden || c.user_id === profile.id) &&
+                              !data.community_blocks.some(
+                                (b) => b.blocked_user_id === c.user_id,
+                              ),
+                          )
                           .map((c) => (
                             <View
                               key={c.id}
@@ -1436,6 +1620,61 @@ function Screen() {
                               }}
                             >
                               <Body>{c.body}</Body>
+                              {c.hidden && (
+                                <Body>
+                                  {t(
+                                    "Not public · awaiting moderation",
+                                    "No es pública · pendiente de moderación",
+                                  )}
+                                </Body>
+                              )}
+                              {c.user_id !== profile.id && (
+                                <>
+                                  <Button
+                                    secondary
+                                    disabled={busy}
+                                    label={t(
+                                      "Report reply",
+                                      "Reportar respuesta",
+                                    )}
+                                    onPress={() =>
+                                      run(async () => {
+                                        if (!demo) {
+                                          const r = await supabase!.rpc(
+                                            "report_forum",
+                                            {
+                                              target_id: c.id,
+                                              is_comment: true,
+                                            },
+                                          );
+                                          if (r.error) throw r.error;
+                                        }
+                                        setNotice(
+                                          t(
+                                            "Reply reported for review.",
+                                            "Respuesta reportada para revisión.",
+                                          ),
+                                        );
+                                      })
+                                    }
+                                  />
+                                  <Button
+                                    secondary
+                                    disabled={busy}
+                                    label={t(
+                                      "Block reply author",
+                                      "Bloquear autor de respuesta",
+                                    )}
+                                    onPress={() =>
+                                      run(async () => {
+                                        await st.save("community_blocks", {
+                                          blocked_user_id: c.user_id,
+                                        });
+                                      })
+                                    }
+                                  />
+                                </>
+                              )}
                             </View>
                           ))}
                         {input(
@@ -1444,7 +1683,7 @@ function Screen() {
                         )}
                         <Button
                           secondary
-                          disabled={busy}
+                          disabled={busy || p.hidden}
                           label={t("Reply", "Responder")}
                           onPress={() =>
                             run(async () => {
@@ -1462,6 +1701,20 @@ function Screen() {
                             })
                           }
                         />
+                        {p.user_id !== profile.id && (
+                          <Button
+                            secondary
+                            disabled={busy}
+                            label={t("Block author", "Bloquear autor")}
+                            onPress={() =>
+                              run(async () => {
+                                await st.save("community_blocks", {
+                                  blocked_user_id: p.user_id,
+                                });
+                              })
+                            }
+                          />
+                        )}
                         {p.user_id !== profile.id && (
                           <Button
                             secondary
@@ -1949,6 +2202,44 @@ function Screen() {
                     })
                   }
                 />
+                <Button
+                  secondary
+                  label={t("Contact support", "Contactar soporte")}
+                  onPress={() =>
+                    run(async () => {
+                      const url = process.env.EXPO_PUBLIC_SUPPORT_URL;
+                      if (!url)
+                        throw new Error(
+                          t(
+                            "Support is not configured in this development build.",
+                            "El soporte no está configurado en esta versión de desarrollo.",
+                          ),
+                        );
+                      await openUrl(url);
+                    })
+                  }
+                />
+                {data.community_blocks.length > 0 && (
+                  <>
+                    <Heading>
+                      {t("Blocked accounts", "Cuentas bloqueadas")}
+                    </Heading>
+                    {data.community_blocks.map((b, i) => (
+                      <Button
+                        key={b.id}
+                        secondary
+                        disabled={busy}
+                        label={t(
+                          `Unblock account ${i + 1}`,
+                          `Desbloquear cuenta ${i + 1}`,
+                        )}
+                        onPress={() =>
+                          run(() => st.remove("community_blocks", b.id))
+                        }
+                      />
+                    ))}
+                  </>
+                )}
                 <Button
                   secondary
                   disabled={busy}

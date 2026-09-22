@@ -3,7 +3,17 @@
   "build": {
     "development": { "developmentClient": true, "distribution": "internal" },
     "preview": { "distribution": "internal" },
-    "production": { "autoIncrement": true }
+    "simulator": { "distribution": "internal", "ios": { "simulator": true } },
+    "production": {
+      "distribution": "store",
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_APP_MODE": "production",
+        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "false"
+      },
+      "ios": { "image": "macos-sequoia-15.6-xcode-26.2" }
+    }
   },
   "submit": { "production": {} }
 }

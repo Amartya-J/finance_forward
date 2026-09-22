@@ -8,7 +8,7 @@ Provisioned September 18, 2026 on the free plan.
 - [Supabase dashboard](https://supabase.com/dashboard/project/zxbipjvcppmbteqlyirw)
 - API endpoint: `https://zxbipjvcppmbteqlyirw.supabase.co`
 
-All four migrations are applied. Database tables, row-level access policies, storage buckets, badge definitions, and the authenticated `delete-account` and `admin-push` Edge Functions are deployed. Fictional workshops and sample content have not been seeded into the live project.
+All five migrations are applied, including the September 21 community review queue and private blocking lists. Database tables, row-level access policies, storage buckets, badge definitions, and the authenticated `delete-account` and `admin-push` Edge Functions are deployed. Fictional workshops and sample content have not been seeded into the live project.
 
 On the development machine, `apps/mobile/.env` and `apps/admin/.env.local` connect the apps to this project. Both files are ignored by Git. The service-role key exists only in the admin server environment. A fresh clone still defaults to the demo until its own environment files are configured.
 
@@ -30,7 +30,7 @@ Run `npm run backend:deploy`. It uses the official Supabase CLI pinned to 2.117.
 - Google login needs a Google OAuth client and secret. Its button is hidden until the provider is configured and `EXPO_PUBLIC_GOOGLE_AUTH_ENABLED=true` is set.
 - Auth redirects currently allow localhost ports 8081, 8083, 3000, and the native `financeforward://auth/callback` scheme. Add the final hosted origins before distribution. Edge Function CORS permits those three localhost origins; native requests without an Origin are supported.
 - Device push delivery needs an Expo project and native notification credentials. The deployed notification function enforces the caller's live administrator role.
-- An owner administrator needs a verified owner email/account. Public signup cannot create administrator privileges.
+- The owner administrator account is provisioned. Public signup cannot create administrator privileges.
 - Publish approved learning content and actual workshops using the live dashboard. Review privacy/support information before public release.
 
 The backend deployment does not publish the web frontend or generate signed native app packages.

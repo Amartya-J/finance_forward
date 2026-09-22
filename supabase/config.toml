@@ -15,6 +15,9 @@ sql_paths = ["./seed.sql"]
 enabled = true
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["financeforward://auth/callback"]
+[auth.email.template.recovery]
+subject = "Finance Forward password recovery"
+content_path = "./supabase/templates/recovery.html"
 [functions.delete-account]
 verify_jwt = true
 [functions.admin-push]
