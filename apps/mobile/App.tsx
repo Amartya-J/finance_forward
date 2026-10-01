@@ -595,6 +595,22 @@ function Screen() {
                 )}
               </Body>
               <View style={s.hero}>
+                <View style={[s.row, { justifyContent: "space-between" }]}>
+                  <Ionicons
+                    name="wallet-outline"
+                    size={25}
+                    color={colors.leaf}
+                  />
+                  <Text
+                    style={{
+                      color: colors.leaf,
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {t("YOUR MONTHLY PICTURE", "TU RESUMEN DEL MES")}
+                  </Text>
+                </View>
                 <Text
                   style={{
                     color: colors.leaf,
@@ -608,6 +624,37 @@ function Screen() {
                   )}
                 </Text>
                 <Text style={s.stat}>{cash(income - expenses)}</Text>
+                <View
+                  accessibilityRole="progressbar"
+                  accessibilityLabel={t(
+                    "Expenses as a share of income",
+                    "Gastos como parte de los ingresos",
+                  )}
+                  accessibilityValue={{
+                    min: 0,
+                    max: 100,
+                    now:
+                      income > 0
+                        ? Math.min(100, Math.round((expenses / income) * 100))
+                        : 0,
+                  }}
+                  style={{
+                    height: 8,
+                    borderRadius: 8,
+                    backgroundColor: "#517365",
+                    overflow: "hidden",
+                  }}
+                >
+                  <View
+                    style={{
+                      width:
+                        `${income > 0 ? Math.min(100, Math.round((expenses / income) * 100)) : 0}%` as `${number}%`,
+                      height: "100%",
+                      borderRadius: 8,
+                      backgroundColor: colors.leaf,
+                    }}
+                  />
+                </View>
                 <View style={[s.row, { justifyContent: "space-between" }]}>
                   <Text style={{ color: "white" }}>
                     {t("Income", "Ingresos")} {cash(income)}
@@ -651,6 +698,28 @@ function Screen() {
                     </View>
                   </Card>
                 </View>
+              </View>
+              <View
+                style={[
+                  s.row,
+                  { justifyContent: "space-between", marginTop: 8 },
+                ]}
+              >
+                <View>
+                  <Text
+                    style={[s.label, { color: colors.green, letterSpacing: 1 }]}
+                  >
+                    {t("KEEP GOING", "SIGUE ADELANTE")}
+                  </Text>
+                  <Heading>
+                    {t("A good next step", "Un buen siguiente paso")}
+                  </Heading>
+                </View>
+                <Ionicons
+                  name="sparkles-outline"
+                  size={25}
+                  color={colors.green}
+                />
               </View>
               <Card>
                 <Heading>

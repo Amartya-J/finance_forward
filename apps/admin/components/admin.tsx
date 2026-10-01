@@ -564,8 +564,19 @@ export default function Admin() {
               </button>
             </div>
           )}
-          <div className="page-heading">
+          <div
+            className={
+              section === "Overview"
+                ? "page-heading overview-heading"
+                : "page-heading"
+            }
+          >
             <div>
+              <span className="page-eyebrow">
+                {section === "Overview"
+                  ? "COMMUNITY AT A GLANCE"
+                  : "FINANCE FORWARD / WORKSPACE"}
+              </span>
               <h1>
                 {section === "Overview"
                   ? "Making progress, together."
@@ -595,6 +606,21 @@ export default function Admin() {
           </div>
           {section === "Overview" ? (
             <>
+              <div className="overview-intro" aria-label="Workspace focus">
+                <span className="overview-intro-icon">
+                  <SvgIcon name="leaf" size={22} />
+                </span>
+                <div>
+                  <strong>Every small step adds up.</strong>
+                  <span>
+                    Track learning, participation, and the people your work
+                    reaches.
+                  </span>
+                </div>
+                <button onClick={() => navigate("People")}>
+                  View people <SvgIcon name="arrow" size={16} />
+                </button>
+              </div>
               <div className="stats">
                 {[
                   [

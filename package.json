@@ -20,7 +20,8 @@
     "test:live": "node tests/live-backend.mjs",
     "backend:deploy": "node scripts/deploy-backend.mjs",
     "ios:release-check": "node scripts/ios-release-check.mjs",
-    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,json}\" \"tests/*.{ts,mjs}\" \"*.{md,json}\" \"docs/*.md\""
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,json}\" \"tests/*.{ts,mjs}\" \"*.{md,json}\" \"docs/*.md\"",
+    "test:admin:live": "node tests/admin-live.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",

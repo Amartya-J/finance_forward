@@ -1430,3 +1430,179 @@ h3 {
     min-width: 440px;
   }
 }
+
+/* Editorial workspace refresh */
+:root {
+  --cream: #f4f3ea;
+  --ink: #193a30;
+  --muted: #4e6156;
+  --green: #1d4839;
+  --line: #dbe2d5;
+  --white: #fffefa;
+}
+body {
+  font-size: 15px;
+}
+.sidebar {
+  background: #173b31;
+}
+.brand {
+  margin-bottom: 44px;
+}
+.nav-item {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.nav-item.active {
+  background: #d9e9c4;
+  color: #173b31;
+}
+.topbar {
+  background: var(--white);
+}
+.demo-banner {
+  background: #e9eedf;
+  border-color: #d7e2c9;
+  border-radius: 11px;
+}
+main {
+  padding-top: 32px;
+}
+.page-eyebrow {
+  display: block;
+  margin-bottom: 11px;
+  color: #51765c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+.page-heading {
+  margin-bottom: 24px;
+}
+.page-heading h1 {
+  font-size: clamp(29px, 3vw, 43px);
+  line-height: 1.14;
+  letter-spacing: -1.6px;
+}
+.page-heading p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.primary {
+  background: #1d4839;
+  border-color: #1d4839;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.overview-intro {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 17px 20px;
+  margin-bottom: 20px;
+  border-radius: 13px;
+  background: #dce9d0;
+  color: #1d4839;
+}
+.overview-intro-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  background: #f5f9ed;
+}
+.overview-intro > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.4;
+}
+.overview-intro strong {
+  font:
+    700 16px Manrope,
+    sans-serif;
+}
+.overview-intro > div > span {
+  font-size: 13px;
+}
+.overview-intro button {
+  margin-left: auto;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: #1d4839;
+  font-weight: 700;
+}
+.stats {
+  gap: 14px;
+}
+.stat {
+  border-radius: 13px;
+  padding: 22px;
+  box-shadow: 0 3px 14px #233a2910;
+}
+.stat > div {
+  color: #38594a;
+  font-weight: 600;
+}
+.stat > div > span {
+  color: #3f7657;
+}
+.stat > strong {
+  font-size: 36px;
+  padding: 16px 0 7px;
+}
+.stat small {
+  color: #536a56;
+  line-height: 1.5;
+}
+.card {
+  border-radius: 14px;
+  box-shadow: 0 3px 14px #233a290b;
+}
+.card-heading h2 {
+  font-size: 18px;
+}
+.chart-card {
+  background: linear-gradient(180deg, #fffefa 0%, #fbfcf6 100%);
+}
+.city-card {
+  background: #fdfef8;
+}
+.workshop-art {
+  border-radius: 11px;
+}
+.workshop-preview {
+  border-radius: 11px;
+}
+@media (max-width: 700px) {
+  main {
+    padding-top: 20px;
+  }
+  .page-heading h1 {
+    font-size: 30px;
+  }
+  .overview-intro {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .overview-intro button {
+    margin-left: 59px;
+    padding: 3px 0;
+  }
+  .stat {
+    padding: 16px;
+  }
+  .stat > strong {
+    font-size: 29px;
+  }
+}

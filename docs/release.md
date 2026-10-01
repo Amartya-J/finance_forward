@@ -49,3 +49,5 @@ Store approval and external service provisioning are separate from local code co
 ## Web deployment
 
 Import the monorepo into Vercel and select `apps/admin` as the root directory. Supply the admin environment variables there, deploy a preview, test the admin role gate with a non-admin account, then configure the production domain. Verify the public `/privacy` URL without authentication.
+
+See [Admin production deployment](admin-deployment.md) for exact Vercel settings, environment variables, verification, and remaining dashboard steps.
