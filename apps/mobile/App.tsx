@@ -7,7 +7,10 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleSheet,
+  Switch,
   Text,
+  useWindowDimensions,
   View,
   KeyboardAvoidingView,
 } from "react-native";
@@ -37,7 +40,387 @@ import {
   Progress,
   styles as s,
 } from "./src/ui";
+
+const welcome = StyleSheet.create({
+  page: { flex: 1, backgroundColor: "#F3F5EE" },
+  content: {
+    width: "100%",
+    maxWidth: 1180,
+    alignSelf: "center",
+    paddingHorizontal: 24,
+    paddingTop: 22,
+    paddingBottom: 44,
+    gap: 28,
+  },
+  topbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 16,
+  },
+  brand: { flexDirection: "row", alignItems: "center", gap: 12 },
+  brandMark: {
+    width: 46,
+    height: 46,
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandMarkText: {
+    color: colors.secondary,
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: "800",
+    letterSpacing: -3,
+  },
+  brandName: {
+    color: colors.primary,
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+  brandCaption: {
+    color: "#526257",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginTop: 2,
+  },
+  language: {
+    minWidth: 72,
+    minHeight: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "#D7E0D4",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: "#FFFFFF",
+  },
+  languageText: { color: colors.primary, fontSize: 13, fontWeight: "800" },
+  columns: { flexDirection: "row", gap: 38, alignItems: "flex-start" },
+  stack: { flexDirection: "column", gap: 28 },
+  intro: { flex: 1, width: "100%", gap: 20 },
+  introWide: { paddingTop: 42 },
+  headline: {
+    color: colors.primary,
+    fontSize: 60,
+    lineHeight: 66,
+    fontWeight: "800",
+    letterSpacing: -2.6,
+  },
+  headlineSmall: { fontSize: 43, lineHeight: 49, letterSpacing: -1.9 },
+  introBody: { color: "#526257", fontSize: 17, lineHeight: 26, maxWidth: 530 },
+  promiseRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  promiseText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
+  journey: {
+    backgroundColor: colors.primary,
+    borderRadius: 22,
+    padding: 24,
+    gap: 22,
+    overflow: "hidden",
+  },
+  journeyTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  journeyTitle: {
+    color: colors.secondary,
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  journeySteps: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  journeyStep: { flex: 1, gap: 10 },
+  stepDot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "#7FA58B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepDotActive: {
+    backgroundColor: colors.secondary,
+    borderColor: colors.secondary,
+  },
+  stepNumber: { color: "#C7E1BB", fontSize: 11, fontWeight: "800" },
+  stepText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: "600",
+  },
+  demoArea: { gap: 10, paddingTop: 6 },
+  demoTitle: {
+    color: colors.primary,
+    fontSize: 20,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+  },
+  demoCopy: { color: "#526257", fontSize: 14, lineHeight: 21, marginBottom: 4 },
+  textLink: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  textLinkText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
+  authCard: {
+    width: "100%",
+    padding: 26,
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E1E9DE",
+    gap: 16,
+  },
+  authWide: { flex: 1, width: undefined, padding: 32 },
+  authTitle: {
+    color: colors.primary,
+    fontSize: 31,
+    fontWeight: "800",
+    letterSpacing: -1.2,
+  },
+  authDescription: {
+    color: "#526257",
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: -10,
+  },
+  footer: { color: "#63766A", fontSize: 12, textAlign: "center" },
+});
+
+const settingsStyles = StyleSheet.create({
+  hero: {
+    backgroundColor: colors.secondary,
+    borderRadius: 24,
+    padding: 24,
+    gap: 18,
+  },
+  heroTop: { flexDirection: "row", alignItems: "center", gap: 16 },
+  avatar: {
+    width: 58,
+    height: 58,
+    borderRadius: 19,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { color: colors.white, fontSize: 25, fontWeight: "800" },
+  heroName: { color: colors.primary, fontSize: 28, fontWeight: "800" },
+  heroMeta: { color: colors.muted, fontSize: 14, marginTop: 3 },
+  status: {
+    alignSelf: "flex-start",
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    backgroundColor: colors.white,
+  },
+  statusText: { color: colors.primary, fontSize: 12, fontWeight: "700" },
+  section: {
+    backgroundColor: colors.white,
+    borderRadius: 22,
+    padding: 22,
+    gap: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  sectionTitle: {
+    color: colors.primary,
+    fontSize: 22,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+  sectionIntro: { color: colors.muted, fontSize: 14, lineHeight: 21 },
+  fieldHint: {
+    color: colors.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: -11,
+  },
+  groupLabel: { color: colors.primary, fontSize: 14, fontWeight: "700" },
+  divider: { height: 1, backgroundColor: "#E7ECE3" },
+  listRow: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 8,
+  },
+  rowIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: "#E9F2DF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowContent: { flex: 1, gap: 3 },
+  rowTitle: { color: colors.ink, fontSize: 15, fontWeight: "700" },
+  rowDetail: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  dataCallout: {
+    gap: 6,
+  },
+  dataTitle: { color: colors.primary, fontSize: 15, fontWeight: "700" },
+  dataBody: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  danger: {
+    borderRadius: 14,
+    backgroundColor: "#FFF0EB",
+    padding: 16,
+    gap: 12,
+  },
+  dangerText: { color: "#8E3928", fontSize: 14, lineHeight: 21 },
+  dangerButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    backgroundColor: "#8E3928",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+  },
+  dangerButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
+});
+
+const homeStyles = StyleSheet.create({
+  intro: {
+    backgroundColor: colors.primary,
+    borderRadius: 30,
+    padding: 28,
+    gap: 18,
+    overflow: "hidden",
+  },
+  introTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  introIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: colors.secondary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  introTag: {
+    color: colors.secondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  introTitle: {
+    color: colors.white,
+    fontSize: 37,
+    lineHeight: 43,
+    fontWeight: "800",
+    letterSpacing: -1.5,
+  },
+  introCopy: { color: "#E2F1D4", fontSize: 16, lineHeight: 24 },
+  hero: {
+    backgroundColor: colors.white,
+    borderRadius: 28,
+    padding: 25,
+    gap: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  heroLabel: { color: colors.muted, fontSize: 13, fontWeight: "700" },
+  heroAmount: {
+    color: colors.primary,
+    fontSize: 43,
+    lineHeight: 49,
+    fontWeight: "800",
+    letterSpacing: -1.7,
+    fontVariant: ["tabular-nums"],
+  },
+  moneyBreakdown: { flexDirection: "row", gap: 12 },
+  moneyCell: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+    borderRadius: 16,
+    padding: 14,
+    gap: 4,
+  },
+  moneyCaption: { color: colors.muted, fontSize: 12, fontWeight: "600" },
+  moneyValue: { color: colors.ink, fontSize: 17, fontWeight: "800" },
+  feature: {
+    backgroundColor: colors.secondary,
+    borderRadius: 26,
+    padding: 24,
+    gap: 14,
+  },
+});
+
+function SettingsRow({
+  icon,
+  title,
+  detail,
+  onPress,
+  destructive = false,
+  disabled = false,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  title: string;
+  detail?: string;
+  onPress: () => void;
+  destructive?: boolean;
+  disabled?: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [
+        settingsStyles.listRow,
+        pressed && { opacity: 0.65 },
+        focused && { backgroundColor: "#E9F2DF", borderRadius: 12 },
+        disabled && { opacity: 0.5 },
+      ]}
+    >
+      <View
+        style={[
+          settingsStyles.rowIcon,
+          destructive && { backgroundColor: "#FFF0EB" },
+        ]}
+      >
+        <Ionicons
+          name={icon}
+          size={21}
+          color={destructive ? "#8E3928" : colors.primary}
+        />
+      </View>
+      <View style={settingsStyles.rowContent}>
+        <Text
+          style={[settingsStyles.rowTitle, destructive && { color: "#8E3928" }]}
+        >
+          {title}
+        </Text>
+        {detail && <Text style={settingsStyles.rowDetail}>{detail}</Text>}
+      </View>
+      {!disabled && (
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      )}
+    </Pressable>
+  );
+}
+
 function Screen() {
+  const { width } = useWindowDimensions();
+  const wideWelcome = width >= 900;
   const st = useStore();
   const { data, profile, language, demo } = st;
   const es = language === "es";
@@ -152,7 +535,7 @@ function Screen() {
   if (!st.ready)
     return (
       <View style={[s.page, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   const error = st.error ? (
@@ -288,210 +671,298 @@ function Screen() {
     );
   if (!profile)
     return (
-      <SafeAreaView style={s.page}>
+      <SafeAreaView style={welcome.page}>
         <StatusBar style="dark" />
         <ScrollView
-          contentContainerStyle={s.content}
+          contentContainerStyle={welcome.content}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={s.row}>
-            <View style={s.row}>
-              <Ionicons
-                name="trending-up-outline"
-                size={22}
-                color={colors.green}
-              />
-              <Text
-                style={[s.label, { color: colors.green, fontWeight: "700" }]}
-              >
-                Finance Forward
-              </Text>
+          <View style={welcome.topbar}>
+            <View style={welcome.brand}>
+              <View style={welcome.brandMark}>
+                <Text style={welcome.brandMarkText}>f.</Text>
+              </View>
+              <View>
+                <Text style={welcome.brandName}>Finance Forward</Text>
+                <Text style={welcome.brandCaption}>
+                  {t("MONEY, MADE POSSIBLE", "TU DINERO, TU FUTURO")}
+                </Text>
+              </View>
             </View>
-            <Button
-              label={es ? "EN" : "ES"}
-              secondary
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={es ? "English" : "Español"}
+              style={welcome.language}
               onPress={() => run(() => st.setLanguage(es ? "en" : "es"))}
-            />
+            >
+              <Ionicons name="globe-outline" size={18} color={colors.primary} />
+              <Text style={welcome.languageText}>{es ? "EN" : "ES"}</Text>
+            </Pressable>
           </View>
-          <View style={[s.hero, { paddingVertical: 40 }]}>
-            <Ionicons
-              name="trending-up-outline"
-              size={48}
-              color={colors.leaf}
-            />
-            <Text style={[s.title, { color: "white", fontSize: 42 }]}>
-              {t(
-                "A brighter future.\nOne step at a time.",
-                "Un futuro mejor.\nUn paso a la vez.",
-              )}
-            </Text>
-            <Text style={{ color: colors.leaf, fontSize: 17, lineHeight: 25 }}>
-              {t(
-                "Tools, knowledge, and a community that grows with you. Always free.",
-                "Herramientas, conocimientos y una comunidad que crece contigo. Siempre gratis.",
-              )}
-            </Text>
-          </View>
-          {error}
-          {process.env.EXPO_PUBLIC_APP_MODE !== "production" && (
-            <Card>
-              <Heading>{t("Come as you are", "Ven tal como eres")}</Heading>
-              <Body>
+          <View style={[welcome.columns, !wideWelcome && welcome.stack]}>
+            <View style={[welcome.intro, wideWelcome && welcome.introWide]}>
+              <Text
+                style={[
+                  welcome.headline,
+                  !wideWelcome && welcome.headlineSmall,
+                ]}
+              >
                 {t(
-                  "Explore with sample data. Your progress is saved on this device.",
-                  "Explora con datos de ejemplo. Tu progreso se guarda en este dispositivo.",
+                  "Make money moves\nthat feel like yours.",
+                  "Avanza con tu dinero\na tu manera.",
                 )}
-              </Body>
-              <Button
-                disabled={busy}
-                label={t("Explore the demo →", "Explorar la demo →")}
-                onPress={() => run(() => st.startDemo())}
-              />
-              <Button
-                disabled={busy}
-                secondary
-                label={t("Explore ambassador demo", "Demo de embajadora")}
-                onPress={() => run(() => st.startDemo("ambassador"))}
-              />
-            </Card>
-          )}
-          <Card>
-            <Pills
-              values={["login", "signup"]}
-              value={authMode}
-              onChange={setAuthMode}
-            />
-            <Heading>
-              {authMode === "login"
-                ? t("Welcome back", "Bienvenida de nuevo")
-                : t("Start your journey", "Comienza tu camino")}
-            </Heading>
-            {authMode === "signup" &&
-              input("name", t("Your name", "Tu nombre"))}
-            {input("email", t("Email", "Correo electrónico"))}
-            <Field
-              label={t(
-                "Password (10+ characters)",
-                "Contraseña (10+ caracteres)",
-              )}
-              value={f("password")}
-              onChange={(v) => setForm((o) => ({ ...o, password: v }))}
-              secure
-            />
-            {authMode === "signup" && (
-              <>
-                <Pills values={cities} value={city} onChange={setCity} />
-                <Pills
-                  values={["mom", "ambassador"]}
-                  value={f("role") || "mom"}
-                  onChange={(v) => setForm((o) => ({ ...o, role: v }))}
+              </Text>
+              <Text style={welcome.introBody}>
+                {t(
+                  "Practical tools, clear lessons, and a community in your corner. Take the next step at your own pace.",
+                  "Herramientas prácticas, lecciones claras y una comunidad que te acompaña. Avanza a tu propio ritmo.",
+                )}
+              </Text>
+              <View style={welcome.promiseRow}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={19}
+                  color={colors.primary}
                 />
-                <Body>
-                  {t(
-                    "Ambassador access requires team approval.",
-                    "El acceso de embajadora requiere aprobación del equipo.",
-                  )}
-                </Body>
-              </>
-            )}
-            <Button
-              disabled={busy || !supabase}
-              label={t(
-                authMode === "login" ? "Sign in" : "Create account",
-                authMode === "login" ? "Iniciar sesión" : "Crear cuenta",
+                <Text style={welcome.promiseText}>
+                  {t("Free to use. Always.", "Gratis. Siempre.")}
+                </Text>
+              </View>
+              <View style={welcome.journey}>
+                <View style={welcome.journeyTop}>
+                  <Text style={welcome.journeyTitle}>
+                    {t("Your next steps", "Tus próximos pasos")}
+                  </Text>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={20}
+                    color={colors.secondary}
+                  />
+                </View>
+                <View style={welcome.journeySteps}>
+                  {[
+                    t("Find your footing", "Empieza aquí"),
+                    t("Make a plan", "Haz un plan"),
+                    t("Move forward", "Sigue adelante"),
+                  ].map((label, i) => (
+                    <View key={i} style={welcome.journeyStep}>
+                      <View
+                        style={[
+                          welcome.stepDot,
+                          i === 0 && welcome.stepDotActive,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            welcome.stepNumber,
+                            i === 0 && { color: colors.primary },
+                          ]}
+                        >
+                          0{i + 1}
+                        </Text>
+                      </View>
+                      <Text style={welcome.stepText}>{label}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+              {process.env.EXPO_PUBLIC_APP_MODE !== "production" && (
+                <View style={welcome.demoArea}>
+                  <Text style={welcome.demoTitle}>
+                    {t(
+                      "Want to look around first?",
+                      "¿Quieres explorar primero?",
+                    )}
+                  </Text>
+                  <Text style={welcome.demoCopy}>
+                    {t(
+                      "Try sample data. Anything you do stays on this device.",
+                      "Prueba con datos de ejemplo. Todo se queda en este dispositivo.",
+                    )}
+                  </Text>
+                  <Button
+                    disabled={busy}
+                    label={t("Explore the demo →", "Explorar la demo →")}
+                    onPress={() => run(() => st.startDemo())}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={() => run(() => st.startDemo("ambassador"))}
+                    style={welcome.textLink}
+                  >
+                    <Text style={welcome.textLinkText}>
+                      {t(
+                        "Explore ambassador demo",
+                        "Explorar demo de embajadora",
+                      )}
+                    </Text>
+                    <Ionicons
+                      name="arrow-forward"
+                      size={16}
+                      color={colors.primary}
+                    />
+                  </Pressable>
+                </View>
               )}
-              onPress={() =>
-                run(async () => {
-                  if (
-                    !f("email").includes("@") ||
-                    (authMode === "signup"
-                      ? f("password").length < 10
-                      : !f("password"))
-                  )
-                    throw new Error(
-                      t(
-                        "Enter an email and password. New passwords need at least 10 characters.",
-                        "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
-                      ),
-                    );
-                  const result =
-                    authMode === "login"
-                      ? await supabase!.auth.signInWithPassword({
-                          email: f("email").trim(),
-                          password: f("password"),
-                        })
-                      : await supabase!.auth.signUp({
-                          email: f("email").trim(),
-                          password: f("password"),
-                          options: {
-                            data: {
-                              name: f("name"),
-                              city,
-                              requested_role: f("role") || "mom",
-                            },
-                          },
-                        });
-                  if (result.error) throw result.error;
-                  if (authMode === "signup")
-                    setNotice(
-                      t(
-                        "Check your email to confirm your account.",
-                        "Revisa tu correo para confirmar tu cuenta.",
-                      ),
-                    );
-                })
-              }
-            />
-            {supabase &&
-              process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED === "true" && (
-                <Button
-                  secondary
-                  disabled={busy}
-                  label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
-                  onPress={() => {
-                    setRecoveryEmail(f("email"));
-                    setRecovering(true);
-                    setNotice("");
-                    st.setError("");
-                  }}
-                />
+            </View>
+            <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
+              <Text style={welcome.authTitle}>
+                {authMode === "login"
+                  ? t("Welcome back.", "Qué bueno verte.")
+                  : t("Start here.", "Empieza aquí.")}
+              </Text>
+              <Text style={welcome.authDescription}>
+                {authMode === "login"
+                  ? t(
+                      "Pick up where you left off.",
+                      "Continúa donde te quedaste.",
+                    )
+                  : t(
+                      "Create an account to save your progress.",
+                      "Crea una cuenta para guardar tu progreso.",
+                    )}
+              </Text>
+              {error}
+              <Pills
+                values={["login", "signup"]}
+                value={authMode}
+                onChange={setAuthMode}
+              />
+              {authMode === "signup" &&
+                input("name", t("Your name", "Tu nombre"))}
+              {input("email", t("Email", "Correo electrónico"))}
+              <Field
+                label={t(
+                  "Password (10+ characters)",
+                  "Contraseña (10+ caracteres)",
+                )}
+                value={f("password")}
+                onChange={(v) => setForm((o) => ({ ...o, password: v }))}
+                secure
+              />
+              {authMode === "signup" && (
+                <>
+                  <Pills values={cities} value={city} onChange={setCity} />
+                  <Pills
+                    values={["mom", "ambassador"]}
+                    value={f("role") || "mom"}
+                    onChange={(v) => setForm((o) => ({ ...o, role: v }))}
+                  />
+                  <Body>
+                    {t(
+                      "Ambassador access requires team approval.",
+                      "El acceso de embajadora requiere aprobación del equipo.",
+                    )}
+                  </Body>
+                </>
               )}
-            {googleLoginEnabled && (
               <Button
                 disabled={busy || !supabase}
-                secondary
-                label={t("Continue with Google", "Continuar con Google")}
-                onPress={() => run(googleLogin)}
-              />
-            )}
-            {!supabase && (
-              <Body>
-                {t(
-                  "Live sign-in will be available when Supabase is configured.",
-                  "El inicio de sesión estará disponible al configurar Supabase.",
+                label={t(
+                  authMode === "login" ? "Sign in" : "Create account",
+                  authMode === "login" ? "Iniciar sesión" : "Crear cuenta",
                 )}
-              </Body>
-            )}
-            {notice && <Body>{notice}</Body>}
-            {process.env.EXPO_PUBLIC_PRIVACY_URL && (
-              <Button
-                secondary
-                label={t("Privacy policy", "Política de privacidad")}
                 onPress={() =>
-                  run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
+                  run(async () => {
+                    if (
+                      !f("email").includes("@") ||
+                      (authMode === "signup"
+                        ? f("password").length < 10
+                        : !f("password"))
+                    )
+                      throw new Error(
+                        t(
+                          "Enter an email and password. New passwords need at least 10 characters.",
+                          "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
+                        ),
+                      );
+                    const result =
+                      authMode === "login"
+                        ? await supabase!.auth.signInWithPassword({
+                            email: f("email").trim(),
+                            password: f("password"),
+                          })
+                        : await supabase!.auth.signUp({
+                            email: f("email").trim(),
+                            password: f("password"),
+                            options: {
+                              data: {
+                                name: f("name"),
+                                city,
+                                requested_role: f("role") || "mom",
+                              },
+                            },
+                          });
+                    if (result.error) throw result.error;
+                    if (authMode === "signup")
+                      setNotice(
+                        t(
+                          "Check your email to confirm your account.",
+                          "Revisa tu correo para confirmar tu cuenta.",
+                        ),
+                      );
+                  })
                 }
               />
+              {supabase &&
+                process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED ===
+                  "true" && (
+                  <Button
+                    secondary
+                    disabled={busy}
+                    label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
+                    onPress={() => {
+                      setRecoveryEmail(f("email"));
+                      setRecovering(true);
+                      setNotice("");
+                      st.setError("");
+                    }}
+                  />
+                )}
+              {googleLoginEnabled && (
+                <Button
+                  disabled={busy || !supabase}
+                  secondary
+                  label={t("Continue with Google", "Continuar con Google")}
+                  onPress={() => run(googleLogin)}
+                />
+              )}
+              {!supabase && (
+                <Body>
+                  {t(
+                    "Live sign-in will be available when Supabase is configured.",
+                    "El inicio de sesión estará disponible al configurar Supabase.",
+                  )}
+                </Body>
+              )}
+              {notice && <Body>{notice}</Body>}
+              {process.env.EXPO_PUBLIC_PRIVACY_URL && (
+                <Button
+                  secondary
+                  label={t("Privacy policy", "Política de privacidad")}
+                  onPress={() =>
+                    run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
+                  }
+                />
+              )}
+              {process.env.EXPO_PUBLIC_SUPPORT_URL && (
+                <Button
+                  secondary
+                  label={t("Contact support", "Contactar soporte")}
+                  onPress={() =>
+                    run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
+                  }
+                />
+              )}
+            </View>
+          </View>
+          <Text style={welcome.footer}>
+            {t(
+              "A little progress goes a long way.",
+              "Cada pequeño paso cuenta.",
             )}
-            {process.env.EXPO_PUBLIC_SUPPORT_URL && (
-              <Button
-                secondary
-                label={t("Contact support", "Contactar soporte")}
-                onPress={() =>
-                  run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
-                }
-              />
-            )}
-          </Card>
+          </Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -519,8 +990,11 @@ function Screen() {
     More: t("A little more support", "Un poco más de apoyo"),
     Resources: t("Support, close to home", "Apoyo cerca de casa"),
     Ambassador: t("Lead with confidence", "Lidera con confianza"),
-    Settings: t("Make yourself at home", "Tu espacio personal"),
+    Settings: t("Your settings", "Tus ajustes"),
   };
+  const navSelected = (key: string) =>
+    tab === key ||
+    (key === "More" && ["Settings", "Resources", "Ambassador"].includes(tab));
   return (
     <SafeAreaView style={s.page} edges={["top", "bottom"]}>
       <StatusBar style="dark" />
@@ -535,7 +1009,7 @@ function Screen() {
             <RefreshControl
               refreshing={busy}
               onRefresh={() => run(st.refresh)}
-              tintColor={colors.green}
+              tintColor={colors.primary}
             />
           }
         >
@@ -544,10 +1018,10 @@ function Screen() {
               <Ionicons
                 name="trending-up-outline"
                 size={22}
-                color={colors.green}
+                color={colors.primary}
               />
               <Text
-                style={[s.label, { color: colors.green, fontWeight: "700" }]}
+                style={[s.label, { color: colors.primary, fontWeight: "700" }]}
               >
                 Finance Forward
               </Text>
@@ -557,7 +1031,7 @@ function Screen() {
               accessibilityLabel={t("Open settings", "Abrir ajustes")}
               onPress={() => go("Settings")}
               style={{
-                backgroundColor: colors.leaf,
+                backgroundColor: colors.secondary,
                 width: 48,
                 height: 48,
                 borderRadius: 24,
@@ -565,65 +1039,79 @@ function Screen() {
                 justifyContent: "center",
               }}
             >
-              <Text style={{ color: colors.green, fontWeight: "700" }}>
+              <Text style={{ color: colors.primary, fontWeight: "700" }}>
                 {profile.name?.slice(0, 1) || "F"}
               </Text>
             </Pressable>
           </View>
-          <Text style={s.label}>
-            {demo
-              ? t(
-                  "DEMO · SAVED ON THIS DEVICE",
-                  "DEMO · GUARDADO EN ESTE DISPOSITIVO",
-                )
-              : profile.city}
-          </Text>
-          <Text style={s.title}>{title[tab]}</Text>
+          {tab !== "Settings" && tab !== "Home" && (
+            <Text style={s.label}>
+              {demo
+                ? t(
+                    "DEMO · SAVED ON THIS DEVICE",
+                    "DEMO · GUARDADO EN ESTE DISPOSITIVO",
+                  )
+                : profile.city}
+            </Text>
+          )}
+          {tab !== "Home" && <Text style={s.title}>{title[tab]}</Text>}
           {error}
           {!!notice && (
             <Card>
               <Body>{notice}</Body>
             </Card>
           )}
-          {busy && <ActivityIndicator color={colors.green} />}
+          {busy && <ActivityIndicator color={colors.primary} />}
           {tab === "Home" && (
             <>
-              <Body>
-                {t(
-                  `Good to see you, ${profile.name.split(" ")[0]}. Let's take the next small step.`,
-                  `Qué gusto verte, ${profile.name.split(" ")[0]}. Demos el siguiente paso.`,
-                )}
-              </Body>
-              <View style={s.hero}>
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Ionicons
-                    name="wallet-outline"
-                    size={25}
-                    color={colors.leaf}
-                  />
-                  <Text
-                    style={{
-                      color: colors.leaf,
-                      fontSize: 12,
-                      fontWeight: "700",
-                    }}
-                  >
-                    {t("YOUR MONTHLY PICTURE", "TU RESUMEN DEL MES")}
+              <View style={homeStyles.intro}>
+                <View style={homeStyles.introTop}>
+                  <View style={homeStyles.introIcon}>
+                    <Ionicons
+                      name="sparkles-outline"
+                      size={22}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <Text style={homeStyles.introTag}>
+                    {demo
+                      ? t("YOUR PRIVATE DEMO", "TU DEMO PRIVADA")
+                      : profile.city}
                   </Text>
                 </View>
-                <Text
-                  style={{
-                    color: colors.leaf,
-                    fontSize: 13,
-                    fontWeight: "700",
-                  }}
-                >
+                <Text style={homeStyles.introTitle}>
                   {t(
-                    "THIS MONTH · MONEY LEFT TO PLAN",
-                    "ESTE MES · DINERO POR PLANIFICAR",
+                    `Good to see you, ${profile.name.split(" ")[0]}.`,
+                    `Qué gusto verte, ${profile.name.split(" ")[0]}.`,
                   )}
                 </Text>
-                <Text style={s.stat}>{cash(income - expenses)}</Text>
+                <Text style={homeStyles.introCopy}>
+                  {t(
+                    "Your money, your pace. Let's make one good move today.",
+                    "Tu dinero, a tu ritmo. Hoy damos un buen paso.",
+                  )}
+                </Text>
+              </View>
+              <View style={homeStyles.hero}>
+                <View style={[s.row, { justifyContent: "space-between" }]}>
+                  <Text style={homeStyles.heroLabel}>
+                    {t("YOUR MONTHLY PICTURE", "TU RESUMEN DEL MES")}
+                  </Text>
+                  <Ionicons
+                    name="wallet-outline"
+                    size={22}
+                    color={colors.primary}
+                  />
+                </View>
+                <Text style={homeStyles.heroLabel}>
+                  {t(
+                    "Money left to plan this month",
+                    "Dinero por planificar este mes",
+                  )}
+                </Text>
+                <Text style={homeStyles.heroAmount}>
+                  {cash(income - expenses)}
+                </Text>
                 <View
                   accessibilityRole="progressbar"
                   accessibilityLabel={t(
@@ -639,9 +1127,9 @@ function Screen() {
                         : 0,
                   }}
                   style={{
-                    height: 8,
+                    height: 10,
                     borderRadius: 8,
-                    backgroundColor: "#517365",
+                    backgroundColor: colors.line,
                     overflow: "hidden",
                   }}
                 >
@@ -651,20 +1139,25 @@ function Screen() {
                         `${income > 0 ? Math.min(100, Math.round((expenses / income) * 100)) : 0}%` as `${number}%`,
                       height: "100%",
                       borderRadius: 8,
-                      backgroundColor: colors.leaf,
+                      backgroundColor: colors.primary,
                     }}
                   />
                 </View>
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={{ color: "white" }}>
-                    {t("Income", "Ingresos")} {cash(income)}
-                  </Text>
-                  <Text style={{ color: "white" }}>
-                    {t("Expenses", "Gastos")} {cash(expenses)}
-                  </Text>
+                <View style={homeStyles.moneyBreakdown}>
+                  <View style={homeStyles.moneyCell}>
+                    <Text style={homeStyles.moneyCaption}>
+                      {t("Income", "Ingresos")}
+                    </Text>
+                    <Text style={homeStyles.moneyValue}>{cash(income)}</Text>
+                  </View>
+                  <View style={homeStyles.moneyCell}>
+                    <Text style={homeStyles.moneyCaption}>
+                      {t("Expenses", "Gastos")}
+                    </Text>
+                    <Text style={homeStyles.moneyValue}>{cash(expenses)}</Text>
+                  </View>
                 </View>
                 <Button
-                  secondary
                   label={t("See my budget →", "Ver mi presupuesto →")}
                   onPress={() => go("Budget")}
                 />
@@ -692,7 +1185,7 @@ function Screen() {
                       <Ionicons
                         name="ribbon-outline"
                         size={24}
-                        color={colors.green}
+                        color={colors.primary}
                       />
                       <Heading>{earned}</Heading>
                     </View>
@@ -707,7 +1200,10 @@ function Screen() {
               >
                 <View>
                   <Text
-                    style={[s.label, { color: colors.green, letterSpacing: 1 }]}
+                    style={[
+                      s.label,
+                      { color: colors.primary, letterSpacing: 1 },
+                    ]}
                   >
                     {t("KEEP GOING", "SIGUE ADELANTE")}
                   </Text>
@@ -718,10 +1214,10 @@ function Screen() {
                 <Ionicons
                   name="sparkles-outline"
                   size={25}
-                  color={colors.green}
+                  color={colors.primary}
                 />
               </View>
-              <Card>
+              <View style={homeStyles.feature}>
                 <Heading>
                   {t(
                     "Confidence starts with a little know-how.",
@@ -738,7 +1234,7 @@ function Screen() {
                   label={t("Explore free lessons", "Explorar lecciones gratis")}
                   onPress={() => go("Learn")}
                 />
-              </Card>
+              </View>
               {(() => {
                 const next = data.workshops
                   .filter(
@@ -810,7 +1306,7 @@ function Screen() {
                     <Heading>
                       {t("This month at a glance", "Este mes de un vistazo")}
                     </Heading>
-                    <Text style={[s.title, { color: colors.green }]}>
+                    <Text style={[s.title, { color: colors.primary }]}>
                       {cash(income - expenses)}
                     </Text>
                     <Body>
@@ -1018,7 +1514,7 @@ function Screen() {
                                     3,
                                     (60 * v) / (p.points[0] || 1),
                                   ),
-                                  backgroundColor: "#88AA7C",
+                                  backgroundColor: "#7AAE75",
                                   borderRadius: 3,
                                 }}
                               />
@@ -1480,7 +1976,7 @@ function Screen() {
                         <Ionicons
                           name="location-outline"
                           size={20}
-                          color={colors.green}
+                          color={colors.primary}
                         />
                         <Text style={[s.body, { flex: 1 }]}>{w.location}</Text>
                       </View>
@@ -1684,7 +2180,7 @@ function Screen() {
                               key={c.id}
                               style={{
                                 borderLeftWidth: 1,
-                                borderLeftColor: colors.leaf,
+                                borderLeftColor: colors.secondary,
                                 paddingLeft: 12,
                               }}
                             >
@@ -1852,63 +2348,80 @@ function Screen() {
           )}
           {tab === "More" && (
             <>
-              {[
-                [
-                  "Resources",
-                  t("Find local support", "Encuentra apoyo local"),
-                  "location-outline",
-                ],
-                [
-                  "Settings",
-                  t("Your profile & preferences", "Tu perfil y preferencias"),
-                  "settings-outline",
-                ],
-                ...(profile.role === "ambassador" || profile.role === "admin"
-                  ? [
-                      [
-                        "Ambassador",
-                        t("Ambassador portal", "Portal de embajadoras"),
-                        "ribbon-outline",
-                      ],
-                    ]
-                  : []),
-              ].map(([key, label, icon]) => (
-                <Pressable
-                  key={key}
-                  accessibilityRole="button"
-                  onPress={() => go(key)}
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
                 >
-                  <Card>
-                    <View style={s.row}>
-                      <Ionicons
-                        name={icon as any}
-                        size={28}
-                        color={colors.green}
-                      />
-                      <Heading>{label}</Heading>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={20}
-                        color={colors.green}
-                      />
-                    </View>
-                  </Card>
-                </Pressable>
-              ))}
-              <Card>
-                <Heading>
+                  {t("Explore", "Explorar")}
+                </Text>
+                <SettingsRow
+                  icon="location-outline"
+                  title={t("Local resources", "Recursos locales")}
+                  detail={t(
+                    "Find support near your city",
+                    "Encuentra apoyo cerca de tu ciudad",
+                  )}
+                  onPress={() => go("Resources")}
+                />
+                <View style={settingsStyles.divider} />
+                <SettingsRow
+                  icon="settings-outline"
+                  title={t("Settings", "Ajustes")}
+                  detail={t(
+                    "Profile, preferences, and privacy",
+                    "Perfil, preferencias y privacidad",
+                  )}
+                  onPress={() => go("Settings")}
+                />
+                {(profile.role === "ambassador" ||
+                  profile.role === "admin") && (
+                  <>
+                    <View style={settingsStyles.divider} />
+                    <SettingsRow
+                      icon="ribbon-outline"
+                      title={t("Ambassador portal", "Portal de embajadoras")}
+                      detail={t(
+                        "Training and workshop check-in",
+                        "Formación y registro de asistencia",
+                      )}
+                      onPress={() => go("Ambassador")}
+                    />
+                  </>
+                )}
+              </View>
+              <View
+                style={[
+                  settingsStyles.hero,
+                  { gap: 10, backgroundColor: colors.primary },
+                ]}
+              >
+                <Ionicons
+                  name="heart-outline"
+                  size={26}
+                  color={colors.secondary}
+                />
+                <Text
+                  style={{
+                    color: colors.white,
+                    fontSize: 22,
+                    fontWeight: "800",
+                  }}
+                >
                   {t(
                     "Everyone deserves a way forward.",
                     "Todas merecemos avanzar.",
                   )}
-                </Heading>
-                <Body>
+                </Text>
+                <Text
+                  style={{ color: "#E2F1D4", fontSize: 15, lineHeight: 23 }}
+                >
                   {t(
                     "Finance Forward brings free financial education, practical tools, and local community together.",
                     "Finance Forward reúne educación financiera gratuita, herramientas prácticas y comunidad local.",
                   )}
-                </Body>
-              </Card>
+                </Text>
+              </View>
             </>
           )}
           {tab === "Resources" && (
@@ -2140,27 +2653,102 @@ function Screen() {
             )}
           {tab === "Settings" && (
             <>
-              <Button
-                secondary
-                label={t("← More", "← Más")}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("Back to More", "Volver a Más")}
                 onPress={() => go("More")}
-              />
-              <Card>
-                <Heading>{t("Your profile", "Tu perfil")}</Heading>
+                style={{
+                  alignSelf: "flex-start",
+                  minHeight: 44,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <Ionicons name="arrow-back" size={19} color={colors.primary} />
+                <Text
+                  style={{
+                    color: colors.primary,
+                    fontSize: 14,
+                    fontWeight: "700",
+                  }}
+                >
+                  {t("Back to More", "Volver a Más")}
+                </Text>
+              </Pressable>
+              <View style={settingsStyles.hero}>
+                <View style={settingsStyles.heroTop}>
+                  <View style={settingsStyles.avatar}>
+                    <Text style={settingsStyles.avatarText}>
+                      {profile.name?.trim().slice(0, 1).toUpperCase() || "F"}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={settingsStyles.heroName}>{profile.name}</Text>
+                    <Text style={settingsStyles.heroMeta}>
+                      {profile.city || t("Choose a city", "Elige una ciudad")} ·{" "}
+                      {profile.role === "mom"
+                        ? t("Participant", "Participante")
+                        : profile.role === "ambassador"
+                          ? t("Ambassador", "Embajadora")
+                          : t("Administrator", "Administradora")}
+                    </Text>
+                  </View>
+                </View>
+                <View style={settingsStyles.status}>
+                  <Text style={settingsStyles.statusText}>
+                    {demo
+                      ? t(
+                          "Demo · saved on this device",
+                          "Demo · guardado en este dispositivo",
+                        )
+                      : t(
+                          "Live account · synced online",
+                          "Cuenta real · sincronizada en línea",
+                        )}
+                  </Text>
+                </View>
+              </View>
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
+                >
+                  {t("Personal details", "Datos personales")}
+                </Text>
+                <Text style={settingsStyles.sectionIntro}>
+                  {t(
+                    "Keep these details current so nearby workshops and resources fit you.",
+                    "Mantén tus datos actualizados para encontrar talleres y recursos cercanos.",
+                  )}
+                </Text>
                 <Field
                   label={t("Name", "Nombre")}
                   value={form.name ?? profile.name}
                   onChange={(v) => setForm((o) => ({ ...o, name: v }))}
                 />
+                <Text style={settingsStyles.groupLabel}>
+                  {t("Your city", "Tu ciudad")}
+                </Text>
                 <Pills
                   values={cities}
                   value={form.city ?? profile.city ?? "Austin"}
                   onChange={(v) => setForm((o) => ({ ...o, city: v }))}
                 />
-                {input(
-                  "goals",
-                  t("Goals (comma separated)", "Metas (separadas por comas)"),
-                )}
+                <Field
+                  label={t(
+                    "What are you working toward?",
+                    "¿Cuáles son tus metas?",
+                  )}
+                  value={form.goals ?? (profile.goals || []).join(", ")}
+                  onChange={(v) => setForm((o) => ({ ...o, goals: v }))}
+                />
+                <Text style={settingsStyles.fieldHint}>
+                  {t(
+                    "Separate goals with commas. You can change these any time.",
+                    "Separa las metas con comas. Puedes cambiarlas cuando quieras.",
+                  )}
+                </Text>
                 <Button
                   disabled={busy}
                   label={t("Save profile", "Guardar perfil")}
@@ -2186,12 +2774,17 @@ function Screen() {
                     })
                   }
                 />
-                <Body>
-                  {t("Role", "Rol")}: {profile.role}
-                </Body>
-              </Card>
-              <Card>
-                <Heading>{t("Language", "Idioma")}</Heading>
+              </View>
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
+                >
+                  {t("Preferences", "Preferencias")}
+                </Text>
+                <Text style={settingsStyles.groupLabel}>
+                  {t("App language", "Idioma de la aplicación")}
+                </Text>
                 <Pills
                   values={["English", "Español"]}
                   value={es ? "Español" : "English"}
@@ -2199,64 +2792,142 @@ function Screen() {
                     run(() => st.setLanguage(v === "Español" ? "es" : "en"))
                   }
                 />
-              </Card>
-              <Card>
-                <Heading>{t("Notifications", "Notificaciones")}</Heading>
-                <Body>
-                  {t(
-                    "Get bill reminders and community updates. Your device controls notification permissions.",
-                    "Recibe recordatorios y novedades. Tu dispositivo controla los permisos.",
-                  )}
-                </Body>
-                <Button
-                  secondary
-                  disabled={busy}
-                  label={
-                    profile.notification_preferences?.push
-                      ? t("Turn notifications off", "Desactivar notificaciones")
-                      : t("Enable notifications", "Activar notificaciones")
-                  }
-                  onPress={() =>
-                    run(async () => {
-                      const enabled = !profile.notification_preferences?.push;
-                      if (enabled && Platform.OS !== "web")
-                        await enableNotifications(
-                          demo ? undefined : profile.id,
+                <View style={settingsStyles.divider} />
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 16,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={settingsStyles.groupLabel}>
+                      {t("Notifications", "Notificaciones")}
+                    </Text>
+                    <Text style={settingsStyles.sectionIntro}>
+                      {t(
+                        "Bill reminders and community updates",
+                        "Recordatorios y novedades de la comunidad",
+                      )}
+                    </Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel={t("Notifications", "Notificaciones")}
+                    accessibilityState={{ disabled: busy }}
+                    disabled={busy}
+                    value={!!profile.notification_preferences?.push}
+                    trackColor={{ false: "#CDD9CB", true: "#70A675" }}
+                    thumbColor={colors.white}
+                    onValueChange={() =>
+                      run(async () => {
+                        const enabled = !profile.notification_preferences?.push;
+                        if (enabled && Platform.OS !== "web")
+                          await enableNotifications(
+                            demo ? undefined : profile.id,
+                          );
+                        else if (!enabled) await disableNotifications();
+                        await st.updateProfile({
+                          notification_preferences: {
+                            ...profile.notification_preferences,
+                            push: enabled,
+                          },
+                          ...(!enabled ? { push_token: null } : {}),
+                        });
+                        setNotice(
+                          enabled
+                            ? t(
+                                Platform.OS === "web"
+                                  ? "Preference saved. Enable delivery on your iOS or Android device."
+                                  : "Notifications enabled.",
+                                Platform.OS === "web"
+                                  ? "Preferencia guardada. Activa la entrega en tu dispositivo iOS o Android."
+                                  : "Notificaciones activadas.",
+                              )
+                            : t(
+                                "Notifications disabled.",
+                                "Notificaciones desactivadas.",
+                              ),
                         );
-                      else if (!enabled) await disableNotifications();
-                      await st.updateProfile({
-                        notification_preferences: {
-                          ...profile.notification_preferences,
-                          push: enabled,
-                        },
-                        ...(!enabled ? { push_token: null } : {}),
-                      });
-                      setNotice(
-                        enabled
-                          ? t(
-                              Platform.OS === "web"
-                                ? "Preference saved. Enable delivery on your iOS or Android device."
-                                : "Notifications enabled.",
-                              Platform.OS === "web"
-                                ? "Preferencia guardada. Activa la entrega en tu dispositivo iOS o Android."
-                                : "Notificaciones activadas.",
-                            )
-                          : t(
-                              "Notifications disabled.",
-                              "Notificaciones desactivadas.",
-                            ),
-                      );
-                    })
+                      })
+                    }
+                  />
+                </View>
+                <Text style={settingsStyles.fieldHint}>
+                  {Platform.OS === "web"
+                    ? t(
+                        "Push delivery works on an iOS or Android device.",
+                        "Las notificaciones se reciben en iOS o Android.",
+                      )
+                    : t(
+                        "Your device may also ask for permission.",
+                        "Tu dispositivo también puede pedir permiso.",
+                      )}
+                </Text>
+              </View>
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
+                >
+                  {t("Your data", "Tus datos")}
+                </Text>
+                <View style={settingsStyles.dataCallout}>
+                  <Text style={settingsStyles.dataTitle}>
+                    {demo
+                      ? t("This is a private demo", "Esta es una demo privada")
+                      : t(
+                          "Your account is connected",
+                          "Tu cuenta está conectada",
+                        )}
+                  </Text>
+                  <Text style={settingsStyles.dataBody}>
+                    {demo
+                      ? t(
+                          "Sample changes stay on this device. They do not appear in the live community.",
+                          "Los cambios de ejemplo se quedan en este dispositivo. No aparecen en la comunidad real.",
+                        )
+                      : t(
+                          "Your profile and progress are stored in your Finance Forward account.",
+                          "Tu perfil y tu progreso se guardan en tu cuenta de Finance Forward.",
+                        )}
+                  </Text>
+                </View>
+                {!demo && (
+                  <Button
+                    secondary
+                    disabled={busy}
+                    label={t("Refresh my data", "Actualizar mis datos")}
+                    onPress={() =>
+                      run(async () => {
+                        await st.refresh();
+                        setNotice(t("Data refreshed.", "Datos actualizados."));
+                      })
+                    }
+                  />
+                )}
+              </View>
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
+                >
+                  {t("Help & privacy", "Ayuda y privacidad")}
+                </Text>
+                <SettingsRow
+                  icon="shield-checkmark-outline"
+                  title={t("Privacy policy", "Política de privacidad")}
+                  disabled={!process.env.EXPO_PUBLIC_PRIVACY_URL}
+                  detail={
+                    process.env.EXPO_PUBLIC_PRIVACY_URL
+                      ? t(
+                          "How your information is handled",
+                          "Cómo se utiliza tu información",
+                        )
+                      : t(
+                          "Not available in this preview",
+                          "No disponible en esta vista previa",
+                        )
                   }
-                />
-              </Card>
-              <Card>
-                <Heading>
-                  {t("Privacy & account", "Privacidad y cuenta")}
-                </Heading>
-                <Button
-                  secondary
-                  label={t("Privacy policy", "Política de privacidad")}
                   onPress={() =>
                     run(async () => {
                       const url = process.env.EXPO_PUBLIC_PRIVACY_URL;
@@ -2271,9 +2942,22 @@ function Screen() {
                     })
                   }
                 />
-                <Button
-                  secondary
-                  label={t("Contact support", "Contactar soporte")}
+                <View style={settingsStyles.divider} />
+                <SettingsRow
+                  icon="help-circle-outline"
+                  title={t("Contact support", "Contactar soporte")}
+                  disabled={!process.env.EXPO_PUBLIC_SUPPORT_URL}
+                  detail={
+                    process.env.EXPO_PUBLIC_SUPPORT_URL
+                      ? t(
+                          "Questions or trouble using the app",
+                          "Preguntas o problemas con la aplicación",
+                        )
+                      : t(
+                          "Not available in this preview",
+                          "No disponible en esta vista previa",
+                        )
+                  }
                   onPress={() =>
                     run(async () => {
                       const url = process.env.EXPO_PUBLIC_SUPPORT_URL;
@@ -2290,9 +2974,19 @@ function Screen() {
                 />
                 {data.community_blocks.length > 0 && (
                   <>
-                    <Heading>
+                    <View style={settingsStyles.divider} />
+                    <Text
+                      accessibilityRole="header"
+                      style={settingsStyles.groupLabel}
+                    >
                       {t("Blocked accounts", "Cuentas bloqueadas")}
-                    </Heading>
+                    </Text>
+                    <Text style={settingsStyles.sectionIntro}>
+                      {t(
+                        "Blocked people cannot appear in your community feed.",
+                        "Las personas bloqueadas no aparecen en tu comunidad.",
+                      )}
+                    </Text>
                     {data.community_blocks.map((b, i) => (
                       <Button
                         key={b.id}
@@ -2309,41 +3003,65 @@ function Screen() {
                     ))}
                   </>
                 )}
-                <Button
-                  secondary
+              </View>
+              <View style={settingsStyles.section}>
+                <Text
+                  accessibilityRole="header"
+                  style={settingsStyles.sectionTitle}
+                >
+                  {t("Account", "Cuenta")}
+                </Text>
+                <SettingsRow
+                  icon="log-out-outline"
+                  title={t("Sign out", "Cerrar sesión")}
                   disabled={busy}
-                  label={t("Sign out", "Cerrar sesión")}
+                  detail={t(
+                    "Your saved information will be here when you return",
+                    "Tu información guardada estará aquí cuando regreses",
+                  )}
                   onPress={() => run(st.logout)}
                 />
-                <Button
-                  secondary
-                  label={t("Delete account", "Eliminar cuenta")}
+                <View style={settingsStyles.divider} />
+                <SettingsRow
+                  icon="trash-outline"
+                  destructive
+                  title={t("Delete account", "Eliminar cuenta")}
+                  disabled={busy}
+                  detail={t(
+                    "Permanently remove your account and its data",
+                    "Eliminar permanentemente tu cuenta y sus datos",
+                  )}
                   onPress={() => setConfirmDelete(true)}
                 />
                 {confirmDelete && (
-                  <>
-                    <Body>
+                  <View style={settingsStyles.danger}>
+                    <Text style={settingsStyles.dangerText}>
                       {t(
                         "Permanently delete your account and its data? This cannot be undone.",
                         "¿Eliminar tu cuenta y sus datos permanentemente? No se puede deshacer.",
                       )}
-                    </Body>
-                    <Button
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
                       disabled={busy}
-                      label={t(
-                        "Yes, permanently delete",
-                        "Sí, eliminar permanentemente",
-                      )}
+                      style={settingsStyles.dangerButton}
                       onPress={() => run(st.deleteAccount)}
-                    />
+                    >
+                      <Text style={settingsStyles.dangerButtonText}>
+                        {t(
+                          "Yes, permanently delete",
+                          "Sí, eliminar permanentemente",
+                        )}
+                      </Text>
+                    </Pressable>
                     <Button
                       secondary
                       label={t("Keep my account", "Conservar mi cuenta")}
                       onPress={() => setConfirmDelete(false)}
                     />
-                  </>
+                  </View>
                 )}
-              </Card>
+              </View>
             </>
           )}
         </ScrollView>
@@ -2360,27 +3078,40 @@ function Screen() {
           <Pressable
             key={key}
             accessibilityRole="tab"
-            accessibilityState={{ selected: tab === key }}
+            accessibilityState={{ selected: navSelected(key) }}
             accessibilityLabel={label}
             onPress={() => go(key)}
             style={{
               flex: 1,
               alignItems: "center",
-              gap: 4,
-              paddingVertical: 4,
-              minHeight: 48,
+              gap: 2,
+              paddingVertical: 2,
+              minHeight: 54,
             }}
           >
-            <Ionicons
-              name={icon as any}
-              size={22}
-              color={tab === key ? colors.green : colors.muted}
-            />
+            <View
+              style={{
+                width: 42,
+                height: 30,
+                borderRadius: 15,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: navSelected(key)
+                  ? colors.secondary
+                  : "transparent",
+              }}
+            >
+              <Ionicons
+                name={icon as any}
+                size={21}
+                color={navSelected(key) ? colors.primary : colors.white}
+              />
+            </View>
             <Text
               style={{
                 fontSize: 11,
-                color: tab === key ? colors.green : colors.muted,
-                fontWeight: tab === key ? "700" : "400",
+                color: navSelected(key) ? colors.secondary : colors.white,
+                fontWeight: navSelected(key) ? "700" : "500",
               }}
             >
               {label}

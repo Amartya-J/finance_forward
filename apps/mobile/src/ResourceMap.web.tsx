@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { Row } from "./domain";
 export default function ResourceMap({ rows }: { rows: Row[] }) {
   return (
-    <View style={{ padding: 20, backgroundColor: "#E6EEDD", borderRadius: 20 }}>
+    <View style={{ padding: 20, backgroundColor: "#E8F2DD", borderRadius: 20 }}>
       <Text>📍 {rows.map((r) => r.address || r.location).join(" · ")}</Text>
       <Text>
         Interactive maps in the iOS / Android app · Mapas en la app móvil
