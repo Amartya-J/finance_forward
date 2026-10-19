@@ -290,6 +290,8 @@ const spanishLabels: Record<string, string> = {
   stories: "Historias",
   snowball: "Bola de nieve",
   avalanche: "Avalancha",
+  Simulate: "Emprende",
+  Invest: "Invierte",
 };
 const englishLabels: Record<string, string> = {
   login: "Sign in",
@@ -305,6 +307,8 @@ const englishLabels: Record<string, string> = {
   stories: "Stories",
   snowball: "Snowball",
   avalanche: "Avalanche",
+  Simulate: "Build a business",
+  Invest: "Practice investing",
 };
 export function Pills({
   values,

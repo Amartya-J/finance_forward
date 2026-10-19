@@ -29,6 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
+import PracticeScreen from "./src/PracticeScreen";
 import {
   Body,
   Button,
@@ -356,6 +357,34 @@ const homeStyles = StyleSheet.create({
     borderRadius: 26,
     padding: 24,
     gap: 14,
+  },
+  journey: {
+    flexDirection: "row",
+    gap: 9,
+  },
+  journeyStep: {
+    flex: 1,
+    minHeight: 104,
+    borderRadius: 20,
+    padding: 14,
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  journeyStepFeatured: {
+    backgroundColor: colors.secondary,
+    borderColor: colors.secondary,
+  },
+  journeyLabel: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  journeyCaption: {
+    color: colors.muted,
+    fontSize: 11,
+    lineHeight: 15,
   },
 });
 
@@ -985,6 +1014,7 @@ function Screen() {
     Home: t("Your next chapter", "Tu próximo capítulo"),
     Budget: t("Make room for what matters", "Espacio para lo que importa"),
     Learn: t("Knowledge is a superpower", "El conocimiento es poder"),
+    Practice: t("Practice makes progress", "La práctica crea progreso"),
     Workshops: t("Grow together", "Crezcamos juntas"),
     Community: t("You belong here", "Este es tu lugar"),
     More: t("A little more support", "Un poco más de apoyo"),
@@ -1161,6 +1191,64 @@ function Screen() {
                   label={t("See my budget →", "Ver mi presupuesto →")}
                   onPress={() => go("Budget")}
                 />
+              </View>
+              <View>
+                <Text
+                  style={[
+                    s.label,
+                    {
+                      color: colors.primary,
+                      letterSpacing: 1,
+                      marginBottom: 10,
+                    },
+                  ]}
+                >
+                  {t("YOUR MONEY JOURNEY", "TU CAMINO FINANCIERO")}
+                </Text>
+                <View style={homeStyles.journey}>
+                  {[
+                    [
+                      "Learn",
+                      "book-outline",
+                      t("Learn", "Aprende"),
+                      t("Build the know-how", "Aprende lo esencial"),
+                    ],
+                    [
+                      "Practice",
+                      "storefront-outline",
+                      t("Earn", "Emprende"),
+                      t("Try a small business", "Prueba un negocio"),
+                    ],
+                    [
+                      "Practice",
+                      "analytics-outline",
+                      t("Invest", "Invierte"),
+                      t("Practice with $500", "Practica con $500"),
+                    ],
+                  ].map(([destination, icon, label, caption], index) => (
+                    <Pressable
+                      key={`${label}-${index}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      onPress={() => go(destination)}
+                      style={({ pressed }) => [
+                        homeStyles.journeyStep,
+                        index === 1 && homeStyles.journeyStepFeatured,
+                        pressed && { opacity: 0.72 },
+                      ]}
+                    >
+                      <Ionicons
+                        name={icon as any}
+                        size={22}
+                        color={colors.primary}
+                      />
+                      <View style={{ gap: 2 }}>
+                        <Text style={homeStyles.journeyLabel}>{label}</Text>
+                        <Text style={homeStyles.journeyCaption}>{caption}</Text>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
               <View style={s.row}>
                 <View style={{ flex: 1 }}>
@@ -1932,6 +2020,7 @@ function Screen() {
               )}
             </>
           )}
+          {tab === "Practice" && <PracticeScreen language={language} />}
           {tab === "Workshops" && (
             <>
               <Pills
@@ -2355,6 +2444,16 @@ function Screen() {
                 >
                   {t("Explore", "Explorar")}
                 </Text>
+                <SettingsRow
+                  icon="calendar-outline"
+                  title={t("Free workshops", "Talleres gratuitos")}
+                  detail={t(
+                    "Practice with neighbors in your city",
+                    "Practica con personas de tu ciudad",
+                  )}
+                  onPress={() => go("Workshops")}
+                />
+                <View style={settingsStyles.divider} />
                 <SettingsRow
                   icon="location-outline"
                   title={t("Local resources", "Recursos locales")}
@@ -3071,8 +3170,8 @@ function Screen() {
           ["Home", "home-outline", t("Home", "Inicio")],
           ["Budget", "wallet-outline", t("Money", "Dinero")],
           ["Learn", "book-outline", t("Learn", "Aprende")],
-          ["Workshops", "calendar-outline", t("Events", "Talleres")],
-          ["Community", "people-outline", t("Together", "Comunidad")],
+          ["Practice", "flask-outline", t("Practice", "Practica")],
+          ["Community", "people-outline", t("Community", "Comunidad")],
           ["More", "grid-outline", t("More", "Más")],
         ].map(([key, icon, label]) => (
           <Pressable
