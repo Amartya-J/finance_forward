@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Body,
   Button,
@@ -254,6 +254,7 @@ export default function PracticeScreen({ language }: { language: Language }) {
       maximumFractionDigits: 2,
     }).format(value);
   const [mode, setMode] = useState("Simulate");
+  const [inspectStand, setInspectStand] = useState(false);
   const [business, setBusiness] = useState<BusinessState>(initialBusiness);
   const [investing, setInvesting] = useState<InvestingState>(initialInvesting);
   const [ready, setReady] = useState(false);
@@ -346,7 +347,7 @@ export default function PracticeScreen({ language }: { language: Language }) {
 
   return (
     <>
-      <View style={practiceStyles.intro}>
+      {mode !== "Simulate" && <View style={practiceStyles.intro}>
         <Text style={practiceStyles.eyebrow}>
           {t("LEARN BY DOING", "APRENDE CON LA PRÁCTICA")}
         </Text>
@@ -362,12 +363,27 @@ export default function PracticeScreen({ language }: { language: Language }) {
             "Desarrolla confianza empresarial y explora inversiones con dinero de práctica. Tu progreso queda en este dispositivo.",
           )}
         </Text>
-      </View>
+      </View>}
 
       <Pills values={["Simulate", "Invest"]} value={mode} onChange={setMode} />
 
       {mode === "Simulate" ? (
         <>
+          <View style={{backgroundColor:"#42152f",borderRadius:22,overflow:"hidden"}}>
+            <View style={{padding:20,gap:5}}>
+              <Text style={{color:"#eed578",fontWeight:"700",letterSpacing:2,fontSize:11}}>{t("MARKET DISTRICT", "DISTRITO DEL MERCADO")}  /  {t("DAY", "DÍA")} {business.day}</Text>
+              <Text accessibilityRole="header" style={{color:"#fff",fontSize:34,fontWeight:"700"}}>{t("Your lemonade stand", "Tu puesto de limonada")}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityState={{expanded:inspectStand}} accessibilityLabel={t("Inspect the stand","Inspeccionar el puesto")} onPress={()=>setInspectStand(v=>!v)} style={{overflow:"hidden"}}>
+            <Image source={require("../assets/market-block.png")} accessibilityLabel={t("A miniature neighborhood with a striped lemonade stand in the square","Un barrio en miniatura con un puesto de limonada en la plaza")} resizeMode="cover" style={{width:"100%",aspectRatio:1080/525, transform:[{scale:inspectStand?1.65:1}]}}/>
+              <Text style={{position:"absolute",bottom:12,left:12,color:"white",backgroundColor:"#85195f",borderRadius:14,paddingHorizontal:12,paddingVertical:6,fontWeight:"700"}}>{inspectStand ? t("− District view","− Ver barrio") : t("+ Inspect stand","+ Ver puesto")}</Text>
+            </Pressable>
+            {inspectStand && <Text style={{color:"#fff0cf",paddingHorizontal:16,paddingTop:14}}>{t("On the counter","En el mostrador")}: {business.cups} × {cash(business.price)} · {t("Potential sales","Ventas posibles")}: {cash(business.cups*business.price)}</Text>}
+            <View style={{padding:16,flexDirection:"row",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+              <Text style={{color:"#fff"}}>{t("Till balance","En caja")} · {cash(business.cash)}</Text>
+              <Text style={{color:"#eed578"}}>{t("Planned spend","Gasto previsto")} · {cash(business.cups*.72+business.marketing)}</Text>
+            </View>
+          </View>
           <Card>
             <Text style={practiceStyles.eyebrow}>
               {t(
@@ -442,8 +458,8 @@ export default function PracticeScreen({ language }: { language: Language }) {
               }
             />
             <Button
-              label={t("Open the stand →", "Abrir el puesto →")}
-              onPress={runDay}
+              label={business.cash <= 0 ? t("Restart with $60", "Reiniciar con $60") : t("Open the stand →", "Abrir el puesto →")}
+              onPress={business.cash <= 0 ? () => setBusiness({...initialBusiness}) : runDay}
             />
           </Card>
 
