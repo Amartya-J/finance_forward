@@ -1,0 +1,9 @@
+{
+  "buildCommand": "EXPO_NO_DOTENV=1 npx expo export --platform web",
+  "outputDirectory": "dist",
+  "framework": null,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/:path*", "destination": "/" }
+  ]
+}
