@@ -29,6 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
+import {libraryFiction} from "./src/libraryFiction";
 import LearningLibrary from "./src/LearningLibrary";
 import PracticeScreen from "./src/PracticeScreen";
 import {
@@ -1937,10 +1938,12 @@ function Screen() {
               ) : (
                 <LearningLibrary es={es} shelves={[
                   {name:t("Courses","Cursos"),rows:data.courses.filter(r=>!r.is_ambassador_training)},
+                  {name:t("Original fiction","Ficción original"),rows:libraryFiction},
                   {name:t("Screening room","Sala de video"),rows:data.videos},
                   {name:t("Field guides","Guías"),rows:data.brochures},
                   {name:t("Periodicals","Revistas"),rows:data.newsletters}
                 ]} title={r=>text(r,"title")} complete={r=>data.course_progress.some(p=>p.course_id===r.id&&p.completed_at)} open={r=>run(async()=>{
+                  if(libraryFiction.some(book=>book.id===r.id)){setSelected(r);return;}
                   if(r.video_url||r.pdf_url){
                     await openUrl(r.video_url||r.pdf_url);
                     if(!demo){const result=await supabase!.rpc("record_content_event",{content_type:r.video_url?"video":"brochure",content_id:r.id});if(result.error)throw result.error;}
