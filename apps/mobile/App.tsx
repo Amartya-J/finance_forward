@@ -29,6 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
+import LearningLibrary from "./src/LearningLibrary";
 import PracticeScreen from "./src/PracticeScreen";
 import {
   Body,
@@ -1742,7 +1743,7 @@ function Screen() {
                 <>
                   <Button
                     secondary
-                    label={t("← All learning", "← Todo el aprendizaje")}
+                    label={t("← Back to the library", "← Volver a la biblioteca")}
                     onPress={() => {
                       setSelected(null);
                       setStep(0);
@@ -1934,89 +1935,17 @@ function Screen() {
                   </Card>
                 </>
               ) : (
-                <>
-                  <Pills
-                    values={["Courses", "Videos", "Brochures", "Newsletter"]}
-                    value={
-                      ["Courses", "Videos", "Brochures", "Newsletter"].includes(
-                        section,
-                      )
-                        ? section
-                        : "Courses"
-                    }
-                    onChange={setSection}
-                  />
-                  {(() => {
-                    const table: Table =
-                      section === "Videos"
-                        ? "videos"
-                        : section === "Brochures"
-                          ? "brochures"
-                          : section === "Newsletter"
-                            ? "newsletters"
-                            : "courses";
-                    const rows = data[table].filter(
-                      (r) => !r.is_ambassador_training,
-                    );
-                    return (
-                      <>
-                        {input(
-                          "search",
-                          t("Search learning", "Buscar aprendizaje"),
-                        )}
-                        {rows
-                          .filter((r) =>
-                            `${r.title} ${r.topic || ""}`
-                              .toLowerCase()
-                              .includes(f("search").toLowerCase()),
-                          )
-                          .map((r) => (
-                            <Card key={r.id}>
-                              <Heading>{text(r, "title")}</Heading>
-                              <Body>{text(r, "description")}</Body>
-                              {data.course_progress.some(
-                                (p) => p.course_id === r.id && p.completed_at,
-                              ) && <Body>{t("Completed", "Completado")}</Body>}
-                              <Button
-                                label={t("Explore →", "Explorar →")}
-                                onPress={() => {
-                                  if (r.video_url || r.pdf_url)
-                                    run(async () => {
-                                      await openUrl(r.video_url || r.pdf_url);
-                                      if (!demo) {
-                                        const result = await supabase!.rpc(
-                                          "record_content_event",
-                                          {
-                                            content_type: r.video_url
-                                              ? "video"
-                                              : "brochure",
-                                            content_id: r.id,
-                                          },
-                                        );
-                                        if (result.error) throw result.error;
-                                      }
-                                    });
-                                  else {
-                                    run(() => openCourse(r));
-                                  }
-                                }}
-                              />
-                            </Card>
-                          ))}
-                        {!rows.length && (
-                          <Card>
-                            <Body>
-                              {t(
-                                "New resources will appear here when published.",
-                                "Los nuevos recursos aparecerán aquí cuando se publiquen.",
-                              )}
-                            </Body>
-                          </Card>
-                        )}
-                      </>
-                    );
-                  })()}
-                </>
+                <LearningLibrary es={es} shelves={[
+                  {name:t("Courses","Cursos"),rows:data.courses.filter(r=>!r.is_ambassador_training)},
+                  {name:t("Screening room","Sala de video"),rows:data.videos},
+                  {name:t("Field guides","Guías"),rows:data.brochures},
+                  {name:t("Periodicals","Revistas"),rows:data.newsletters}
+                ]} title={r=>text(r,"title")} complete={r=>data.course_progress.some(p=>p.course_id===r.id&&p.completed_at)} open={r=>run(async()=>{
+                  if(r.video_url||r.pdf_url){
+                    await openUrl(r.video_url||r.pdf_url);
+                    if(!demo){const result=await supabase!.rpc("record_content_event",{content_type:r.video_url?"video":"brochure",content_id:r.id});if(result.error)throw result.error;}
+                  }else await openCourse(r);
+                })}/>
               )}
             </>
           )}
