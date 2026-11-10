@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { useEffect, useMemo, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Body,
   Button,
@@ -254,7 +254,13 @@ export default function PracticeScreen({ language }: { language: Language }) {
       maximumFractionDigits: 2,
     }).format(value);
   const [mode, setMode] = useState("Simulate");
-  const [inspectStand, setInspectStand] = useState(false);
+  const [station, setStation] = useState(0);
+  const camera = React.useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const move = Animated.timing(camera, {toValue: station, duration: 420, useNativeDriver: false});
+    move.start();
+    return () => move.stop();
+  }, [camera, station]);
   const [business, setBusiness] = useState<BusinessState>(initialBusiness);
   const [investing, setInvesting] = useState<InvestingState>(initialInvesting);
   const [ready, setReady] = useState(false);
@@ -365,150 +371,30 @@ export default function PracticeScreen({ language }: { language: Language }) {
         </Text>
       </View>}
 
-      <Pills values={["Simulate", "Invest"]} value={mode} onChange={setMode} />
-
+      {mode !== "Simulate" && <Pills values={["Simulate", "Invest"]} value={mode} onChange={setMode} />}
       {mode === "Simulate" ? (
-        <>
-          <View style={{backgroundColor:"#42152f",borderRadius:22,overflow:"hidden"}}>
-            <View style={{padding:20,gap:5}}>
-              <Text style={{color:"#eed578",fontWeight:"700",letterSpacing:2,fontSize:11}}>{t("MARKET DISTRICT", "DISTRITO DEL MERCADO")}  /  {t("DAY", "DÍA")} {business.day}</Text>
-              <Text accessibilityRole="header" style={{color:"#fff",fontSize:34,fontWeight:"700"}}>{t("Your lemonade stand", "Tu puesto de limonada")}</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityState={{expanded:inspectStand}} accessibilityLabel={t("Inspect the stand","Inspeccionar el puesto")} onPress={()=>setInspectStand(v=>!v)} style={{overflow:"hidden"}}>
-            <Image source={require("../assets/market-block.png")} accessibilityLabel={t("A miniature neighborhood with a striped lemonade stand in the square","Un barrio en miniatura con un puesto de limonada en la plaza")} resizeMode="cover" style={{width:"100%",aspectRatio:1080/525, transform:[{scale:inspectStand?1.65:1}]}}/>
-              <Text style={{position:"absolute",bottom:12,left:12,color:"white",backgroundColor:"#85195f",borderRadius:14,paddingHorizontal:12,paddingVertical:6,fontWeight:"700"}}>{inspectStand ? t("− District view","− Ver barrio") : t("+ Inspect stand","+ Ver puesto")}</Text>
-            </Pressable>
-            {inspectStand && <Text style={{color:"#fff0cf",paddingHorizontal:16,paddingTop:14}}>{t("On the counter","En el mostrador")}: {business.cups} × {cash(business.price)} · {t("Potential sales","Ventas posibles")}: {cash(business.cups*business.price)}</Text>}
-            <View style={{padding:16,flexDirection:"row",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
-              <Text style={{color:"#fff"}}>{t("Till balance","En caja")} · {cash(business.cash)}</Text>
-              <Text style={{color:"#eed578"}}>{t("Planned spend","Gasto previsto")} · {cash(business.cups*.72+business.marketing)}</Text>
-            </View>
+        <View style={atlas.sheet}>
+          <View style={atlas.bar}>
+            <Text style={atlas.label}>FF  /  {t("MARKET ATLAS","ATLAS DEL MERCADO")}</Text>
+            <Pressable accessibilityRole="button" onPress={()=>setMode("Invest")}><Text style={atlas.link}>{t("Invest ↗","Invertir ↗")}</Text></Pressable>
           </View>
-          <Card>
-            <Text style={practiceStyles.eyebrow}>
-              {t(
-                `LEMONADE STAND · DAY ${business.day}`,
-                `PUESTO DE LIMONADA · DÍA ${business.day}`,
-              )}
-            </Text>
-            <Heading>{t("Make today’s plan", "Crea el plan de hoy")}</Heading>
-            <Body>
-              {t(
-                "Balance price, inventory, and promotion. Unsold cups still cost money.",
-                "Equilibra precio, inventario y promoción. Los vasos no vendidos también cuestan.",
-              )}
-            </Body>
-            <View style={practiceStyles.stats}>
-              <View style={practiceStyles.stat}>
-                <Text style={practiceStyles.statLabel}>
-                  {t("BUSINESS CASH", "EFECTIVO")}
-                </Text>
-                <Text style={practiceStyles.statValue}>
-                  {cash(business.cash)}
-                </Text>
-              </View>
-              <View style={practiceStyles.stat}>
-                <Text style={practiceStyles.statLabel}>
-                  {t("COST PER CUP", "COSTO POR VASO")}
-                </Text>
-                <Text style={practiceStyles.statValue}>{cash(0.72)}</Text>
-              </View>
-            </View>
-          </Card>
-
-          <Card>
-            <Stepper
-              label={t("Price per cup", "Precio por vaso")}
-              hint={t(
-                "Higher prices can reduce demand",
-                "Un precio alto puede reducir la demanda",
-              )}
-              value={business.price}
-              display={cash(business.price)}
-              min={1}
-              max={5}
-              step={0.5}
-              onChange={(price) => setBusiness((old) => ({ ...old, price }))}
-            />
-            <View style={{ height: 1, backgroundColor: colors.line }} />
-            <Stepper
-              label={t("Cups to prepare", "Vasos para preparar")}
-              hint={t("Each cup costs $0.72", "Cada vaso cuesta $0.72")}
-              value={business.cups}
-              display={String(business.cups)}
-              min={8}
-              max={60}
-              step={4}
-              onChange={(cups) => setBusiness((old) => ({ ...old, cups }))}
-            />
-            <View style={{ height: 1, backgroundColor: colors.line }} />
-            <Stepper
-              label={t("Promotion budget", "Presupuesto de promoción")}
-              hint={t(
-                "A sign can bring more neighbors",
-                "Un letrero puede atraer más personas",
-              )}
-              value={business.marketing}
-              display={cash(business.marketing)}
-              min={0}
-              max={15}
-              step={5}
-              onChange={(marketing) =>
-                setBusiness((old) => ({ ...old, marketing }))
-              }
-            />
-            <Button
-              label={business.cash <= 0 ? t("Restart with $60", "Reiniciar con $60") : t("Open the stand →", "Abrir el puesto →")}
-              onPress={business.cash <= 0 ? () => setBusiness({...initialBusiness}) : runDay}
-            />
-          </Card>
-
-          {business.lastResult && (
-            <View style={practiceStyles.result}>
-              <Heading>{t("Today’s results", "Resultados de hoy")}</Heading>
-              <View style={practiceStyles.resultRow}>
-                <Text style={practiceStyles.resultText}>
-                  {t("Weather", "Clima")}
-                </Text>
-                <Text style={practiceStyles.resultText}>
-                  {business.lastResult.weather}
-                </Text>
-              </View>
-              <View style={practiceStyles.resultRow}>
-                <Text style={practiceStyles.resultText}>
-                  {t("Cups sold", "Vasos vendidos")}
-                </Text>
-                <Text style={practiceStyles.resultText}>
-                  {business.lastResult.sold} / {business.cups}
-                </Text>
-              </View>
-              <View style={practiceStyles.resultRow}>
-                <Text style={practiceStyles.resultText}>
-                  {t("Revenue", "Ingresos")}
-                </Text>
-                <Text style={practiceStyles.resultText}>
-                  {cash(business.lastResult.revenue)}
-                </Text>
-              </View>
-              <View style={practiceStyles.resultRow}>
-                <Text style={practiceStyles.resultText}>
-                  {t("Costs", "Costos")}
-                </Text>
-                <Text style={practiceStyles.resultText}>
-                  −{cash(business.lastResult.cost)}
-                </Text>
-              </View>
-              <View style={[practiceStyles.resultRow, { paddingTop: 5 }]}>
-                <Text style={practiceStyles.resultText}>
-                  {t("Profit", "Ganancia")}
-                </Text>
-                <Text style={[practiceStyles.resultText, { fontSize: 18 }]}>
-                  {cash(business.lastResult.profit)}
-                </Text>
-              </View>
-            </View>
-          )}
-        </>
+          <View style={atlas.map}>
+            <Animated.Image source={require("../assets/market-block.png")} resizeMode="cover" style={{width:"100%",height:"100%",transform:[{scale:camera.interpolate({inputRange:[0,1,2,3],outputRange:[1,1.32,1.5,1]})},{translateX:camera.interpolate({inputRange:[0,1,2,3],outputRange:[0,18,-20,0]})}]}}/>
+            <Text style={atlas.mapTag}>{t("MARKET SQUARE","PLAZA DEL MERCADO")}   /   {String(business.day).padStart(2,"0")}</Text>
+            {[["01",48,53],["02",72,36],["03",25,70]].map(([n,x,y],i)=><Pressable key={n} onPress={()=>setStation(i)} accessibilityRole="button" accessibilityLabel={[t("Price station","Estación de precios"),t("Stock station","Estación de inventario"),t("Promotion station","Estación de promoción")][i]} style={[atlas.pin,{left:(x+"%") as `${number}%`,top:(y+"%") as `${number}%`,backgroundColor:station===i?"#a31969":"#463b36"}]}><Text style={atlas.white}>{n}</Text></Pressable>)}
+          </View>
+          <View style={atlas.bar}><Text style={atlas.label}>{t("TILL","CAJA")}  {cash(business.cash)}</Text><Text style={atlas.label}>{t("OUTLAY","GASTO")}  {cash(business.cups*.72+business.marketing)}</Text></View>
+          <View style={atlas.panel}>
+            <Text style={atlas.label}>{t("LEMONADE STAND","PUESTO DE LIMONADA")}  /  {t("DAY","DÍA")} {business.day}</Text>
+            <Text accessibilityRole="header" style={atlas.head}>{[t("Set the price.","Fija el precio."),t("Stock the counter.","Prepara el puesto."),t("Spread the word.","Corre la voz."),t("Closing ledger.","Libro de cierre.")][station]}</Text>
+            <View style={atlas.nav}>{[t("01 Price","01 Precio"),t("02 Stock","02 Inventario"),t("03 Signs","03 Anuncios"),t("Ledger","Balance")].map((label,i)=><Pressable accessibilityRole="button" accessibilityState={{selected:i===station}} key={i} onPress={()=>setStation(i)} style={[atlas.tab,i===station&&{backgroundColor:"#eed578"}]}><Text style={atlas.label}>{label}</Text></Pressable>)}</View>
+            {station<3 ? <>
+              <Text style={atlas.note}>{[t("Choose what a customer pays for one cup. Higher prices can mean fewer buyers.","Elige cuánto cuesta un vaso. Un precio alto puede reducir la demanda."),t("Each cup costs $0.72 to prepare, even if it goes unsold.","Preparar cada vaso cuesta $0.72, aunque no se venda."),t("Spend part of your budget on signs to bring neighbors to the stand.","Usa parte del presupuesto en anuncios para atraer clientes.")][station]}</Text>
+              <View style={atlas.counter}>{[-1,0,1].map(dir=>{const key=(["price","cups","marketing"] as const)[station];const value=business[key];const min=[1,8,0][station],max=[5,60,15][station],step=[.5,4,5][station];const off=dir<0?value<=min:value>=max;return dir===0?<Text key={dir} style={atlas.value}>{station===1?value:cash(value)}</Text>:<Pressable key={dir} accessibilityRole="button" accessibilityLabel={dir<0?t("Decrease","Reducir"):t("Increase","Aumentar")} disabled={off} onPress={()=>setBusiness(old=>({...old,[key]:Math.min(max,Math.max(min,old[key]+dir*step))}))} style={[atlas.adjust,off&&{opacity:.35}]}><Text style={atlas.value}>{dir<0?"−":"+"}</Text></Pressable>})}</View>
+            </> : business.lastResult ? <View>{[[t("Weather","Clima"),business.lastResult.weather],[t("Cups sold","Vasos vendidos"),business.lastResult.sold],[t("Sales","Ventas"),cash(business.lastResult.revenue)],[t("Expenses","Gastos"),cash(business.lastResult.cost)],[t("Profit","Ganancia"),cash(business.lastResult.profit)]].map(([label,value])=><View key={label} style={atlas.row}><Text>{label}</Text><Text style={atlas.label}>{value}</Text></View>)}</View> : <Text style={atlas.note}>{t("Open the stand to see your first sales report.","Abre el puesto para ver tu primer informe de ventas.")}</Text>}
+            <Pressable accessibilityRole="button" onPress={()=>{if(business.cash<=0){setBusiness({...initialBusiness});setStation(0)}else{runDay();setStation(3)}}} style={atlas.open}><Text style={atlas.white}>{business.cash<=0?t("Restart with $60","Reiniciar con $60"):t("Open the stand","Abrir el puesto")}  →</Text></Pressable>
+          </View>
+        </View>
       ) : (
         <>
           <Card>
@@ -652,3 +538,17 @@ export default function PracticeScreen({ language }: { language: Language }) {
     </>
   );
 }
+
+const atlas=StyleSheet.create({
+ sheet:{backgroundColor:"#fffcf5",borderWidth:1,borderColor:"#d4c8b5",overflow:"hidden"},
+ bar:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",padding:14,backgroundColor:"#f3ead7",gap:8,flexWrap:"wrap"},
+ label:{fontSize:11,fontWeight:"700",letterSpacing:.8,color:"#42362d"},link:{color:"#93165e",fontWeight:"700"},
+ map:{height:280,overflow:"hidden",backgroundColor:"#fff0cf"},mapTag:{position:"absolute",top:10,left:10,backgroundColor:"#fffaf1",padding:7,fontSize:10,letterSpacing:1},
+ pin:{position:"absolute",padding:8,borderRadius:20,borderColor:"white",borderWidth:2},white:{color:"white",fontWeight:"700"},
+ panel:{padding:18,gap:14},head:{fontSize:34,letterSpacing:-1.4,color:"#432b37",fontWeight:"600"},
+ nav:{flexDirection:"row",flexWrap:"wrap",gap:4},tab:{paddingVertical:10,paddingHorizontal:8,backgroundColor:"#f4eee2"},
+ note:{fontSize:15,lineHeight:21,color:"#594b46"},counter:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
+ value:{fontSize:28,color:"#422a34",fontWeight:"600"},adjust:{width:48,height:48,alignItems:"center",justifyContent:"center",backgroundColor:"#f5e2ed"},
+ row:{paddingVertical:8,borderBottomWidth:1,borderColor:"#ddcfbe",flexDirection:"row",justifyContent:"space-between"},
+ open:{backgroundColor:"#981663",alignItems:"center",padding:15}
+});
