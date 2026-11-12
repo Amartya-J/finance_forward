@@ -4,6 +4,8 @@ import {
   Text,
   Pressable,
   StyleSheet,
+  TextInput,
+  useWindowDimensions,
   Modal,
   ScrollView,
   KeyboardAvoidingView,
@@ -76,9 +78,7 @@ export function BudgetOverview({
   );
 }
 export default function BudgetWorkspace({
-  rows,
-  income,
-  expenses,
+  rows: allRows,
   es,
   demo,
   busy,
@@ -87,8 +87,7 @@ export default function BudgetWorkspace({
   remove,
 }: {
   rows: Row[];
-  income: number;
-  expenses: number;
+
   es: boolean;
   demo: boolean;
   busy: boolean;
@@ -107,7 +106,52 @@ export default function BudgetWorkspace({
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const [deleting, setDeleting] = useState(false);
-  const [view, setView] = useState<"entries" | "breakdown">("entries");
+  const wide = useWindowDimensions().width >= 850;
+  const [period, setPeriod] = useState(month);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [largest, setLargest] = useState(false);
+  const changeMonth = (key: string) => {
+    setPeriod(key);
+    setCategory("");
+    setQuery("");
+  };
+  const dateAt = (key: string, offset = 0) =>
+    new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1 + offset, 1);
+  const keyAt = (offset: number) => {
+    const d = dateAt(period, offset);
+    return (
+      d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"
+    );
+  };
+  const totals = (list: Row[], type: string) =>
+    list.reduce((n, r) => n + (r.type === type ? Number(r.amount) : 0), 0);
+  const matches = (r: Row, key: string) =>
+    String(r.month).slice(0, 7) === key.slice(0, 7);
+  const rows = allRows.filter((r) => matches(r, period));
+  const income = totals(rows, "income"),
+    expenses = totals(rows, "expense");
+  const history = Array.from({ length: 6 }, (_, i) => {
+    const key = keyAt(i - 5),
+      list = allRows.filter((r) => matches(r, key));
+    return {
+      key,
+      count: list.length,
+      income: totals(list, "income"),
+      expense: totals(list, "expense"),
+    };
+  });
+  const peak = Math.max(1, ...history.flatMap((h) => [h.income, h.expense]));
+  const ledgerRef = React.useRef<View>(null);
+  const drill = (k: string) => {
+    setCategory(k);
+    setFilter("expense");
+    setQuery("");
+    if (Platform.OS === "web")
+      (ledgerRef.current as unknown as HTMLElement)?.scrollIntoView?.({
+        block: "center",
+      });
+  };
   const net = income - expenses;
   const edit = (r?: Row) => {
     setError("");
@@ -135,45 +179,229 @@ export default function BudgetWorkspace({
     const pair = name.split(" / ");
     return pair.length === 2 ? pair[es ? 1 : 0] : name;
   };
-  const filtered = rows.filter((r) => filter === "all" || filter === r.type);
+  const filtered = rows
+    .filter(
+      (r) =>
+        (filter === "all" || filter === r.type) &&
+        (!category || r.category === category) &&
+        display(r.category).toLowerCase().includes(query.trim().toLowerCase()),
+    )
+    .sort((a, b) =>
+      largest
+        ? Number(b.amount) - Number(a.amount)
+        : display(a.category).localeCompare(display(b.category)),
+    );
   return (
     <View style={{ gap: 18 }}>
-      <View style={desk.summary}>
-        <View style={desk.line}>
-          <Text style={desk.date}>
-            {new Date().toLocaleDateString(es ? "es-US" : "en-US", {
+      <View style={[desk.line, { flexWrap: "wrap" }]}>
+        <View>
+          <Text style={st.chapter}>
+            {t("BUDGET WORKSPACE", "PANEL DE PRESUPUESTO")}
+          </Text>
+          <Text
+            accessibilityRole="header"
+            style={{ fontSize: 28, fontWeight: "700", color: "#302832" }}
+          >
+            {dateAt(period).toLocaleDateString(es ? "es-US" : "en-US", {
               month: "long",
               year: "numeric",
             })}
           </Text>
-          {demo && (
-            <Text style={desk.badge}>
-              {t("Demo budget", "Presupuesto demo")}
-            </Text>
-          )}
         </View>
-        <Text accessibilityRole="header" style={desk.label}>
-          {net < 0
-            ? t("Over budget", "Déficit previsto")
-            : t("Left to allocate", "Disponible para asignar")}
-        </Text>
-        <Text style={desk.big}>{cash(Math.abs(net))}</Text>
-        <View style={desk.metrics}>
+        <View style={desk.line}>
           {[
-            [t("Income", "Ingresos"), cash(income)],
-            [t("Planned expenses", "Gastos previstos"), cash(expenses)],
-          ].map(([label, value]) => (
-            <View key={label} style={{ flex: 1 }}>
-              <Text style={desk.label}>{label}</Text>
-              <Text style={desk.value}>{value}</Text>
-            </View>
+            [-1, "‹", t("Previous month", "Mes anterior")],
+            [0, t("This month", "Este mes"), t("This month", "Este mes")],
+            [1, "›", t("Next month", "Mes siguiente")],
+          ].map(([step, label, alt]) => (
+            <Pressable
+              key={step}
+              accessibilityRole="button"
+              accessibilityLabel={String(alt)}
+              onPress={() =>
+                changeMonth(step === 0 ? month() : keyAt(Number(step)))
+              }
+              style={work.control}
+            >
+              <Text>{label}</Text>
+            </Pressable>
           ))}
         </View>
       </View>
-      <View style={desk.panel}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+        {[
+          [
+            net < 0
+              ? t("Over budget", "Déficit previsto")
+              : t("Left to allocate", "Disponible para asignar"),
+            cash(Math.abs(net)),
+          ],
+          [t("Planned income", "Ingresos previstos"), cash(income)],
+          [t("Planned expenses", "Gastos previstos"), cash(expenses)],
+        ].map(([label, value], i) => (
+          <View
+            key={i}
+            style={[
+              work.metric,
+              !i && {
+                backgroundColor: "#382634",
+                flexBasis: wide ? 160 : "100%",
+              },
+            ]}
+          >
+            <Text
+              accessibilityRole="header"
+              style={{ color: i ? "#5b545d" : "#e7dbe5", fontSize: 13 }}
+            >
+              {label}
+            </Text>
+            <Text style={[work.metricValue, !i && { color: "#fff" }]}>
+              {value}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+        <View style={[desk.panel, { flex: wide ? 1 : undefined, minWidth: 0 }]}>
+          <Text accessibilityRole="header" style={desk.title}>
+            {t("Cash flow", "Flujo de efectivo")}
+          </Text>
+          <Text style={st.meta}>
+            {t(
+              "Monthly plan · past six months",
+              "Plan mensual · últimos seis meses",
+            )}
+          </Text>
+          <View
+            style={{ flexDirection: "row", alignItems: "flex-end", gap: 4 }}
+          >
+            {history.map((h) => {
+              const label = dateAt(h.key).toLocaleDateString(
+                es ? "es-US" : "en-US",
+                { month: "short" },
+              );
+              return (
+                <Pressable
+                  key={h.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    label +
+                    " · " +
+                    t("Income", "Ingresos") +
+                    " " +
+                    cash(h.income) +
+                    " · " +
+                    t("Expenses", "Gastos") +
+                    " " +
+                    cash(h.expense)
+                  }
+                  onPress={() => changeMonth(h.key)}
+                  style={{ flex: 1, alignItems: "center", gap: 6 }}
+                >
+                  <View
+                    style={{
+                      height: 82,
+                      flexDirection: "row",
+                      gap: 3,
+                      alignItems: "flex-end",
+                      justifyContent: "center",
+                      borderBottomWidth: 1,
+                      borderColor: "#d6d1d4",
+                      width: "100%",
+                    }}
+                  >
+                    {h.count ? (
+                      [h.income, h.expense].map((v, i) => (
+                        <View
+                          key={i}
+                          style={{
+                            width: 9,
+                            height: (82 * v) / peak,
+                            backgroundColor: i ? "#af7999" : "#588676",
+                            borderTopLeftRadius: 2,
+                            borderTopRightRadius: 2,
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <Text style={st.meta}>—</Text>
+                    )}
+                  </View>
+                  <Text style={{ fontSize: 12, color: "#605660" }}>
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={st.meta}>
+            <Text style={{ color: "#457460" }}>■</Text>{" "}
+            {t("Income", "Ingresos")}{" "}
+            <Text style={{ color: "#a2678d" }}>■</Text>{" "}
+            {t("Expenses", "Gastos")} — {t("No entries", "Sin partidas")}
+          </Text>
+        </View>
+        <View style={[desk.panel, { flex: wide ? 1 : undefined, minWidth: 0 }]}>
+          <Text accessibilityRole="header" style={desk.title}>
+            {t("Category allocations", "Asignación por categoría")}
+          </Text>
+          <View style={{ gap: 16 }}>
+            <Text style={st.meta}>
+              {t("Share of planned expenses", "Proporción de gastos previstos")}
+            </Text>
+            {expenses > 0 && (
+              <View style={desk.bar}>
+                {groups
+                  .filter(([, v]) => v > 0)
+                  .map(([k, v], i) => (
+                    <View
+                      key={k}
+                      style={{
+                        flex: v,
+                        backgroundColor: accents[i % accents.length],
+                      }}
+                    />
+                  ))}
+              </View>
+            )}
+            {groups.map(([k, v], i) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  t("Filter by ", "Filtrar por ") + display(k)
+                }
+                onPress={() => drill(k)}
+                style={[desk.line, { minHeight: 40 }]}
+                key={k}
+              >
+                <View
+                  style={[
+                    desk.dot,
+                    { backgroundColor: accents[i % accents.length] },
+                  ]}
+                />
+                <Text style={st.name}>{display(k)}</Text>
+                <Text style={st.meta}>
+                  {expenses ? Math.round((v / expenses) * 100) : 0}%
+                </Text>
+                <Text style={st.number}>{cash(v)} ›</Text>
+              </Pressable>
+            ))}
+            {!groups.length && (
+              <Body>
+                {t(
+                  "Add an expense to see its share here.",
+                  "Agrega un gasto para ver su proporción.",
+                )}
+              </Body>
+            )}
+          </View>
+        </View>
+      </View>
+      <View ref={ledgerRef} style={desk.panel}>
         <View style={desk.line}>
           <Text accessibilityRole="header" style={desk.title}>
-            {t("Monthly plan", "Plan mensual")}
+            {t("Budget ledger", "Registro del presupuesto")}
           </Text>
           <Pressable
             disabled={saving}
@@ -186,28 +414,6 @@ export default function BudgetWorkspace({
               ＋ {t("Add entry", "Agregar partida")}
             </Text>
           </Pressable>
-        </View>
-        <View style={desk.tabs}>
-          {(["entries", "breakdown"] as const).map((key) => (
-            <Pressable
-              key={key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: view === key }}
-              onPress={() => setView(key)}
-              style={[desk.tab, view === key && desk.selected]}
-            >
-              <Text
-                style={[
-                  desk.tabText,
-                  view === key && { color: "#482337", fontWeight: "700" },
-                ]}
-              >
-                {key === "entries"
-                  ? t("Entries", "Partidas")
-                  : t("Breakdown", "Distribución")}
-              </Text>
-            </Pressable>
-          ))}
         </View>
         {draft && (
           <Modal
@@ -264,7 +470,7 @@ export default function BudgetWorkspace({
                           ...draft,
                           category: draft.category.trim(),
                           amount: amount(draft.amount),
-                          month: month(),
+                          month: period,
                         });
                         setDraft(null);
                       } catch (e) {
@@ -312,126 +518,113 @@ export default function BudgetWorkspace({
             </KeyboardAvoidingView>
           </Modal>
         )}
-        {view === "entries" ? (
-          <>
-            <Pills
-              values={[
-                t("All entries", "Todas las partidas"),
-                t("Income", "Ingresos"),
-                t("Expenses", "Gastos"),
-              ]}
-              value={
-                {
-                  all: t("All entries", "Todas las partidas"),
-                  income: t("Income", "Ingresos"),
-                  expense: t("Expenses", "Gastos"),
-                }[filter]
+        <>
+          <TextInput
+            accessibilityLabel={t("Search ledger", "Buscar partidas")}
+            placeholder={t("Search by category…", "Buscar por categoría…")}
+            placeholderTextColor="#716872"
+            style={work.search}
+            value={query}
+            onChangeText={setQuery}
+          />
+          {category && (
+            <Button
+              secondary
+              label={
+                t("Clear category: ", "Quitar categoría: ") + display(category)
               }
-              onChange={(v) =>
-                setFilter(
-                  v === t("Income", "Ingresos")
-                    ? "income"
-                    : v === t("Expenses", "Gastos")
-                      ? "expense"
-                      : "all",
-                )
-              }
+              onPress={() => setCategory("")}
             />
-            {filtered.map((r) => (
-              <Pressable
-                key={r.id}
-                accessibilityRole="button"
-                accessibilityLabel={t("Edit ", "Editar ") + display(r.category)}
-                onPress={() => edit(r)}
-                style={st.entry}
-              >
-                <View
-                  style={[
-                    desk.icon,
-                    {
-                      backgroundColor:
-                        r.type === "income" ? "#e7f2e9" : "#f2eaf0",
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      color: r.type === "income" ? "#285e42" : "#693b59",
-                      fontSize: 18,
-                    }}
-                  >
-                    {r.type === "income" ? "↓" : "↑"}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={st.name}>{display(r.category)}</Text>
-                  <Text style={st.meta}>
-                    {r.type === "income"
-                      ? t("Income", "Ingreso")
-                      : t("Expense", "Gasto")}
-                  </Text>
-                </View>
-                <Text style={st.number}>
-                  {r.type === "income" ? "+" : "−"}
-                  {cash(r.amount)}
-                </Text>
-                <Text style={st.meta}>›</Text>
-              </Pressable>
-            ))}
-            {!filtered.length && (
-              <Body>
-                {t(
-                  "No entries in this view.",
-                  "No hay partidas en esta vista.",
-                )}
-              </Body>
-            )}
-          </>
-        ) : (
-          <View style={{ gap: 16 }}>
-            <Text style={st.meta}>
-              {t("Share of planned expenses", "Proporción de gastos previstos")}
+          )}
+
+          <Pills
+            values={[
+              t("All entries", "Todas las partidas"),
+              t("Income", "Ingresos"),
+              t("Expenses", "Gastos"),
+            ]}
+            value={
+              {
+                all: t("All entries", "Todas las partidas"),
+                income: t("Income", "Ingresos"),
+                expense: t("Expenses", "Gastos"),
+              }[filter]
+            }
+            onChange={(v) => {
+              setCategory("");
+              setFilter(
+                v === t("Income", "Ingresos")
+                  ? "income"
+                  : v === t("Expenses", "Gastos")
+                    ? "expense"
+                    : "all",
+              );
+            }}
+          />
+          <View style={desk.line}>
+            <Text style={st.chapter}>
+              {t("CATEGORY", "CATEGORÍA")} · {filtered.length}
             </Text>
-            {expenses > 0 && (
-              <View style={desk.bar}>
-                {groups
-                  .filter(([, v]) => v > 0)
-                  .map(([k, v], i) => (
-                    <View
-                      key={k}
-                      style={{
-                        flex: v,
-                        backgroundColor: accents[i % accents.length],
-                      }}
-                    />
-                  ))}
-              </View>
-            )}
-            {groups.map(([k, v], i) => (
-              <View style={desk.line} key={k}>
-                <View
-                  style={[
-                    desk.dot,
-                    { backgroundColor: accents[i % accents.length] },
-                  ]}
-                />
-                <Text style={st.name}>{display(k)}</Text>
-                <Text style={st.meta}>
-                  {expenses ? Math.round((v / expenses) * 100) : 0}%
-                </Text>
-                <Text style={st.number}>{cash(v)}</Text>
-              </View>
-            ))}
-            {!groups.length && (
-              <Body>
-                {t(
-                  "Add an expense to see its share here.",
-                  "Agrega un gasto para ver su proporción.",
-                )}
-              </Body>
-            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setLargest(!largest)}
+              style={work.control}
+            >
+              <Text style={st.meta}>
+                {largest
+                  ? t("Largest first", "Mayor importe")
+                  : t("Sort: A–Z", "Orden: A–Z")}{" "}
+                ↕
+              </Text>
+            </Pressable>
           </View>
-        )}
+          {filtered.map((r) => (
+            <Pressable
+              key={r.id}
+              accessibilityRole="button"
+              accessibilityLabel={t("Edit ", "Editar ") + display(r.category)}
+              onPress={() => edit(r)}
+              style={st.entry}
+            >
+              <View
+                style={[
+                  desk.icon,
+                  {
+                    backgroundColor:
+                      r.type === "income" ? "#e7f2e9" : "#f2eaf0",
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: r.type === "income" ? "#285e42" : "#693b59",
+                    fontSize: 18,
+                  }}
+                >
+                  {r.type === "income" ? "↓" : "↑"}
+                </Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={st.name}>{display(r.category)}</Text>
+                <Text style={st.meta}>
+                  {r.type === "income"
+                    ? t("Income", "Ingreso")
+                    : t("Expense", "Gasto")}
+                </Text>
+              </View>
+              <Text style={st.number}>
+                {r.type === "income" ? "+" : "−"}
+                {cash(r.amount)}
+              </Text>
+              <Text style={st.meta}>›</Text>
+            </Pressable>
+          ))}
+          {!filtered.length && (
+            <Body>
+              {t("No entries in this view.", "No hay partidas en esta vista.")}
+            </Body>
+          )}
+        </>
       </View>
     </View>
   );
@@ -618,5 +811,42 @@ const desk = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: "#fff",
     overflow: "hidden",
+  },
+});
+
+const work = StyleSheet.create({
+  control: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    minHeight: 38,
+    borderRadius: 8,
+    borderColor: "#e1dade",
+    borderWidth: 1,
+    backgroundColor: "#fff",
+  },
+  metric: {
+    padding: 17,
+    borderRadius: 13,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#e3dce0",
+    flexGrow: 1,
+    flexBasis: 120,
+    gap: 7,
+  },
+  metricValue: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#312932",
+    fontVariant: ["tabular-nums"],
+  },
+  search: {
+    minHeight: 42,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#d8d1d6",
+    paddingHorizontal: 12,
+    color: "#342b34",
   },
 });

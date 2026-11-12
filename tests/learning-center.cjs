@@ -80,9 +80,49 @@ const assert = require("node:assert/strict");
         await page.getByRole("tab", { name: "Home", exact: true }).click();
         await page.getByRole("heading", { name: /Monthly budget/i }).waitFor();
         await page.getByRole("button", { name: /Open monthly budget/ }).click();
-        await page.getByRole("tab", { name: "Breakdown" }).click();
-        await page.getByText("Share of planned expenses").waitFor();
-        await page.getByRole("tab", { name: "Entries", exact: true }).click();
+        for (const width of [1280, 390]) {
+          await page.setViewportSize({ width, height: 844 });
+          await page.getByRole("heading", { name: "Cash flow" }).waitFor();
+          assert.equal(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+            width,
+          );
+        }
+        const cat = page.getByRole("button", { name: /^Filter by / }).first();
+        await cat.click();
+        await page.getByRole("button", { name: /Clear category:/ }).click();
+        await page
+          .getByRole("textbox", { name: "Search ledger" })
+          .fill("not-a-category");
+        await page.getByText("No entries in this view.").waitFor();
+        await page.getByRole("textbox", { name: "Search ledger" }).fill("");
+        await page.getByRole("button", { name: "Next month" }).click();
+        await page
+          .getByRole("button", { name: "Add entry", exact: true })
+          .click();
+        await page
+          .getByRole("textbox", { name: "Category", exact: true })
+          .fill("Future rent");
+        await page.getByRole("textbox", { name: "Monthly amount" }).fill("800");
+        await page.getByRole("button", { name: "Save entry" }).click();
+        await page.getByRole("heading", { name: "Over budget" }).waitFor();
+        await page
+          .getByRole("button", { name: "This month", exact: true })
+          .click();
+        assert.equal(
+          await page.getByRole("button", { name: "Edit Future rent" }).count(),
+          0,
+        );
+        await page.getByRole("button", { name: "Next month" }).click();
+        await page.getByRole("button", { name: "Edit Future rent" }).click();
+        await page.getByRole("button", { name: "Remove entry" }).click();
+        await page.getByRole("button", { name: "Confirm removal" }).click();
+        await page
+          .getByRole("button", { name: "Edit Future rent" })
+          .waitFor({ state: "detached" });
+        await page
+          .getByRole("button", { name: "This month", exact: true })
+          .click();
         const balance = page
           .getByRole("heading", { name: "Left to allocate" })
           .locator("..");

@@ -1332,9 +1332,7 @@ function Screen() {
               </View>
               {section === "Budget" && (
                 <BudgetWorkspace
-                  rows={budget}
-                  income={income}
-                  expenses={expenses}
+                  rows={data.budgets}
                   es={es}
                   demo={demo}
                   busy={busy}
