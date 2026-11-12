@@ -1,17 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { useEffect, useMemo, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  Body,
-  Button,
-  Card,
-  Heading,
-  Pills,
-  Progress,
-  colors,
-  styles as s,
-} from "./ui";
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Button, colors } from "./ui";
 import type { Language } from "./domain";
 
 type BusinessState = {
@@ -80,187 +77,27 @@ const initialBusiness: BusinessState = {
 
 const initialInvesting: InvestingState = { cash: 500, holdings: {}, day: 0 };
 
-const practiceStyles = StyleSheet.create({
-  intro: {
-    backgroundColor: colors.primary,
-    borderRadius: 28,
-    padding: 25,
-    gap: 16,
-    overflow: "hidden",
-  },
-  eyebrow: {
-    color: colors.secondary,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1.1,
-  },
-  introTitle: {
-    color: colors.white,
-    fontSize: 31,
-    lineHeight: 37,
-    fontWeight: "800",
-    letterSpacing: -1,
-  },
-  introBody: { color: "#E2F1D4", fontSize: 15, lineHeight: 22 },
-  stats: { flexDirection: "row", gap: 10 },
-  stat: {
-    flex: 1,
-    borderRadius: 17,
-    backgroundColor: colors.canvas,
-    padding: 14,
-    gap: 4,
-  },
-  statLabel: { color: colors.muted, fontSize: 11, fontWeight: "700" },
-  statValue: {
-    color: colors.primary,
-    fontSize: 21,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  control: {
-    minHeight: 70,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14,
-    paddingVertical: 8,
-  },
-  controlCopy: { flex: 1, gap: 3 },
-  controlTitle: { color: colors.ink, fontSize: 15, fontWeight: "700" },
-  controlHint: { color: colors.muted, fontSize: 12, lineHeight: 17 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 10 },
-  stepButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepValue: {
-    minWidth: 52,
-    color: colors.primary,
-    textAlign: "center",
-    fontSize: 16,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  result: {
-    backgroundColor: colors.secondary,
-    borderRadius: 20,
-    padding: 18,
-    gap: 9,
-  },
-  resultRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  resultText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
-  assetTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  assetIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 15,
-    backgroundColor: colors.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  assetCopy: { flex: 1, gap: 3 },
-  price: {
-    color: colors.primary,
-    fontSize: 20,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  change: { fontSize: 13, fontWeight: "700" },
-  disclosure: {
-    flexDirection: "row",
-    gap: 10,
-    borderRadius: 18,
-    padding: 16,
-    backgroundColor: "#FFF5E8",
-  },
-  disclosureText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19 },
-});
-
-function Stepper({
-  label,
-  hint,
-  value,
-  display,
-  onChange,
-  min,
-  max,
-  step,
+export default function PracticeScreen({
+  language,
+  initialMode = "Simulate",
 }: {
-  label: string;
-  hint: string;
-  value: number;
-  display: string;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  step: number;
+  language: Language;
+  initialMode?: "Simulate" | "Invest";
 }) {
-  return (
-    <View style={practiceStyles.control}>
-      <View style={practiceStyles.controlCopy}>
-        <Text style={practiceStyles.controlTitle}>{label}</Text>
-        <Text style={practiceStyles.controlHint}>{hint}</Text>
-      </View>
-      <View style={practiceStyles.stepper}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Decrease ${label}`}
-          disabled={value <= min}
-          onPress={() => onChange(Math.max(min, value - step))}
-          style={({ pressed }) => [
-            practiceStyles.stepButton,
-            value <= min && { opacity: 0.4 },
-            pressed && { backgroundColor: colors.secondary },
-          ]}
-        >
-          <Ionicons name="remove" size={20} color={colors.primary} />
-        </Pressable>
-        <Text style={practiceStyles.stepValue}>{display}</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Increase ${label}`}
-          disabled={value >= max}
-          onPress={() => onChange(Math.min(max, value + step))}
-          style={({ pressed }) => [
-            practiceStyles.stepButton,
-            value >= max && { opacity: 0.4 },
-            pressed && { backgroundColor: colors.secondary },
-          ]}
-        >
-          <Ionicons name="add" size={20} color={colors.primary} />
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-export default function PracticeScreen({ language }: { language: Language }) {
   const es = language === "es";
   const t = (en: string, spanish: string) => (es ? spanish : en);
-  const cash = (value: number) =>
-    new Intl.NumberFormat(es ? "es-US" : "en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 2,
-    }).format(value);
-  const [mode, setMode] = useState("Simulate");
+  const currency = useMemo(
+    () =>
+      new Intl.NumberFormat(es ? "es-US" : "en-US", {
+        style: "currency",
+        currency: "USD",
+      }),
+    [es],
+  );
+  const cash = (n: number) => currency.format(n);
+  const [mode, setMode] = useState<"Simulate" | "Invest">(initialMode);
+  useEffect(() => setMode(initialMode), [initialMode]);
   const [station, setStation] = useState(0);
-  const camera = React.useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const move = Animated.timing(camera, {toValue: station, duration: 420, useNativeDriver: false});
-    move.start();
-    return () => move.stop();
-  }, [camera, station]);
   const [business, setBusiness] = useState<BusinessState>(initialBusiness);
   const [investing, setInvesting] = useState<InvestingState>(initialInvesting);
   const [ready, setReady] = useState(false);
@@ -352,100 +189,345 @@ export default function PracticeScreen({ language }: { language: Language }) {
   };
 
   return (
-    <>
-      {mode !== "Simulate" && <View style={practiceStyles.intro}>
-        <Text style={practiceStyles.eyebrow}>
-          {t("LEARN BY DOING", "APRENDE CON LA PRÁCTICA")}
-        </Text>
-        <Text accessibilityRole="header" style={practiceStyles.introTitle}>
-          {t(
-            "Try the decision before you risk the dollar.",
-            "Prueba la decisión antes de arriesgar tu dinero.",
-          )}
-        </Text>
-        <Text style={practiceStyles.introBody}>
-          {t(
-            "Build business confidence and explore investing with practice money. Your progress stays on this device.",
-            "Desarrolla confianza empresarial y explora inversiones con dinero de práctica. Tu progreso queda en este dispositivo.",
-          )}
-        </Text>
-      </View>}
-
-      {mode !== "Simulate" && <Pills values={["Simulate", "Invest"]} value={mode} onChange={setMode} />}
+    <View style={lab.shell}>
+      <View style={lab.tabRow}>
+        {(["Simulate", "Invest"] as const).map((id, i) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === id }}
+            onPress={() => setMode(id)}
+            style={[lab.tab, mode === id && lab.chosen]}
+          >
+            <Text style={[lab.tabText, mode === id && lab.chosenText]}>
+              {i
+                ? t("Investing lab", "Laboratorio de inversión")
+                : t("Business lab", "Laboratorio de negocios")}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       {mode === "Simulate" ? (
-        <View style={atlas.sheet}>
-          <View style={atlas.bar}>
-            <Text style={atlas.label}>FF  /  {t("MARKET ATLAS","ATLAS DEL MERCADO")}</Text>
-            <Pressable accessibilityRole="button" onPress={()=>setMode("Invest")}><Text style={atlas.link}>{t("Invest ↗","Invertir ↗")}</Text></Pressable>
+        <>
+          <View style={lab.heading}>
+            <Text style={lab.kicker}>
+              {t("BUSINESS LAB", "LABORATORIO DE NEGOCIOS")}
+            </Text>
+            <Text accessibilityRole="header" style={lab.title}>
+              {t("Run a lemonade stand", "Administra un puesto de limonada")}
+            </Text>
+            <Text style={lab.body}>
+              {t(
+                "Choose your price, stock and sign budget. Run one day, then use the ledger to decide what to change tomorrow.",
+                "Elige el precio, el inventario y el presupuesto para anuncios. Abre el puesto un día y revisa las cuentas antes de planear el siguiente.",
+              )}
+            </Text>
           </View>
-          <View style={atlas.map}>
-            <Animated.Image source={require("../assets/market-block.png")} resizeMode="cover" style={{width:"100%",height:"100%",transform:[{scale:camera.interpolate({inputRange:[0,1,2,3],outputRange:[1,1.32,1.5,1]})},{translateX:camera.interpolate({inputRange:[0,1,2,3],outputRange:[0,18,-20,0]})}]}}/>
-            <Text style={atlas.mapTag}>{t("MARKET SQUARE","PLAZA DEL MERCADO")}   /   {String(business.day).padStart(2,"0")}</Text>
-            {[["01",48,53],["02",72,36],["03",25,70]].map(([n,x,y],i)=><Pressable key={n} onPress={()=>setStation(i)} accessibilityRole="button" accessibilityLabel={[t("Price station","Estación de precios"),t("Stock station","Estación de inventario"),t("Promotion station","Estación de promoción")][i]} style={[atlas.pin,{left:(x+"%") as `${number}%`,top:(y+"%") as `${number}%`,backgroundColor:station===i?"#a31969":"#463b36"}]}><Text style={atlas.white}>{n}</Text></Pressable>)}
+          <View style={lab.map}>
+            <Image
+              source={require("../assets/market-block.png")}
+              accessible={false}
+              resizeMode="cover"
+              style={{
+                width: "100%",
+                height: "100%",
+                transform: [
+                  { scale: [1, 1.12, 1.16, 1][station] },
+                  { translateX: [0, -8, 10, 0][station] },
+                ],
+              }}
+            />
+            <Text style={lab.mapTag}>
+              {t("Market square", "Plaza del mercado")} / {t("Day", "Día")}{" "}
+              {business.day}
+            </Text>
+            {[
+              ["01", 48, 53],
+              ["02", 72, 36],
+              ["03", 25, 70],
+            ].map(([n, x, y], i) => (
+              <Pressable
+                key={n}
+                onPress={() => setStation(i)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  [
+                    t("Price station", "Estación de precios"),
+                    t("Stock station", "Estación de inventario"),
+                    t("Promotion station", "Estación de promoción"),
+                  ][i]
+                }
+                style={[
+                  lab.pin,
+                  {
+                    left: (x + "%") as `${number}%`,
+                    top: (y + "%") as `${number}%`,
+                    backgroundColor: station === i ? colors.primary : "#493e34",
+                  },
+                ]}
+              >
+                <Text style={lab.white}>{n}</Text>
+              </Pressable>
+            ))}
           </View>
-          <View style={atlas.bar}><Text style={atlas.label}>{t("TILL","CAJA")}  {cash(business.cash)}</Text><Text style={atlas.label}>{t("OUTLAY","GASTO")}  {cash(business.cups*.72+business.marketing)}</Text></View>
-          <View style={atlas.panel}>
-            <Text style={atlas.label}>{t("LEMONADE STAND","PUESTO DE LIMONADA")}  /  {t("DAY","DÍA")} {business.day}</Text>
-            <Text accessibilityRole="header" style={atlas.head}>{[t("Set the price.","Fija el precio."),t("Stock the counter.","Prepara el puesto."),t("Spread the word.","Corre la voz."),t("Closing ledger.","Libro de cierre.")][station]}</Text>
-            <View style={atlas.nav}>{[t("01 Price","01 Precio"),t("02 Stock","02 Inventario"),t("03 Signs","03 Anuncios"),t("Ledger","Balance")].map((label,i)=><Pressable accessibilityRole="button" accessibilityState={{selected:i===station}} key={i} onPress={()=>setStation(i)} style={[atlas.tab,i===station&&{backgroundColor:"#eed578"}]}><Text style={atlas.label}>{label}</Text></Pressable>)}</View>
-            {station<3 ? <>
-              <Text style={atlas.note}>{[t("Choose what a customer pays for one cup. Higher prices can mean fewer buyers.","Elige cuánto cuesta un vaso. Un precio alto puede reducir la demanda."),t("Each cup costs $0.72 to prepare, even if it goes unsold.","Preparar cada vaso cuesta $0.72, aunque no se venda."),t("Spend part of your budget on signs to bring neighbors to the stand.","Usa parte del presupuesto en anuncios para atraer clientes.")][station]}</Text>
-              <View style={atlas.counter}>{[-1,0,1].map(dir=>{const key=(["price","cups","marketing"] as const)[station];const value=business[key];const min=[1,8,0][station],max=[5,60,15][station],step=[.5,4,5][station];const off=dir<0?value<=min:value>=max;return dir===0?<Text key={dir} style={atlas.value}>{station===1?value:cash(value)}</Text>:<Pressable key={dir} accessibilityRole="button" accessibilityLabel={dir<0?t("Decrease","Reducir"):t("Increase","Aumentar")} disabled={off} onPress={()=>setBusiness(old=>({...old,[key]:Math.min(max,Math.max(min,old[key]+dir*step))}))} style={[atlas.adjust,off&&{opacity:.35}]}><Text style={atlas.value}>{dir<0?"−":"+"}</Text></Pressable>})}</View>
-            </> : business.lastResult ? <View>{[[t("Weather","Clima"),business.lastResult.weather],[t("Cups sold","Vasos vendidos"),business.lastResult.sold],[t("Sales","Ventas"),cash(business.lastResult.revenue)],[t("Expenses","Gastos"),cash(business.lastResult.cost)],[t("Profit","Ganancia"),cash(business.lastResult.profit)]].map(([label,value])=><View key={label} style={atlas.row}><Text>{label}</Text><Text style={atlas.label}>{value}</Text></View>)}</View> : <Text style={atlas.note}>{t("Open the stand to see your first sales report.","Abre el puesto para ver tu primer informe de ventas.")}</Text>}
-            <Pressable accessibilityRole="button" onPress={()=>{if(business.cash<=0){setBusiness({...initialBusiness});setStation(0)}else{runDay();setStation(3)}}} style={atlas.open}><Text style={atlas.white}>{business.cash<=0?t("Restart with $60","Reiniciar con $60"):t("Open the stand","Abrir el puesto")}  →</Text></Pressable>
+          <View style={lab.stats}>
+            {[
+              [t("Cash in till", "Efectivo en caja"), cash(business.cash)],
+              [
+                t("Planned costs", "Gastos previstos"),
+                cash(business.cups * 0.72 + business.marketing),
+              ],
+            ].map(([name, value]) => (
+              <View style={lab.stat} key={name}>
+                <Text style={lab.meta}>{name}</Text>
+                <Text style={lab.value}>{value}</Text>
+              </View>
+            ))}
           </View>
-        </View>
+          <View style={lab.panel}>
+            <View style={lab.inline}>
+              {[
+                t("01 Price", "01 Precio"),
+                t("02 Stock", "02 Inventario"),
+                t("03 Signs", "03 Anuncios"),
+                t("Ledger", "Balance"),
+              ].map((label, i) => (
+                <Pressable
+                  key={i}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: i === station }}
+                  onPress={() => setStation(i)}
+                  style={[lab.minor, station === i && lab.mark]}
+                >
+                  <Text style={lab.tabText}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {station < 3 ? (
+              <>
+                <Text accessibilityRole="header" style={lab.section}>
+                  {
+                    [
+                      t("Price per cup", "Precio por vaso"),
+                      t("Cups to prepare", "Vasos para preparar"),
+                      t("Promotion budget", "Presupuesto de promoción"),
+                    ][station]
+                  }
+                </Text>
+                <Text style={lab.body}>
+                  {
+                    [
+                      t(
+                        "A higher price earns more per sale but can mean fewer customers.",
+                        "Un precio más alto genera más por venta, pero puede atraer menos clientes.",
+                      ),
+                      t(
+                        "Every cup costs $0.72 to prepare, even if it goes unsold.",
+                        "Preparar cada vaso cuesta $0.72, aunque no se venda.",
+                      ),
+                      t(
+                        "Signs cost money to put up, but can bring more customers to your stand.",
+                        "Los anuncios cuestan dinero, pero pueden atraer más clientes al puesto.",
+                      ),
+                    ][station]
+                  }
+                </Text>
+                <View style={lab.counter}>
+                  {[-1, 0, 1].map((dir) => {
+                    const key = (["price", "cups", "marketing"] as const)[
+                      station
+                    ];
+                    const value = business[key];
+                    const min = [1, 8, 0][station],
+                      max = [5, 60, 15][station],
+                      step = [0.5, 4, 5][station],
+                      off = dir < 0 ? value <= min : value >= max;
+                    return dir === 0 ? (
+                      <Text key={dir} style={lab.value}>
+                        {station === 1 ? value : cash(value)}
+                      </Text>
+                    ) : (
+                      <Pressable
+                        key={dir}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          dir < 0
+                            ? t("Decrease", "Reducir")
+                            : t("Increase", "Aumentar")
+                        }
+                        disabled={off}
+                        onPress={() =>
+                          setBusiness((old) => ({
+                            ...old,
+                            [key]: Math.min(
+                              max,
+                              Math.max(min, old[key] + dir * step),
+                            ),
+                          }))
+                        }
+                        style={[lab.adjust, off && { opacity: 0.4 }]}
+                      >
+                        <Text style={lab.tabText}>{dir < 0 ? "−" : "+"}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </>
+            ) : (
+              <>
+                <Text accessibilityRole="header" style={lab.section}>
+                  {business.lastResult
+                    ? t(
+                        `Sales ledger · Day ${business.day - 1}`,
+                        `Libro de ventas · Día ${business.day - 1}`,
+                      )
+                    : t("Sales ledger", "Libro de ventas")}
+                </Text>
+                {business.lastResult ? (
+                  [
+                    [t("Weather", "Clima"), business.lastResult.weather],
+                    [
+                      t("Cups sold", "Vasos vendidos"),
+                      business.lastResult.sold,
+                    ],
+                    [t("Sales", "Ventas"), cash(business.lastResult.revenue)],
+                    [t("Costs", "Costos"), cash(business.lastResult.cost)],
+                    [t("Profit", "Ganancia"), cash(business.lastResult.profit)],
+                  ].map(([label, value]) => (
+                    <View key={label} style={lab.line}>
+                      <Text style={lab.body}>{label}</Text>
+                      <Text style={lab.meta}>{value}</Text>
+                    </View>
+                  ))
+                ) : (
+                  <Text style={lab.body}>
+                    {t(
+                      "Open the stand to see your first report.",
+                      "Abre el puesto para ver tu primer informe.",
+                    )}
+                  </Text>
+                )}
+              </>
+            )}
+            <Button
+              label={
+                business.cash <= 0
+                  ? t("Restart with $60", "Reiniciar con $60")
+                  : t(
+                      `Open the stand · Day ${business.day}`,
+                      `Abrir el puesto · Día ${business.day}`,
+                    )
+              }
+              onPress={() => {
+                if (business.cash <= 0) {
+                  setBusiness({ ...initialBusiness });
+                  setStation(0);
+                } else {
+                  runDay();
+                  setStation(3);
+                }
+              }}
+            />
+          </View>
+        </>
       ) : (
         <>
-          <Card>
-            <Text style={practiceStyles.eyebrow}>
-              {t("PRACTICE PORTFOLIO", "PORTAFOLIO DE PRÁCTICA")}
+          <View style={lab.heading}>
+            <Text style={lab.kicker}>
+              {t("INVESTING LAB", "LABORATORIO DE INVERSIÓN")}
             </Text>
-            <Heading>
-              {t("Your investing sandbox", "Tu espacio para practicar")}
-            </Heading>
-            <View style={practiceStyles.stats}>
-              <View style={practiceStyles.stat}>
-                <Text style={practiceStyles.statLabel}>
-                  {t("TOTAL VALUE", "VALOR TOTAL")}
-                </Text>
-                <Text style={practiceStyles.statValue}>
-                  {cash(investing.cash + portfolioValue)}
-                </Text>
-              </View>
-              <View style={practiceStyles.stat}>
-                <Text style={practiceStyles.statLabel}>
-                  {t("CASH TO INVEST", "EFECTIVO")}
-                </Text>
-                <Text style={practiceStyles.statValue}>
-                  {cash(investing.cash)}
-                </Text>
-              </View>
-            </View>
-            <Progress
-              value={
-                portfolioValue / Math.max(1, investing.cash + portfolioValue)
-              }
-            />
-            <Body>
+            <Text accessibilityRole="header" style={lab.title}>
               {t(
-                `${Math.round((portfolioValue / Math.max(1, investing.cash + portfolioValue)) * 100)}% invested · ${100 - Math.round((portfolioValue / Math.max(1, investing.cash + portfolioValue)) * 100)}% cash`,
-                `${Math.round((portfolioValue / Math.max(1, investing.cash + portfolioValue)) * 100)}% invertido · ${100 - Math.round((portfolioValue / Math.max(1, investing.cash + portfolioValue)) * 100)}% efectivo`,
+                "Build a practice portfolio",
+                "Arma un portafolio de práctica",
               )}
-            </Body>
-            <View style={practiceStyles.resultRow}>
-              <Text style={practiceStyles.resultText}>
-                {t("Portfolio performance", "Rendimiento del portafolio")}
-              </Text>
-              <Text style={practiceStyles.resultText}>
-                {cash(investing.cash + portfolioValue - 500)}
-              </Text>
-            </View>
+            </Text>
+            <Text style={lab.body}>
+              {t(
+                "Start with $500 in practice money. Buy a share, advance the market by one day, and compare the value of your holdings. All prices and investments here are fictional.",
+                "Empiezas con $500 de práctica. Compra una participación, avanza el mercado un día y compara el valor de tus activos. Los precios y las inversiones son ficticios.",
+              )}
+            </Text>
+          </View>
+          <View style={lab.stats}>
+            {[
+              [
+                t("Portfolio total", "Valor total"),
+                cash(investing.cash + portfolioValue),
+              ],
+              [
+                t("Available cash", "Efectivo disponible"),
+                cash(investing.cash),
+              ],
+              [
+                t("Gain / loss", "Ganancia / pérdida"),
+                cash(investing.cash + portfolioValue - 500),
+              ],
+            ].map(([name, value]) => (
+              <View style={lab.stat} key={name}>
+                <Text style={lab.meta}>{name}</Text>
+                <Text style={lab.value}>{value}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={lab.panel}>
+            <Text style={lab.kicker}>
+              {t("MARKET DAY", "DÍA DE MERCADO")} {investing.day + 1}
+            </Text>
+            <Text accessibilityRole="header" style={lab.section}>
+              {t("Investments and holdings", "Inversiones y posiciones")}
+            </Text>
+            {assets.map((asset) => {
+              const shares = investing.holdings[asset.id] || 0;
+              const price = practicePrice(asset);
+              return (
+                <View key={asset.id} style={lab.asset}>
+                  <View style={lab.assetHead}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={lab.assetTitle}>
+                        {es ? asset.nameEs : asset.name}
+                      </Text>
+                      <Text style={lab.meta}>
+                        {es ? asset.typeEs : asset.type}
+                      </Text>
+                    </View>
+                    <Text style={lab.price}>{cash(price)}</Text>
+                  </View>
+                  <Text style={lab.body}>
+                    {t("Shares held", "Participaciones")}: {shares} ·{" "}
+                    {t("Value", "Valor")}: {cash(shares * price)}
+                  </Text>
+                  <View style={lab.inline}>
+                    {(["buy", "sell"] as const).map((action) => {
+                      const disabled =
+                        action === "buy" ? investing.cash < price : shares < 1;
+                      const label =
+                        action === "buy"
+                          ? t("Buy one", "Comprar una")
+                          : t("Sell one", "Vender una");
+                      return (
+                        <Pressable
+                          key={action}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            label + " · " + (es ? asset.nameEs : asset.name)
+                          }
+                          disabled={disabled}
+                          onPress={() => trade(asset.id, action)}
+                          style={[lab.minor, disabled && { opacity: 0.45 }]}
+                        >
+                          <Text style={lab.tabText}>{label}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })}
             <Button
-              secondary
               label={t(
-                `Advance market day ${investing.day + 1} →`,
-                `Avanzar al día de mercado ${investing.day + 1} →`,
+                "Advance one market day →",
+                "Avanzar un día de mercado →",
               )}
               onPress={() =>
                 setInvesting((current) => ({
@@ -454,101 +536,138 @@ export default function PracticeScreen({ language }: { language: Language }) {
                 }))
               }
             />
-          </Card>
-
-          <View style={practiceStyles.disclosure}>
-            <Ionicons
-              name="information-circle-outline"
-              size={22}
-              color={colors.primary}
-            />
-            <Text style={practiceStyles.disclosureText}>
-              {t(
-                "Practice only. These are fictional investments and prices. No real trades or financial advice are provided.",
-                "Solo para práctica. Estas inversiones y precios son ficticios. No se realizan operaciones reales ni se ofrece asesoría financiera.",
-              )}
-            </Text>
           </View>
-
-          {assets.map((asset) => {
-            const shares = investing.holdings[asset.id] || 0;
-            const price = practicePrice(asset);
-            return (
-              <Card key={asset.id}>
-                <View style={practiceStyles.assetTop}>
-                  <View style={practiceStyles.assetIcon}>
-                    <Ionicons
-                      name={asset.icon}
-                      size={23}
-                      color={colors.primary}
-                    />
-                  </View>
-                  <View style={practiceStyles.assetCopy}>
-                    <Heading>{es ? asset.nameEs : asset.name}</Heading>
-                    <Text style={s.label}>
-                      {es ? asset.typeEs : asset.type}
-                    </Text>
-                  </View>
-                  <View style={{ alignItems: "flex-end", gap: 2 }}>
-                    <Text style={practiceStyles.price}>{cash(price)}</Text>
-                    <Text
-                      style={[
-                        practiceStyles.change,
-                        { color: asset.change >= 0 ? "#477D50" : "#9A4935" },
-                      ]}
-                    >
-                      {asset.change >= 0 ? "+" : ""}
-                      {asset.change.toFixed(1)}%
-                    </Text>
-                  </View>
-                </View>
-                <View style={practiceStyles.resultRow}>
-                  <Body>{t("You own", "Tienes")}</Body>
-                  <Text style={practiceStyles.resultText}>
-                    {shares}{" "}
-                    {t(
-                      shares === 1 ? "share" : "shares",
-                      shares === 1 ? "participación" : "participaciones",
-                    )}{" "}
-                    · {cash(shares * price)}
-                  </Text>
-                </View>
-                <View style={s.row}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label={t("Buy one", "Comprar una")}
-                      disabled={investing.cash < price}
-                      onPress={() => trade(asset.id, "buy")}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      secondary
-                      label={t("Sell one", "Vender una")}
-                      disabled={shares < 1}
-                      onPress={() => trade(asset.id, "sell")}
-                    />
-                  </View>
-                </View>
-              </Card>
-            );
-          })}
         </>
       )}
-    </>
+    </View>
   );
 }
-
-const atlas=StyleSheet.create({
- sheet:{backgroundColor:"#fffcf5",borderWidth:1,borderColor:"#d4c8b5",overflow:"hidden"},
- bar:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",padding:14,backgroundColor:"#f3ead7",gap:8,flexWrap:"wrap"},
- label:{fontSize:11,fontWeight:"700",letterSpacing:.8,color:"#42362d"},link:{color:"#93165e",fontWeight:"700"},
- map:{height:280,overflow:"hidden",backgroundColor:"#fff0cf"},mapTag:{position:"absolute",top:10,left:10,backgroundColor:"#fffaf1",padding:7,fontSize:10,letterSpacing:1},
- pin:{position:"absolute",padding:8,borderRadius:20,borderColor:"white",borderWidth:2},white:{color:"white",fontWeight:"700"},
- panel:{padding:18,gap:14},head:{fontSize:34,letterSpacing:-1.4,color:"#432b37",fontWeight:"600"},
- nav:{flexDirection:"row",flexWrap:"wrap",gap:4},tab:{paddingVertical:10,paddingHorizontal:8,backgroundColor:"#f4eee2"},
- note:{fontSize:15,lineHeight:21,color:"#594b46"},counter:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
- value:{fontSize:28,color:"#422a34",fontWeight:"600"},adjust:{width:48,height:48,alignItems:"center",justifyContent:"center",backgroundColor:"#f5e2ed"},
- row:{paddingVertical:8,borderBottomWidth:1,borderColor:"#ddcfbe",flexDirection:"row",justifyContent:"space-between"},
- open:{backgroundColor:"#981663",alignItems:"center",padding:15}
+const lab = StyleSheet.create({
+  shell: { gap: 16 },
+  tabRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
+  tab: {
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    borderBottomWidth: 3,
+    borderColor: "transparent",
+  },
+  chosen: { borderColor: colors.primary, backgroundColor: colors.primary },
+  tabText: { fontSize: 14, fontWeight: "700", color: colors.primary },
+  chosenText: { color: "#fff" },
+  heading: { gap: 7 },
+  kicker: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.1,
+    color: colors.primary,
+  },
+  title: {
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    fontSize: 32,
+    lineHeight: 38,
+    color: colors.ink,
+  },
+  body: { fontSize: 15, lineHeight: 22, color: colors.muted },
+  meta: { fontSize: 13, fontWeight: "600", color: colors.ink },
+  section: { fontSize: 22, fontWeight: "700", color: colors.ink },
+  map: {
+    height: 210,
+    overflow: "hidden",
+    backgroundColor: "#fff0cf",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  mapTag: {
+    position: "absolute",
+    top: 10,
+    left: 10,
+    backgroundColor: "#fffaf1",
+    color: "#432a32",
+    padding: 7,
+    fontSize: 12,
+  },
+  pin: {
+    position: "absolute",
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 22,
+    borderColor: "white",
+    borderWidth: 2,
+  },
+  white: { color: "#fff", fontWeight: "700" },
+  stats: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  stat: { flex: 1, minWidth: 108, padding: 12, gap: 6 },
+  value: {
+    color: colors.ink,
+    fontSize: 23,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  panel: {
+    gap: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  inline: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  minor: {
+    minHeight: 44,
+    paddingHorizontal: 11,
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 3,
+  },
+  mark: { backgroundColor: "#f8eed1", borderColor: "#9b8253" },
+  counter: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    gap: 20,
+    alignItems: "center",
+  },
+  adjust: {
+    minWidth: 44,
+    height: 44,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 3,
+  },
+  line: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    paddingVertical: 5,
+  },
+  asset: {
+    gap: 8,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderColor: colors.line,
+  },
+  assetHead: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  assetTitle: { fontSize: 17, fontWeight: "700", color: colors.ink },
+  price: {
+    fontVariant: ["tabular-nums"],
+    fontSize: 17,
+    fontWeight: "700",
+    color: colors.ink,
+  },
 });

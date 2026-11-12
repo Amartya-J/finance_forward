@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "./src/AppIcons";
 import { Provider, useStore } from "./src/store";
 import { amount, cities, money, month, payoff, Row, Table } from "./src/domain";
 import {
@@ -29,7 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
-import {libraryFiction} from "./src/libraryFiction";
+import { libraryFiction } from "./src/libraryFiction";
 import LearningLibrary from "./src/LearningLibrary";
 import PracticeScreen from "./src/PracticeScreen";
 import {
@@ -45,7 +45,7 @@ import {
 } from "./src/ui";
 
 const welcome = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F3F5EE" },
+  page: { flex: 1, backgroundColor: colors.canvas },
   content: {
     width: "100%",
     maxWidth: 1180,
@@ -84,7 +84,7 @@ const welcome = StyleSheet.create({
     letterSpacing: -0.5,
   },
   brandCaption: {
-    color: "#526257",
+    color: colors.muted,
     fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.5,
@@ -95,7 +95,7 @@ const welcome = StyleSheet.create({
     minHeight: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#D7E0D4",
+    borderColor: colors.line,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -106,7 +106,7 @@ const welcome = StyleSheet.create({
   columns: { flexDirection: "row", gap: 38, alignItems: "flex-start" },
   stack: { flexDirection: "column", gap: 28 },
   intro: { flex: 1, width: "100%", gap: 20 },
-  introWide: { paddingTop: 42 },
+  introWide: { paddingTop: 18 },
   headline: {
     color: colors.primary,
     fontSize: 60,
@@ -115,51 +115,11 @@ const welcome = StyleSheet.create({
     letterSpacing: -2.6,
   },
   headlineSmall: { fontSize: 43, lineHeight: 49, letterSpacing: -1.9 },
-  introBody: { color: "#526257", fontSize: 17, lineHeight: 26, maxWidth: 530 },
-  promiseRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  promiseText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
-  journey: {
-    backgroundColor: colors.primary,
-    borderRadius: 22,
-    padding: 24,
-    gap: 22,
-    overflow: "hidden",
-  },
-  journeyTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  journeyTitle: {
-    color: colors.secondary,
+  introBody: {
+    color: colors.muted,
     fontSize: 17,
-    fontWeight: "700",
-  },
-  journeySteps: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  journeyStep: { flex: 1, gap: 10 },
-  stepDot: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: "#7FA58B",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepDotActive: {
-    backgroundColor: colors.secondary,
-    borderColor: colors.secondary,
-  },
-  stepNumber: { color: "#C7E1BB", fontSize: 11, fontWeight: "800" },
-  stepText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: "600",
+    lineHeight: 26,
+    maxWidth: 530,
   },
   demoArea: { gap: 10, paddingTop: 6 },
   demoTitle: {
@@ -168,7 +128,12 @@ const welcome = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: -0.4,
   },
-  demoCopy: { color: "#526257", fontSize: 14, lineHeight: 21, marginBottom: 4 },
+  demoCopy: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 4,
+  },
   textLink: {
     minHeight: 44,
     flexDirection: "row",
@@ -180,10 +145,10 @@ const welcome = StyleSheet.create({
   authCard: {
     width: "100%",
     padding: 26,
-    borderRadius: 24,
+    borderRadius: 6,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E1E9DE",
+    borderColor: colors.line,
     gap: 16,
   },
   authWide: { flex: 1, width: undefined, padding: 32 },
@@ -194,18 +159,17 @@ const welcome = StyleSheet.create({
     letterSpacing: -1.2,
   },
   authDescription: {
-    color: "#526257",
+    color: colors.muted,
     fontSize: 15,
     lineHeight: 22,
     marginTop: -10,
   },
-  footer: { color: "#63766A", fontSize: 12, textAlign: "center" },
 });
 
 const settingsStyles = StyleSheet.create({
   hero: {
     backgroundColor: colors.secondary,
-    borderRadius: 24,
+    borderRadius: 6,
     padding: 24,
     gap: 18,
   },
@@ -231,7 +195,7 @@ const settingsStyles = StyleSheet.create({
   statusText: { color: colors.primary, fontSize: 12, fontWeight: "700" },
   section: {
     backgroundColor: colors.white,
-    borderRadius: 22,
+    borderRadius: 6,
     padding: 22,
     gap: 18,
     borderWidth: 1,
@@ -251,7 +215,7 @@ const settingsStyles = StyleSheet.create({
     marginTop: -11,
   },
   groupLabel: { color: colors.primary, fontSize: 14, fontWeight: "700" },
-  divider: { height: 1, backgroundColor: "#E7ECE3" },
+  divider: { height: 1, backgroundColor: colors.line },
   listRow: {
     minHeight: 68,
     flexDirection: "row",
@@ -263,7 +227,7 @@ const settingsStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 13,
-    backgroundColor: "#E9F2DF",
+    backgroundColor: colors.secondary,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -294,43 +258,10 @@ const settingsStyles = StyleSheet.create({
 });
 
 const homeStyles = StyleSheet.create({
-  intro: {
-    backgroundColor: colors.primary,
-    borderRadius: 30,
-    padding: 28,
-    gap: 18,
-    overflow: "hidden",
-  },
-  introTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  introIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 15,
-    backgroundColor: colors.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  introTag: {
-    color: colors.secondary,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  introTitle: {
-    color: colors.white,
-    fontSize: 37,
-    lineHeight: 43,
-    fontWeight: "800",
-    letterSpacing: -1.5,
-  },
-  introCopy: { color: "#E2F1D4", fontSize: 16, lineHeight: 24 },
   hero: {
     backgroundColor: colors.white,
-    borderRadius: 28,
-    padding: 25,
+    borderRadius: 6,
+    padding: 24,
     gap: 18,
     borderWidth: 1,
     borderColor: colors.line,
@@ -348,35 +279,27 @@ const homeStyles = StyleSheet.create({
   moneyCell: {
     flex: 1,
     backgroundColor: colors.canvas,
-    borderRadius: 16,
+    borderRadius: 4,
     padding: 14,
     gap: 4,
   },
   moneyCaption: { color: colors.muted, fontSize: 12, fontWeight: "600" },
   moneyValue: { color: colors.ink, fontSize: 17, fontWeight: "800" },
-  feature: {
-    backgroundColor: colors.secondary,
-    borderRadius: 26,
-    padding: 24,
-    gap: 14,
-  },
   journey: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 9,
   },
   journeyStep: {
     flex: 1,
-    minHeight: 104,
-    borderRadius: 20,
+    minWidth: 134,
+    minHeight: 90,
+    borderRadius: 5,
     padding: 14,
     justifyContent: "space-between",
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.white,
-  },
-  journeyStepFeatured: {
-    backgroundColor: colors.secondary,
-    borderColor: colors.secondary,
   },
   journeyLabel: {
     color: colors.primary,
@@ -418,7 +341,7 @@ function SettingsRow({
       style={({ pressed }) => [
         settingsStyles.listRow,
         pressed && { opacity: 0.65 },
-        focused && { backgroundColor: "#E9F2DF", borderRadius: 12 },
+        focused && { backgroundColor: colors.secondary, borderRadius: 12 },
         disabled && { opacity: 0.5 },
       ]}
     >
@@ -457,6 +380,17 @@ function Screen() {
   const es = language === "es";
   const t = (en: string, spanish: string) => (es ? spanish : en);
   const cash = (n: number) => money(n, language);
+  const [entryTopic] = useState(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return "";
+    const value =
+      new URLSearchParams(window.location.search).get("topic") || "";
+    return ["learn", "budget", "business", "invest"].includes(value)
+      ? value
+      : "";
+  });
+  const [practiceMode, setPracticeMode] = useState<"Invest" | "Simulate">(
+    "Simulate",
+  );
   const [tab, setTab] = useState("Home"),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
@@ -480,11 +414,22 @@ function Screen() {
   useEffect(() => {
     setForm({});
     setSelected(null);
-    setTab("Home");
+    const initial = profile ? entryTopic : "";
+    setTab(
+      initial === "learn"
+        ? "Learn"
+        : initial === "budget"
+          ? "Budget"
+          : initial === "business" || initial === "invest"
+            ? "Practice"
+            : "Home",
+    );
+    setPracticeMode(initial === "invest" ? "Invest" : "Simulate");
+    setSection("Budget");
     setNotice("");
     setConfirmDelete(false);
     setAnswers([]);
-  }, [profile?.id]);
+  }, [profile?.id, entryTopic]);
   const f = (key: string) => form[key] || "";
   const input = (
     key: string,
@@ -507,7 +452,8 @@ function Screen() {
       setForm({});
     }
   }, [profile?.id, profile?.name, profile?.city]);
-  const go = (next: string) => {
+  const go = (next: string, mode: "Simulate" | "Invest" = "Simulate") => {
+    if (next === "Practice") setPracticeMode(mode);
     setTab(next);
     setSelected(null);
     setFilter("");
@@ -708,6 +654,23 @@ function Screen() {
           contentContainerStyle={welcome.content}
           keyboardShouldPersistTaps="handled"
         >
+          {Platform.OS === "web" && (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => window.location.assign("/")}
+              style={{ alignSelf: "flex-start", paddingVertical: 8 }}
+            >
+              <Text
+                style={{
+                  color: colors.primary,
+                  fontSize: 14,
+                  textDecorationLine: "underline",
+                }}
+              >
+                {t("← Finance Forward home", "← Inicio de Finance Forward")}
+              </Text>
+            </Pressable>
+          )}
           <View style={welcome.topbar}>
             <View style={welcome.brand}>
               <View style={welcome.brandMark}>
@@ -716,7 +679,7 @@ function Screen() {
               <View>
                 <Text style={welcome.brandName}>Finance Forward</Text>
                 <Text style={welcome.brandCaption}>
-                  {t("MONEY, MADE POSSIBLE", "TU DINERO, TU FUTURO")}
+                  {t("FINANCIAL EDUCATION", "EDUCACIÓN FINANCIERA")}
                 </Text>
               </View>
             </View>
@@ -733,76 +696,61 @@ function Screen() {
           <View style={[welcome.columns, !wideWelcome && welcome.stack]}>
             <View style={[welcome.intro, wideWelcome && welcome.introWide]}>
               <Text
+                accessibilityRole="header"
                 style={[
                   welcome.headline,
                   !wideWelcome && welcome.headlineSmall,
                 ]}
               >
-                {t(
-                  "Make money moves\nthat feel like yours.",
-                  "Avanza con tu dinero\na tu manera.",
-                )}
+                {entryTopic === "learn"
+                  ? t("Learning library", "Biblioteca")
+                  : entryTopic === "budget"
+                    ? t("Monthly budget", "Presupuesto mensual")
+                    : entryTopic === "business"
+                      ? t(
+                          "Run a lemonade stand",
+                          "Administra un puesto de limonada",
+                        )
+                      : entryTopic === "invest"
+                        ? t("Practice investing", "Practica inversiones")
+                        : t(
+                            "Financial learning lab",
+                            "Laboratorio de finanzas",
+                          )}
               </Text>
               <Text style={welcome.introBody}>
-                {t(
-                  "Practical tools, clear lessons, and a community in your corner. Take the next step at your own pace.",
-                  "Herramientas prácticas, lecciones claras y una comunidad que te acompaña. Avanza a tu propio ritmo.",
-                )}
+                {entryTopic === "learn"
+                  ? t(
+                      "Read a lesson, find a worksheet, or browse the reading room.",
+                      "Lee una lección, busca una hoja de trabajo o visita la sala de lectura.",
+                    )
+                  : entryTopic === "budget"
+                    ? t(
+                        "Work through a household budget with sample income and expenses.",
+                        "Practica con un presupuesto familiar de ingresos y gastos de ejemplo.",
+                      )
+                    : entryTopic === "business"
+                      ? t(
+                          "Price your lemonade, buy supplies, and check your sales at closing time.",
+                          "Fija el precio, compra suministros y revisa las ventas al cerrar.",
+                        )
+                      : entryTopic === "invest"
+                        ? t(
+                            "Buy and sell with a $500 practice balance.",
+                            "Compra y vende con un saldo de práctica de $500.",
+                          )
+                        : t(
+                            "Read about household budgets, compare spending choices, or try running a small business.",
+                            "Estudia presupuestos familiares, compara gastos o prueba cómo administrar un pequeño negocio.",
+                          )}
               </Text>
-              <View style={welcome.promiseRow}>
-                <Ionicons
-                  name="checkmark-circle"
-                  size={19}
-                  color={colors.primary}
-                />
-                <Text style={welcome.promiseText}>
-                  {t("Free to use. Always.", "Gratis. Siempre.")}
-                </Text>
-              </View>
-              <View style={welcome.journey}>
-                <View style={welcome.journeyTop}>
-                  <Text style={welcome.journeyTitle}>
-                    {t("Your next steps", "Tus próximos pasos")}
-                  </Text>
-                  <Ionicons
-                    name="arrow-forward"
-                    size={20}
-                    color={colors.secondary}
-                  />
-                </View>
-                <View style={welcome.journeySteps}>
-                  {[
-                    t("Find your footing", "Empieza aquí"),
-                    t("Make a plan", "Haz un plan"),
-                    t("Move forward", "Sigue adelante"),
-                  ].map((label, i) => (
-                    <View key={i} style={welcome.journeyStep}>
-                      <View
-                        style={[
-                          welcome.stepDot,
-                          i === 0 && welcome.stepDotActive,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            welcome.stepNumber,
-                            i === 0 && { color: colors.primary },
-                          ]}
-                        >
-                          0{i + 1}
-                        </Text>
-                      </View>
-                      <Text style={welcome.stepText}>{label}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+              {!supabase && error}
               {process.env.EXPO_PUBLIC_APP_MODE !== "production" && (
                 <View style={welcome.demoArea}>
                   <Text style={welcome.demoTitle}>
                     {t(
-                      "Want to look around first?",
-                      "¿Quieres explorar primero?",
+                      "Practice without an account",
+                      "Practica sin una cuenta",
                     )}
                   </Text>
                   <Text style={welcome.demoCopy}>
@@ -813,7 +761,11 @@ function Screen() {
                   </Text>
                   <Button
                     disabled={busy}
-                    label={t("Explore the demo →", "Explorar la demo →")}
+                    label={
+                      entryTopic
+                        ? t("Start this activity", "Comenzar esta actividad")
+                        : t("Explore the demo →", "Explorar la demo →")
+                    }
                     onPress={() => run(() => st.startDemo())}
                   />
                   <Pressable
@@ -837,163 +789,211 @@ function Screen() {
                 </View>
               )}
             </View>
-            <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
-              <Text style={welcome.authTitle}>
-                {authMode === "login"
-                  ? t("Welcome back.", "Qué bueno verte.")
-                  : t("Start here.", "Empieza aquí.")}
-              </Text>
-              <Text style={welcome.authDescription}>
-                {authMode === "login"
-                  ? t(
-                      "Pick up where you left off.",
-                      "Continúa donde te quedaste.",
-                    )
-                  : t(
-                      "Create an account to save your progress.",
-                      "Crea una cuenta para guardar tu progreso.",
-                    )}
-              </Text>
-              {error}
-              <Pills
-                values={["login", "signup"]}
-                value={authMode}
-                onChange={setAuthMode}
-              />
-              {authMode === "signup" &&
-                input("name", t("Your name", "Tu nombre"))}
-              {input("email", t("Email", "Correo electrónico"))}
-              <Field
-                label={t(
-                  "Password (10+ characters)",
-                  "Contraseña (10+ caracteres)",
-                )}
-                value={f("password")}
-                onChange={(v) => setForm((o) => ({ ...o, password: v }))}
-                secure
-              />
-              {authMode === "signup" && (
-                <>
-                  <Pills values={cities} value={city} onChange={setCity} />
-                  <Pills
-                    values={["mom", "ambassador"]}
-                    value={f("role") || "mom"}
-                    onChange={(v) => setForm((o) => ({ ...o, role: v }))}
-                  />
-                  <Body>
-                    {t(
-                      "Ambassador access requires team approval.",
-                      "El acceso de embajadora requiere aprobación del equipo.",
-                    )}
-                  </Body>
-                </>
-              )}
-              <Button
-                disabled={busy || !supabase}
-                label={t(
-                  authMode === "login" ? "Sign in" : "Create account",
-                  authMode === "login" ? "Iniciar sesión" : "Crear cuenta",
-                )}
-                onPress={() =>
-                  run(async () => {
-                    if (
-                      !f("email").includes("@") ||
-                      (authMode === "signup"
-                        ? f("password").length < 10
-                        : !f("password"))
-                    )
-                      throw new Error(
-                        t(
-                          "Enter an email and password. New passwords need at least 10 characters.",
-                          "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
-                        ),
-                      );
-                    const result =
-                      authMode === "login"
-                        ? await supabase!.auth.signInWithPassword({
-                            email: f("email").trim(),
-                            password: f("password"),
-                          })
-                        : await supabase!.auth.signUp({
-                            email: f("email").trim(),
-                            password: f("password"),
-                            options: {
-                              data: {
-                                name: f("name"),
-                                city,
-                                requested_role: f("role") || "mom",
-                              },
-                            },
-                          });
-                    if (result.error) throw result.error;
-                    if (authMode === "signup")
-                      setNotice(
-                        t(
-                          "Check your email to confirm your account.",
-                          "Revisa tu correo para confirmar tu cuenta.",
-                        ),
-                      );
-                  })
-                }
-              />
-              {supabase &&
-                process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED ===
-                  "true" && (
-                  <Button
-                    secondary
-                    disabled={busy}
-                    label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
-                    onPress={() => {
-                      setRecoveryEmail(f("email"));
-                      setRecovering(true);
-                      setNotice("");
-                      st.setError("");
-                    }}
-                  />
-                )}
-              {googleLoginEnabled && (
-                <Button
-                  disabled={busy || !supabase}
-                  secondary
-                  label={t("Continue with Google", "Continuar con Google")}
-                  onPress={() => run(googleLogin)}
-                />
-              )}
-              {!supabase && (
+            {!supabase && (
+              <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
+                <Text style={s.label}>
+                  {t("INSIDE THE LAB", "DENTRO DEL LABORATORIO")}
+                </Text>
+                <Heading>
+                  {t("One household, one month", "Un hogar, un mes")}
+                </Heading>
                 <Body>
                   {t(
-                    "Live sign-in will be available when Supabase is configured.",
-                    "El inicio de sesión estará disponible al configurar Supabase.",
+                    "The budget worksheet opens with a sample household. What remains after expenses?",
+                    "La hoja de presupuesto comienza con un hogar de ejemplo. ¿Cuánto queda después de los gastos?",
                   )}
                 </Body>
-              )}
-              {notice && <Body>{notice}</Body>}
-              {process.env.EXPO_PUBLIC_PRIVACY_URL && (
-                <Button
-                  secondary
-                  label={t("Privacy policy", "Política de privacidad")}
-                  onPress={() =>
-                    run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
-                  }
-                />
-              )}
-              {process.env.EXPO_PUBLIC_SUPPORT_URL && (
-                <Button
-                  secondary
-                  label={t("Contact support", "Contactar soporte")}
-                  onPress={() =>
-                    run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
-                  }
-                />
-              )}
-            </View>
-          </View>
-          <Text style={welcome.footer}>
-            {t(
-              "A little progress goes a long way.",
-              "Cada pequeño paso cuenta.",
+                {[
+                  [t("Income", "Ingresos"), 3400],
+                  [t("Expenses", "Gastos"), 1850],
+                  [t("Left to plan", "Queda por asignar"), 1550],
+                ].map(([label, value]) => (
+                  <View
+                    key={label}
+                    style={{
+                      borderTopWidth: 1,
+                      borderColor: colors.line,
+                      paddingTop: 12,
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <Text style={s.body}>{label}</Text>
+                    <Text
+                      style={{
+                        fontWeight: "700",
+                        fontSize: 18,
+                        color: colors.ink,
+                      }}
+                    >
+                      {cash(Number(value))}
+                    </Text>
+                  </View>
+                ))}
+                {process.env.EXPO_PUBLIC_APP_MODE === "production" && (
+                  <Body>
+                    {t(
+                      "Account access is unavailable right now.",
+                      "El acceso a cuentas no está disponible en este momento.",
+                    )}
+                  </Body>
+                )}
+              </View>
             )}
-          </Text>
+            {supabase && (
+              <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
+                <Text style={welcome.authTitle}>
+                  {authMode === "login"
+                    ? t("Sign in", "Iniciar sesión")
+                    : t("Create an account", "Crear una cuenta")}
+                </Text>
+                <Text style={welcome.authDescription}>
+                  {authMode === "login"
+                    ? t(
+                        "Pick up where you left off.",
+                        "Continúa donde te quedaste.",
+                      )
+                    : t(
+                        "Create an account to save your progress.",
+                        "Crea una cuenta para guardar tu progreso.",
+                      )}
+                </Text>
+                {error}
+                <Pills
+                  values={["login", "signup"]}
+                  value={authMode}
+                  onChange={setAuthMode}
+                />
+                {authMode === "signup" &&
+                  input("name", t("Your name", "Tu nombre"))}
+                {input("email", t("Email", "Correo electrónico"))}
+                <Field
+                  label={t(
+                    "Password (10+ characters)",
+                    "Contraseña (10+ caracteres)",
+                  )}
+                  value={f("password")}
+                  onChange={(v) => setForm((o) => ({ ...o, password: v }))}
+                  secure
+                />
+                {authMode === "signup" && (
+                  <>
+                    <Pills values={cities} value={city} onChange={setCity} />
+                    <Pills
+                      values={["mom", "ambassador"]}
+                      value={f("role") || "mom"}
+                      onChange={(v) => setForm((o) => ({ ...o, role: v }))}
+                    />
+                    <Body>
+                      {t(
+                        "Ambassador access requires team approval.",
+                        "El acceso de embajadora requiere aprobación del equipo.",
+                      )}
+                    </Body>
+                  </>
+                )}
+                <Button
+                  disabled={busy || !supabase}
+                  label={t(
+                    authMode === "login" ? "Sign in" : "Create account",
+                    authMode === "login" ? "Iniciar sesión" : "Crear cuenta",
+                  )}
+                  onPress={() =>
+                    run(async () => {
+                      if (
+                        !f("email").includes("@") ||
+                        (authMode === "signup"
+                          ? f("password").length < 10
+                          : !f("password"))
+                      )
+                        throw new Error(
+                          t(
+                            "Enter an email and password. New passwords need at least 10 characters.",
+                            "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
+                          ),
+                        );
+                      const result =
+                        authMode === "login"
+                          ? await supabase!.auth.signInWithPassword({
+                              email: f("email").trim(),
+                              password: f("password"),
+                            })
+                          : await supabase!.auth.signUp({
+                              email: f("email").trim(),
+                              password: f("password"),
+                              options: {
+                                data: {
+                                  name: f("name"),
+                                  city,
+                                  requested_role: f("role") || "mom",
+                                },
+                              },
+                            });
+                      if (result.error) throw result.error;
+                      if (authMode === "signup")
+                        setNotice(
+                          t(
+                            "Check your email to confirm your account.",
+                            "Revisa tu correo para confirmar tu cuenta.",
+                          ),
+                        );
+                    })
+                  }
+                />
+                {supabase &&
+                  process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED ===
+                    "true" && (
+                    <Button
+                      secondary
+                      disabled={busy}
+                      label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
+                      onPress={() => {
+                        setRecoveryEmail(f("email"));
+                        setRecovering(true);
+                        setNotice("");
+                        st.setError("");
+                      }}
+                    />
+                  )}
+                {googleLoginEnabled && (
+                  <Button
+                    disabled={busy || !supabase}
+                    secondary
+                    label={t("Continue with Google", "Continuar con Google")}
+                    onPress={() => run(googleLogin)}
+                  />
+                )}
+                {!supabase && (
+                  <Body>
+                    {t(
+                      "Live sign-in will be available when Supabase is configured.",
+                      "El inicio de sesión estará disponible al configurar Supabase.",
+                    )}
+                  </Body>
+                )}
+                {notice && <Body>{notice}</Body>}
+                {process.env.EXPO_PUBLIC_PRIVACY_URL && (
+                  <Button
+                    secondary
+                    label={t("Privacy policy", "Política de privacidad")}
+                    onPress={() =>
+                      run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
+                    }
+                  />
+                )}
+                {process.env.EXPO_PUBLIC_SUPPORT_URL && (
+                  <Button
+                    secondary
+                    label={t("Contact support", "Contactar soporte")}
+                    onPress={() =>
+                      run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
+                    }
+                  />
+                )}
+              </View>
+            )}
+          </View>
         </ScrollView>
       </SafeAreaView>
     );
@@ -1012,16 +1012,28 @@ function Screen() {
     (demo && data.savings_goals.some((r) => r.current_amount >= r.target_amount)
       ? 1
       : 0);
+  const upcomingWorkshops =
+    tab === "Workshops"
+      ? data.workshops
+          .filter(
+            (w) =>
+              new Date(w.date) > new Date() &&
+              (!cities.includes(city) || w.city === city) &&
+              (filter !== t("My workshops", "Mis talleres") ||
+                data.registrations.some((r) => r.workshop_id === w.id)),
+          )
+          .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+      : [];
   const title: Record<string, string> = {
-    Home: t("Your next chapter", "Tu próximo capítulo"),
-    Budget: t("Make room for what matters", "Espacio para lo que importa"),
-    Learn: t("Knowledge is a superpower", "El conocimiento es poder"),
-    Practice: t("Practice makes progress", "La práctica crea progreso"),
-    Workshops: t("Grow together", "Crezcamos juntas"),
-    Community: t("You belong here", "Este es tu lugar"),
-    More: t("A little more support", "Un poco más de apoyo"),
-    Resources: t("Support, close to home", "Apoyo cerca de casa"),
-    Ambassador: t("Lead with confidence", "Lidera con confianza"),
+    Home: t("Learning desk", "Mesa de aprendizaje"),
+    Budget: t("Household budget", "Presupuesto familiar"),
+    Learn: t("Learning library", "Biblioteca"),
+    Practice: t("Practice lab", "Laboratorio de práctica"),
+    Workshops: t("Workshop calendar", "Calendario de talleres"),
+    Community: t("Community discussions", "Conversaciones de la comunidad"),
+    More: t("Program directory", "Directorio del programa"),
+    Resources: t("Local resources", "Recursos locales"),
+    Ambassador: t("Ambassador workspace", "Área de embajadoras"),
     Settings: t("Your settings", "Tus ajustes"),
   };
   const navSelected = (key: string) =>
@@ -1045,6 +1057,23 @@ function Screen() {
             />
           }
         >
+          {Platform.OS === "web" && (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => window.location.assign("/")}
+              style={{ alignSelf: "flex-start", paddingVertical: 8 }}
+            >
+              <Text
+                style={{
+                  color: colors.primary,
+                  fontSize: 14,
+                  textDecorationLine: "underline",
+                }}
+              >
+                {t("← Finance Forward home", "← Inicio de Finance Forward")}
+              </Text>
+            </Pressable>
+          )}
           <View style={[s.row, { justifyContent: "space-between" }]}>
             <View style={s.row}>
               <Ionicons
@@ -1086,7 +1115,11 @@ function Screen() {
                 : profile.city}
             </Text>
           )}
-          {tab !== "Home" && <Text style={s.title}>{title[tab]}</Text>}
+          {tab !== "Home" && (tab !== "Learn" || selected) && (
+            <Text accessibilityRole="header" style={s.title}>
+              {title[tab]}
+            </Text>
+          )}
           {error}
           {!!notice && (
             <Card>
@@ -1096,38 +1129,82 @@ function Screen() {
           {busy && <ActivityIndicator color={colors.primary} />}
           {tab === "Home" && (
             <>
-              <View style={homeStyles.intro}>
-                <View style={homeStyles.introTop}>
-                  <View style={homeStyles.introIcon}>
-                    <Ionicons
-                      name="sparkles-outline"
-                      size={22}
-                      color={colors.primary}
-                    />
-                  </View>
-                  <Text style={homeStyles.introTag}>
-                    {demo
-                      ? t("YOUR PRIVATE DEMO", "TU DEMO PRIVADA")
-                      : profile.city}
-                  </Text>
+              <View style={{ gap: 6 }}>
+                <Text style={s.label}>
+                  {demo
+                    ? t(
+                        "Sample participant workspace",
+                        "Espacio de ejemplo para participantes",
+                      )
+                    : profile.name}
+                </Text>
+                <Text accessibilityRole="header" style={s.title}>
+                  {t("Learning desk", "Mesa de aprendizaje")}
+                </Text>
+              </View>
+              <View>
+                <Text
+                  style={[
+                    s.label,
+                    {
+                      color: colors.primary,
+                      letterSpacing: 1,
+                      marginBottom: 10,
+                    },
+                  ]}
+                >
+                  {t("Choose an activity", "Elige una actividad")}
+                </Text>
+                <View style={homeStyles.journey}>
+                  {[
+                    [
+                      "Learn",
+                      "book-outline",
+                      t("Learn", "Aprende"),
+                      t("Lessons and worksheets", "Lecciones y ejercicios"),
+                    ],
+                    [
+                      "Practice",
+                      "storefront-outline",
+                      t("Earn", "Emprende"),
+                      t("Run a lemonade stand", "Administra un puesto"),
+                    ],
+                    [
+                      "Practice",
+                      "analytics-outline",
+                      t("Invest", "Invierte"),
+                      t("Practice with $500", "Practica con $500"),
+                    ],
+                  ].map(([destination, icon, label, caption], index) => (
+                    <Pressable
+                      key={`${label}-${index}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      onPress={() =>
+                        go(destination, index === 2 ? "Invest" : "Simulate")
+                      }
+                      style={({ pressed }) => [
+                        homeStyles.journeyStep,
+                        pressed && { opacity: 0.72 },
+                      ]}
+                    >
+                      <Ionicons
+                        name={icon as any}
+                        size={22}
+                        color={colors.primary}
+                      />
+                      <View style={{ gap: 2 }}>
+                        <Text style={homeStyles.journeyLabel}>{label}</Text>
+                        <Text style={homeStyles.journeyCaption}>{caption}</Text>
+                      </View>
+                    </Pressable>
+                  ))}
                 </View>
-                <Text style={homeStyles.introTitle}>
-                  {t(
-                    `Good to see you, ${profile.name.split(" ")[0]}.`,
-                    `Qué gusto verte, ${profile.name.split(" ")[0]}.`,
-                  )}
-                </Text>
-                <Text style={homeStyles.introCopy}>
-                  {t(
-                    "Your money, your pace. Let's make one good move today.",
-                    "Tu dinero, a tu ritmo. Hoy damos un buen paso.",
-                  )}
-                </Text>
               </View>
               <View style={homeStyles.hero}>
                 <View style={[s.row, { justifyContent: "space-between" }]}>
                   <Text style={homeStyles.heroLabel}>
-                    {t("YOUR MONTHLY PICTURE", "TU RESUMEN DEL MES")}
+                    {t("Monthly budget", "Presupuesto mensual")}
                   </Text>
                   <Ionicons
                     name="wallet-outline"
@@ -1194,64 +1271,6 @@ function Screen() {
                   onPress={() => go("Budget")}
                 />
               </View>
-              <View>
-                <Text
-                  style={[
-                    s.label,
-                    {
-                      color: colors.primary,
-                      letterSpacing: 1,
-                      marginBottom: 10,
-                    },
-                  ]}
-                >
-                  {t("YOUR MONEY JOURNEY", "TU CAMINO FINANCIERO")}
-                </Text>
-                <View style={homeStyles.journey}>
-                  {[
-                    [
-                      "Learn",
-                      "book-outline",
-                      t("Learn", "Aprende"),
-                      t("Build the know-how", "Aprende lo esencial"),
-                    ],
-                    [
-                      "Practice",
-                      "storefront-outline",
-                      t("Earn", "Emprende"),
-                      t("Try a small business", "Prueba un negocio"),
-                    ],
-                    [
-                      "Practice",
-                      "analytics-outline",
-                      t("Invest", "Invierte"),
-                      t("Practice with $500", "Practica con $500"),
-                    ],
-                  ].map(([destination, icon, label, caption], index) => (
-                    <Pressable
-                      key={`${label}-${index}`}
-                      accessibilityRole="button"
-                      accessibilityLabel={label}
-                      onPress={() => go(destination)}
-                      style={({ pressed }) => [
-                        homeStyles.journeyStep,
-                        index === 1 && homeStyles.journeyStepFeatured,
-                        pressed && { opacity: 0.72 },
-                      ]}
-                    >
-                      <Ionicons
-                        name={icon as any}
-                        size={22}
-                        color={colors.primary}
-                      />
-                      <View style={{ gap: 2 }}>
-                        <Text style={homeStyles.journeyLabel}>{label}</Text>
-                        <Text style={homeStyles.journeyCaption}>{caption}</Text>
-                      </View>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
               <View style={s.row}>
                 <View style={{ flex: 1 }}>
                   <Card>
@@ -1281,49 +1300,6 @@ function Screen() {
                     </View>
                   </Card>
                 </View>
-              </View>
-              <View
-                style={[
-                  s.row,
-                  { justifyContent: "space-between", marginTop: 8 },
-                ]}
-              >
-                <View>
-                  <Text
-                    style={[
-                      s.label,
-                      { color: colors.primary, letterSpacing: 1 },
-                    ]}
-                  >
-                    {t("KEEP GOING", "SIGUE ADELANTE")}
-                  </Text>
-                  <Heading>
-                    {t("A good next step", "Un buen siguiente paso")}
-                  </Heading>
-                </View>
-                <Ionicons
-                  name="sparkles-outline"
-                  size={25}
-                  color={colors.primary}
-                />
-              </View>
-              <View style={homeStyles.feature}>
-                <Heading>
-                  {t(
-                    "Confidence starts with a little know-how.",
-                    "La confianza comienza aprendiendo.",
-                  )}
-                </Heading>
-                <Body>
-                  {t(
-                    "A short lesson today. A stronger tomorrow.",
-                    "Una lección hoy. Un mañana más fuerte.",
-                  )}
-                </Body>
-                <Button
-                  label={t("Explore free lessons", "Explorar lecciones gratis")}
-                  onPress={() => go("Learn")}
-                />
               </View>
               {(() => {
                 const next = data.workshops
@@ -1382,6 +1358,12 @@ function Screen() {
           )}
           {tab === "Budget" && (
             <>
+              <Body>
+                {t(
+                  "Use the monthly worksheet to record income and expenses. Open the other sections to track savings, debts, or bills.",
+                  "Usa la hoja mensual para registrar ingresos y gastos. En las demás secciones puedes seguir tus ahorros, deudas y facturas.",
+                )}
+              </Body>
               <Pills
                 values={["Budget", "Savings", "Debt", "Bills"]}
                 value={section}
@@ -1394,7 +1376,7 @@ function Screen() {
                 <>
                   <Card>
                     <Heading>
-                      {t("This month at a glance", "Este mes de un vistazo")}
+                      {t("Income minus expenses", "Ingresos menos gastos")}
                     </Heading>
                     <Text style={[s.title, { color: colors.primary }]}>
                       {cash(income - expenses)}
@@ -1438,7 +1420,7 @@ function Screen() {
                   ))}
                   <Card>
                     <Heading>
-                      {t("Add to your plan", "Agrega a tu plan")}
+                      {t("Add a budget entry", "Agrega un ingreso o gasto")}
                     </Heading>
                     {input("name", t("Category", "Categoría"))}
                     {input(
@@ -1744,7 +1726,7 @@ function Screen() {
                 <>
                   <Button
                     secondary
-                    label={t("← Back to the library", "← Volver a la biblioteca")}
+                    label={t("← Learning library", "← Biblioteca")}
                     onPress={() => {
                       setSelected(null);
                       setStep(0);
@@ -1753,6 +1735,13 @@ function Screen() {
                     }}
                   />
                   <Card>
+                    <Text style={s.label}>
+                      {selected.lessons
+                        ? t("Course reader", "Lectura del curso")
+                        : String(selected.id).startsWith("ff-fiction-")
+                          ? t("Original short story", "Cuento original")
+                          : t("Reading", "Lectura")}
+                    </Text>
                     <Heading>{text(selected, "title")}</Heading>
                     {selected.lessons ? (
                       (() => {
@@ -1936,23 +1925,63 @@ function Screen() {
                   </Card>
                 </>
               ) : (
-                <LearningLibrary es={es} shelves={[
-                  {name:t("Courses","Cursos"),rows:data.courses.filter(r=>!r.is_ambassador_training)},
-                  {name:t("Original fiction","Ficción original"),rows:libraryFiction},
-                  {name:t("Screening room","Sala de video"),rows:data.videos},
-                  {name:t("Field guides","Guías"),rows:data.brochures},
-                  {name:t("Periodicals","Revistas"),rows:data.newsletters}
-                ]} title={r=>text(r,"title")} complete={r=>data.course_progress.some(p=>p.course_id===r.id&&p.completed_at)} open={r=>run(async()=>{
-                  if(libraryFiction.some(book=>book.id===r.id)){setSelected(r);return;}
-                  if(r.video_url||r.pdf_url){
-                    await openUrl(r.video_url||r.pdf_url);
-                    if(!demo){const result=await supabase!.rpc("record_content_event",{content_type:r.video_url?"video":"brochure",content_id:r.id});if(result.error)throw result.error;}
-                  }else await openCourse(r);
-                })}/>
+                <LearningLibrary
+                  es={es}
+                  shelves={[
+                    {
+                      name: t("Courses", "Cursos"),
+                      rows: data.courses.filter(
+                        (r) => !r.is_ambassador_training,
+                      ),
+                    },
+                    {
+                      name: t("Original fiction", "Ficción original"),
+                      rows: libraryFiction,
+                    },
+                    {
+                      name: t("Screening room", "Sala de video"),
+                      rows: data.videos,
+                    },
+                    { name: t("Field guides", "Guías"), rows: data.brochures },
+                    {
+                      name: t("Periodicals", "Revistas"),
+                      rows: data.newsletters,
+                    },
+                  ]}
+                  title={(r) => text(r, "title")}
+                  complete={(r) =>
+                    data.course_progress.some(
+                      (p) => p.course_id === r.id && p.completed_at,
+                    )
+                  }
+                  open={(r) =>
+                    run(async () => {
+                      if (libraryFiction.some((book) => book.id === r.id)) {
+                        setSelected(r);
+                        return;
+                      }
+                      if (r.video_url || r.pdf_url) {
+                        await openUrl(r.video_url || r.pdf_url);
+                        if (!demo) {
+                          const result = await supabase!.rpc(
+                            "record_content_event",
+                            {
+                              content_type: r.video_url ? "video" : "brochure",
+                              content_id: r.id,
+                            },
+                          );
+                          if (result.error) throw result.error;
+                        }
+                      } else await openCourse(r);
+                    })
+                  }
+                />
               )}
             </>
           )}
-          {tab === "Practice" && <PracticeScreen language={language} />}
+          {tab === "Practice" && (
+            <PracticeScreen language={language} initialMode={practiceMode} />
+          )}
           {tab === "Workshops" && (
             <>
               <Pills
@@ -1968,106 +1997,103 @@ function Screen() {
                 value={city}
                 onChange={setCity}
               />
-              {data.workshops
-                .filter(
-                  (w) =>
-                    new Date(w.date) > new Date() &&
-                    (!cities.includes(city) || w.city === city) &&
-                    (filter !== t("My workshops", "Mis talleres") ||
-                      data.registrations.some((r) => r.workshop_id === w.id)),
-                )
-                .map((w) => {
-                  const registration = data.registrations.find(
-                    (r) => r.workshop_id === w.id,
-                  );
-                  return (
-                    <Card key={w.id}>
-                      <Text style={s.label}>
-                        {w.city} · {t("ALWAYS FREE", "SIEMPRE GRATIS")}
-                      </Text>
-                      <Heading>{w.title}</Heading>
-                      <Body>
-                        {new Date(w.date).toLocaleString(
-                          es ? "es-US" : "en-US",
-                          { dateStyle: "medium", timeStyle: "short" },
-                        )}
-                      </Body>
-                      <Body>{w.description}</Body>
-                      <View style={s.row}>
-                        <Ionicons
-                          name="location-outline"
-                          size={20}
-                          color={colors.primary}
-                        />
-                        <Text style={[s.body, { flex: 1 }]}>{w.location}</Text>
-                      </View>
-                      <Button
-                        secondary
-                        label={t("Directions", "Cómo llegar")}
-                        onPress={() =>
-                          run(() =>
-                            openUrl(
-                              `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.address || w.location + " " + w.city)}`,
-                            ),
-                          )
-                        }
+              {upcomingWorkshops.map((w) => {
+                const registration = data.registrations.find(
+                  (r) => r.workshop_id === w.id,
+                );
+                return (
+                  <Card key={w.id}>
+                    <Text style={s.label}>
+                      {new Date(w.date).toLocaleDateString(
+                        es ? "es-US" : "en-US",
+                        { weekday: "short", month: "short", day: "numeric" },
+                      )}{" "}
+                      · {w.city}
+                    </Text>
+                    <Heading>{w.title}</Heading>
+                    <Body>
+                      {new Date(w.date).toLocaleTimeString(
+                        es ? "es-US" : "en-US",
+                        { hour: "numeric", minute: "2-digit" },
+                      )}{" "}
+                      · {t("Free workshop", "Taller gratuito")}
+                    </Body>
+                    <Body>{w.description}</Body>
+                    <View style={s.row}>
+                      <Ionicons
+                        name="location-outline"
+                        size={20}
+                        color={colors.primary}
                       />
-                      {registration ? (
-                        <>
-                          <Heading>
-                            {t("You’re registered", "Inscripción confirmada")}
-                          </Heading>
-                          <Body>
-                            {t(
-                              "We look forward to seeing you.",
-                              "Esperamos verte pronto.",
-                            )}
-                          </Body>
-                          <Button
-                            secondary
-                            label={t("Cancel RSVP", "Cancelar inscripción")}
-                            onPress={() =>
-                              remove("registrations", registration.id)
-                            }
-                          />
-                        </>
-                      ) : (
-                        <Button
-                          disabled={busy}
-                          label={t(
-                            "Save my free spot →",
-                            "Reservar mi lugar gratis →",
+                      <Text style={[s.body, { flex: 1 }]}>{w.location}</Text>
+                    </View>
+                    <Button
+                      secondary
+                      label={t("Directions", "Cómo llegar")}
+                      onPress={() =>
+                        run(() =>
+                          openUrl(
+                            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.address || w.location + " " + w.city)}`,
+                          ),
+                        )
+                      }
+                    />
+                    {registration ? (
+                      <>
+                        <Heading>
+                          {t("You’re registered", "Inscripción confirmada")}
+                        </Heading>
+                        <Body>
+                          {t(
+                            "We look forward to seeing you.",
+                            "Esperamos verte pronto.",
                           )}
+                        </Body>
+                        <Button
+                          secondary
+                          label={t("Cancel RSVP", "Cancelar inscripción")}
                           onPress={() =>
-                            run(async () => {
-                              if (demo)
-                                await st.save("registrations", {
-                                  workshop_id: w.id,
-                                  status: "confirmed",
-                                });
-                              else {
-                                const r = await supabase!.rpc(
-                                  "register_free_workshop",
-                                  { workshop_id: w.id },
-                                );
-                                if (r.error) throw r.error;
-                                await st.refresh();
-                              }
-                              setNotice(
-                                t("You’re on the list!", "¡Estás en la lista!"),
-                              );
-                            })
+                            remove("registrations", registration.id)
                           }
                         />
-                      )}
-                    </Card>
-                  );
-                })}
-              {!data.workshops.length && (
+                      </>
+                    ) : (
+                      <Button
+                        disabled={busy}
+                        label={t(
+                          "Save my free spot →",
+                          "Reservar mi lugar gratis →",
+                        )}
+                        onPress={() =>
+                          run(async () => {
+                            if (demo)
+                              await st.save("registrations", {
+                                workshop_id: w.id,
+                                status: "confirmed",
+                              });
+                            else {
+                              const r = await supabase!.rpc(
+                                "register_free_workshop",
+                                { workshop_id: w.id },
+                              );
+                              if (r.error) throw r.error;
+                              await st.refresh();
+                            }
+                            setNotice(
+                              t("You’re on the list!", "¡Estás en la lista!"),
+                            );
+                          })
+                        }
+                      />
+                    )}
+                  </Card>
+                );
+              })}
+              {!upcomingWorkshops.length && (
                 <Body>
                   {t(
-                    "New workshops are on the way.",
-                    "Pronto habrá nuevos talleres.",
+                    "No upcoming workshops match these filters. Try another city or choose All workshops.",
+                    "No hay talleres próximos con estos filtros. Elige otra ciudad o Todos los talleres.",
                   )}
                 </Body>
               )}
@@ -2075,6 +2101,17 @@ function Screen() {
           )}
           {tab === "Community" && (
             <>
+              <Body>
+                {demo
+                  ? t(
+                      "These are sample discussions. Posts you add in the demo stay on this device.",
+                      "Estas conversaciones son ejemplos. Lo que escribas en la demo se queda en este dispositivo.",
+                    )
+                  : t(
+                      "Choose a discussion topic or read a participant story.",
+                      "Elige un tema de conversación o lee la historia de una participante.",
+                    )}
+              </Body>
               <Pills
                 values={["general", "budgeting", "debt", "saving", "stories"]}
                 value={filter || "general"}
@@ -2091,7 +2128,7 @@ function Screen() {
                 <>
                   <Card>
                     <Heading>
-                      {t("Your voice matters", "Tu voz importa")}
+                      {t("Start a discussion", "Inicia una conversación")}
                     </Heading>
                     <Body>
                       {t(
@@ -2421,38 +2458,6 @@ function Screen() {
                   </>
                 )}
               </View>
-              <View
-                style={[
-                  settingsStyles.hero,
-                  { gap: 10, backgroundColor: colors.primary },
-                ]}
-              >
-                <Ionicons
-                  name="heart-outline"
-                  size={26}
-                  color={colors.secondary}
-                />
-                <Text
-                  style={{
-                    color: colors.white,
-                    fontSize: 22,
-                    fontWeight: "800",
-                  }}
-                >
-                  {t(
-                    "Everyone deserves a way forward.",
-                    "Todas merecemos avanzar.",
-                  )}
-                </Text>
-                <Text
-                  style={{ color: "#E2F1D4", fontSize: 15, lineHeight: 23 }}
-                >
-                  {t(
-                    "Finance Forward brings free financial education, practical tools, and local community together.",
-                    "Finance Forward reúne educación financiera gratuita, herramientas prácticas y comunidad local.",
-                  )}
-                </Text>
-              </View>
             </>
           )}
           {tab === "Resources" && (
@@ -2462,6 +2467,12 @@ function Screen() {
                 label={t("← More", "← Más")}
                 onPress={() => go("More")}
               />
+              <Body>
+                {t(
+                  "Look up a service by name or category, then check the address or call the provider.",
+                  "Busca un servicio por nombre o categoría. Consulta la dirección o llama a la organización.",
+                )}
+              </Body>
               {input(
                 "search",
                 t("Search name or category", "Buscar nombre o categoría"),
@@ -2555,7 +2566,10 @@ function Screen() {
                 />
                 <Card>
                   <Heading>
-                    {t("Your leadership journey", "Tu camino de liderazgo")}
+                    {t(
+                      "Training and certifications",
+                      "Formación y certificaciones",
+                    )}
                   </Heading>
                   <Body>
                     {t(

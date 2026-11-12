@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 import { Pressable, Text, TextInput, View, StyleSheet } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "./AppIcons";
 import { useStore } from "./store";
 export const colors = {
-  primary: "#173F35",
-  secondary: "#DDF0B8",
-  canvas: "#F3F5EE",
-  ink: "#203B34",
-  muted: "#526257",
-  line: "#D7E0D4",
+  primary: "#662044",
+  secondary: "#F7ECCD",
+  canvas: "#FAF9F6",
+  ink: "#282326",
+  muted: "#605861",
+  line: "#DAD4D6",
   white: "#FFFFFF",
-  accent: "#F3C797",
-  focus: "#3D735B",
+  accent: "#EED578",
+  focus: "#963068",
 };
 export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.canvas },
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 48,
     gap: 20,
     width: "100%",
-    maxWidth: 760,
+    maxWidth: 940,
     alignSelf: "center",
   },
   row: {
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
   },
   card: {
     padding: 24,
-    borderRadius: 26,
+    borderRadius: 6,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
@@ -50,8 +50,8 @@ export const styles = StyleSheet.create({
   input: {
     backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: "#84998A",
-    borderRadius: 12,
+    borderColor: "#93888E",
+    borderRadius: 5,
     padding: 14,
     color: colors.ink,
     fontSize: 16,
@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: 5,
     paddingVertical: 12,
     paddingHorizontal: 16,
     alignItems: "center",
@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 11,
     minHeight: 48,
     justifyContent: "center",
-    borderRadius: 13,
+    borderRadius: 5,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: "white",
@@ -98,7 +98,7 @@ export const styles = StyleSheet.create({
   hero: {
     backgroundColor: colors.primary,
     padding: 24,
-    borderRadius: 24,
+    borderRadius: 6,
     gap: 18,
   },
   stat: {
@@ -160,9 +160,9 @@ export function Button({
         styles.button,
         secondary && { backgroundColor: colors.secondary },
         hovered &&
-          !disabled && { backgroundColor: secondary ? "#CAE5A6" : "#245744" },
+          !disabled && { backgroundColor: secondary ? "#F0DEAB" : "#511635" },
         pressed && { opacity: 0.8 },
-        disabled && { backgroundColor: "#E3E9E0" },
+        disabled && { backgroundColor: "#EAE6E8" },
         focused && {
           borderColor: secondary ? colors.primary : colors.secondary,
         },
@@ -353,7 +353,7 @@ export function Progress({ value }: { value: number }) {
         style={{
           height: 9,
           width: `${percent}%`,
-          backgroundColor: "#477D50",
+          backgroundColor: "#963068",
           borderRadius: 8,
         }}
       />
