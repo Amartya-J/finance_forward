@@ -29,6 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
+import { stockBook } from "./src/stockGuide";
 import chapterBooks from "./src/chapterBooks.json";
 import { libraryFiction } from "./src/libraryFiction";
 import BudgetWorkspace, { BudgetOverview } from "./src/BudgetWorkspace";
@@ -1632,13 +1633,15 @@ function Screen() {
                     <Text style={s.label}>
                       {selected.lessons
                         ? t("Course reader", "Lectura del curso")
-                        : selected.sections
-                          ? "The Family Money Trail · " +
-                            t("Book ", "Libro ") +
-                            selected.number
-                          : String(selected.id).startsWith("ff-fiction-")
-                            ? t("Original short story", "Cuento original")
-                            : t("Reading", "Lectura")}
+                        : selected.guide
+                          ? t("Investing field guide", "Guía de inversión")
+                          : selected.sections
+                            ? "The Family Money Trail · " +
+                              t("Book ", "Libro ") +
+                              selected.number
+                            : String(selected.id).startsWith("ff-fiction-")
+                              ? t("Original short story", "Cuento original")
+                              : t("Reading", "Lectura")}
                     </Text>
                     <Heading>{text(selected, "title")}</Heading>
                     {selected.lessons ? (
@@ -1817,8 +1820,12 @@ function Screen() {
                     ) : selected.sections ? (
                       <View style={{ gap: 15 }}>
                         <Body>
-                          {es ? "Edición en inglés" : "English edition"} ·{" "}
-                          {selected.sections[step].label}
+                          {selected.guide && es
+                            ? "Edición en español"
+                            : es
+                              ? "Edición en inglés"
+                              : "English edition"}{" "}
+                          · {selected.sections[step].label}
                         </Body>
                         <View style={s.row}>
                           {selected.sections.map((sec: Row, i: number) => (
@@ -1854,26 +1861,52 @@ function Screen() {
                               </Body>
                             ),
                         )}
-                        <Button
-                          secondary
-                          label={t(
-                            "Open illustrated book & activities",
-                            "Abrir libro ilustrado y actividades",
-                          )}
-                          onPress={() =>
-                            run(() =>
-                              openUrl(
-                                (Platform.OS === "web"
-                                  ? window.location.origin
-                                  : "https://financeforwarddeca.org") +
-                                  "/books/chapter-" +
-                                  selected.number +
-                                  ".pdf#page=" +
-                                  selected.activityPage,
-                              ),
-                            )
-                          }
-                        />
+                        {selected.guide ? (
+                          <>
+                            <Button
+                              secondary
+                              label={t(
+                                "Source: Investor.gov · Stocks",
+                                "Fuente: Investor.gov · Acciones",
+                              )}
+                              onPress={() =>
+                                run(() =>
+                                  openUrl(
+                                    "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+                                  ),
+                                )
+                              }
+                            />
+                            <Button
+                              label={t(
+                                "Open investing lab",
+                                "Abrir el laboratorio de inversión",
+                              )}
+                              onPress={() => go("Practice", "Invest")}
+                            />
+                          </>
+                        ) : (
+                          <Button
+                            secondary
+                            label={t(
+                              "Open illustrated book & activities",
+                              "Abrir libro ilustrado y actividades",
+                            )}
+                            onPress={() =>
+                              run(() =>
+                                openUrl(
+                                  (Platform.OS === "web"
+                                    ? window.location.origin
+                                    : "https://financeforwarddeca.org") +
+                                    "/books/chapter-" +
+                                    selected.number +
+                                    ".pdf#page=" +
+                                    selected.activityPage,
+                                ),
+                              )
+                            }
+                          />
+                        )}
                       </View>
                     ) : (
                       <Body>
@@ -1888,6 +1921,10 @@ function Screen() {
                   es={es}
                   shelves={[
                     { name: "The Family Money Trail", rows: chapterBooks },
+                    {
+                      name: t("Investing field guides", "Guías de inversión"),
+                      rows: [stockBook(es)],
+                    },
                     {
                       name: t("Courses", "Cursos"),
                       rows: data.courses.filter(
@@ -1916,7 +1953,10 @@ function Screen() {
                   }
                   open={(r) =>
                     run(async () => {
-                      if (chapterBooks.some((book) => book.id === r.id)) {
+                      if (
+                        r.guide ||
+                        chapterBooks.some((book) => book.id === r.id)
+                      ) {
                         setSelected(r);
                         setStep(0);
                         return;
@@ -1945,7 +1985,15 @@ function Screen() {
             </>
           )}
           {tab === "Practice" && (
-            <PracticeScreen language={language} initialMode={practiceMode} />
+            <PracticeScreen
+              language={language}
+              initialMode={practiceMode}
+              onOpenGuide={() => {
+                go("Learn");
+                setSelected(stockBook(es));
+                setStep(0);
+              }}
+            />
           )}
           {tab === "Workshops" && (
             <>

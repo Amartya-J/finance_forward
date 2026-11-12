@@ -97,6 +97,47 @@ const assert = require("node:assert/strict");
       await page.goto(base + "/demo/?topic=" + topic);
       await page.getByText(expected).first().waitFor();
       if (topic === "invest") {
+        const help = page.getByRole("button", { name: "How to paper trade" });
+        await help.click();
+        assert.equal(
+          await page
+            .getByRole("button", { name: "Read the stock field guide" })
+            .count(),
+          0,
+        );
+        await help.click();
+        await page
+          .getByRole("button", { name: "Read the stock field guide" })
+          .click();
+        await page
+          .getByRole("heading", { name: "Stocks, Funds & Your First Trade" })
+          .waitFor();
+        for (const label of [
+          "Ownership",
+          "Styles",
+          "Sectors",
+          "Funds",
+          "Practice",
+        ])
+          await page.getByRole("button", { name: label, exact: true }).click();
+        await page.getByRole("button", { name: /Learning library/ }).click();
+        await page
+          .getByRole("textbox", { name: "Find a title" })
+          .fill("Stocks, Funds");
+        await page
+          .getByRole("button", { name: "Stocks, Funds & Your First Trade" })
+          .click();
+        await page.getByRole("button", { name: "Open investing lab" }).click();
+        for (const ticker of ["LUMA", "IRON", "GRID", "PTRY", "ROAM", "HRBP"])
+          await page.getByRole("button", { name: ticker, exact: true }).click();
+        await page.getByRole("button", { name: "Review order" }).click();
+        await page.getByRole("button", { name: "Confirm paper order" }).click();
+        await page.getByText(/Bought 1 HRBP/).waitFor();
+        await page.getByRole("button", { name: "Sell", exact: true }).click();
+        await page.getByRole("button", { name: "Review order" }).click();
+        await page.getByRole("button", { name: "Confirm paper order" }).click();
+        await page.getByRole("button", { name: "BRPT", exact: true }).click();
+        await page.getByRole("button", { name: "Buy", exact: true }).click();
         const qty = page.getByRole("textbox", { name: "Shares", exact: true });
         await qty.fill("999");
         assert(

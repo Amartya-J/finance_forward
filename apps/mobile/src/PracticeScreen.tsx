@@ -43,38 +43,80 @@ type InvestingState = {
 const STORAGE_KEY = "finance-forward-practice-v1";
 
 const assets = [
-  {
-    id: "bright",
-    name: "Bright Path Co.",
-    nameEs: "Bright Path Co.",
-    type: "Practice stock",
-    typeEs: "Acción de práctica",
-    price: 42.5,
-    change: 3.2,
-    icon: "trending-up-outline" as const,
-  },
-  {
-    id: "market",
-    name: "Total Market Fund",
-    nameEs: "Fondo de mercado total",
-    type: "Practice mutual fund",
-    typeEs: "Fondo mutuo de práctica",
-    price: 86.25,
-    change: 1.1,
-    icon: "pie-chart-outline" as const,
-  },
-  {
-    id: "steady",
-    name: "Steady Bond Fund",
-    nameEs: "Fondo de bonos estable",
-    type: "Practice mutual fund",
-    typeEs: "Fondo mutuo de práctica",
-    price: 25,
-    change: -0.4,
-    icon: "shield-checkmark-outline" as const,
-  },
-];
-
+  [
+    "bright",
+    "BRPT",
+    "Bright Path Co.",
+    "Common stock",
+    "Acción ordinaria",
+    42.5,
+  ],
+  [
+    "market",
+    "TMKT",
+    "Total Market Fund",
+    "Stock fund",
+    "Fondo de acciones",
+    86.25,
+  ],
+  ["steady", "SBD", "Steady Bond Fund", "Bond fund", "Fondo de bonos", 25],
+  [
+    "luma",
+    "LUMA",
+    "Luma Software",
+    "Growth stock · Software",
+    "Acción de crecimiento · Software",
+    34,
+  ],
+  [
+    "iron",
+    "IRON",
+    "Iron Valley Works",
+    "Value stock · Manufacturing",
+    "Acción de valor · Manufactura",
+    27.5,
+  ],
+  [
+    "grid",
+    "GRID",
+    "Goldline Utilities",
+    "Income stock · Utilities",
+    "Acción de ingresos · Servicios públicos",
+    51,
+  ],
+  [
+    "pantry",
+    "PTRY",
+    "Pantry Lane Markets",
+    "Common stock · Groceries",
+    "Acción ordinaria · Alimentos",
+    18.75,
+  ],
+  [
+    "roam",
+    "ROAM",
+    "Roam Travel Group",
+    "Cyclical stock · Travel",
+    "Acción cíclica · Viajes",
+    31.25,
+  ],
+  [
+    "harbor",
+    "HRBP",
+    "Harbor Preferred",
+    "Preferred stock · Infrastructure",
+    "Acción preferente · Infraestructura",
+    24.8,
+  ],
+].map(([id, ticker, name, type, typeEs, price]) => ({
+  id: String(id),
+  ticker: String(ticker),
+  name: String(name),
+  type: String(type),
+  typeEs: String(typeEs),
+  price: Number(price),
+}));
+const tickers = assets.map((a) => a.ticker);
 const initialBusiness: BusinessState = {
   day: 1,
   cash: 60,
@@ -88,9 +130,11 @@ const initialInvesting: InvestingState = { cash: 500, holdings: {}, day: 0 };
 export default function PracticeScreen({
   language,
   initialMode = "Simulate",
+  onOpenGuide,
 }: {
   language: Language;
   initialMode?: "Simulate" | "Invest";
+  onOpenGuide: () => void;
 }) {
   const es = language === "es";
   const t = (en: string, spanish: string) => (es ? spanish : en);
@@ -137,8 +181,8 @@ export default function PracticeScreen({
     [qty, setQty] = useState("1"),
     [review, setReview] = useState(false),
     [chartW, setChartW] = useState(300);
-  const selected = assets[symbol],
-    tickers = ["BRPT", "TMKT", "SBD"];
+  const selected = assets[symbol];
+  const [instructions, setInstructions] = useState(true);
   const quote = (a: (typeof assets)[number], d: number) => {
     const phase = assets.indexOf(a) + 1;
     return Math.max(
@@ -507,6 +551,52 @@ export default function PracticeScreen({
               "Precios simulados · $500 iniciales · Sin órdenes reales",
             )}
           </Text>
+          <View style={broker.ticket}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: instructions }}
+              accessibilityLabel={t(
+                "How to paper trade",
+                "Cómo operar en el simulador",
+              )}
+              onPress={() => setInstructions(!instructions)}
+            >
+              <Text style={lab.section}>
+                {t("How to paper trade", "Cómo operar en el simulador")}{" "}
+                {instructions ? "−" : "+"}
+              </Text>
+            </Pressable>
+            {instructions && (
+              <>
+                <Text style={lab.body}>
+                  {t(
+                    "1. Pick a ticker. Switch between 5D, 10D and 30D to compare simulated prices.",
+                    "1. Elige un símbolo. Alterna entre 5D, 10D y 30D para comparar precios simulados.",
+                  )}
+                </Text>
+                <Text style={lab.body}>
+                  {t(
+                    "2. Choose Buy and enter whole shares. Review the total against your buying power, then select Confirm paper order.",
+                    "2. Elige Comprar e indica acciones enteras. Compara el total con tu efectivo y confirma la orden simulada.",
+                  )}
+                </Text>
+                <Text style={lab.body}>
+                  {t(
+                    "3. Advance a market day and check Positions. To sell, select the same ticker, choose Sell and confirm. Recent orders records each fill.",
+                    "3. Avanza un día y revisa Posiciones. Para vender, elige el mismo símbolo, pulsa Vender y confirma. Cada operación aparece en Órdenes recientes.",
+                  )}
+                </Text>
+                <Button
+                  secondary
+                  label={t(
+                    "Read the stock field guide",
+                    "Leer la guía de acciones",
+                  )}
+                  onPress={onOpenGuide}
+                />
+              </>
+            )}
+          </View>
           <View style={broker.rule} />
           <Text accessibilityRole="header" style={broker.section}>
             {t("Watchlist", "Lista de seguimiento")}
@@ -531,7 +621,8 @@ export default function PracticeScreen({
             ))}
           </View>
           <Text style={broker.muted}>
-            {es ? selected.nameEs : selected.name} · {tickers[symbol]}
+            {selected.name} · {tickers[symbol]} ·{" "}
+            {es ? selected.typeEs : selected.type}
           </Text>
           <Text style={broker.quote}>{cash(price)}</Text>
           <Text style={broker.light}>
