@@ -1,0 +1,764 @@
+[
+  {
+    "id": "ff-book-1",
+    "number": 1,
+    "title": "Food & Budget-Friendly Living",
+    "activityPage": 7,
+    "sections": [
+      {
+        "label": "1.1",
+        "title": "Plan Meals for the Week You Actually Have",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Feeding a family is a daily financial decision, but it is also a time decision. The lowest price on a shelf is not much help if the food goes unused, takes an hour you do not have, or leaves everyone hungry again before bedtime. A useful food budget begins with the way your family actually eats. This chapter builds a simple routine: plan a few meals, shop for what those meals require, and use what you buy."
+          },
+          {
+            "kind": "body",
+            "text": "At the end of a long day, dinner can feel like one more problem to solve. Without a plan, it is easy to buy ingredients with good intentions and then pay for a second, faster meal when the evening gets busy. Meal planning is a way to make that decision earlier, while you can still see your schedule and your budget clearly."
+          },
+          {
+            "kind": "body",
+            "text": "**Start with your calendar.** Look at the next five to seven days. Which nights will you get home late? When will your child need to eat before an activity? Will anyone be away for a meal? Mark two or three evenings when cooking is realistic, and give the busiest nights an easier option. A plan that depends on cooking from scratch every evening may look thrifty on paper but become expensive when it falls apart."
+          },
+          {
+            "kind": "body",
+            "text": "**Shop your kitchen first.** Before writing a menu, look in the refrigerator, freezer, and pantry. Put food that needs to be used soon at the top of your list. A half bag of carrots, cooked rice, and a can of beans are the beginnings of a meal, even if they do not look like one yet. Planning around what you already own keeps you from buying the same ingredient twice and lets your money cover what is missing."
+          },
+          {
+            "kind": "body",
+            "text": "**Choose a few meals that share ingredients.** You do not need seven different dinners. Suppose you choose chicken, rice, and a vegetable for one night. The remaining chicken can go into wraps, and extra rice can become a quick bowl with beans and vegetables. A pot of soup can cover dinner and a lunch. Repeating an ingredient saves money only when you will actually eat the meals it appears in, so include your family's preferences when you plan."
+          },
+          {
+            "kind": "body",
+            "text": "Breakfast and lunch belong in the plan, too. If mornings are rushed, decide what can be ready without cooking. If a child takes lunch to school, check what they will eat and what school meals are available. Include snacks your family normally reaches for. Forgetting those everyday foods often means making another trip to the store."
+          },
+          {
+            "kind": "body",
+            "text": "Leave one meal flexible. It might be leftovers, eggs and toast, or something simple from the freezer. That space helps when a work shift changes, a child is sick, or you are too tired to follow the menu. Flexibility is part of the plan, not a sign that you failed it."
+          }
+        ]
+      },
+      {
+        "label": "1.2",
+        "title": "Buy Groceries for the Meals, Not the Sale",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "A grocery store can make a discount feel urgent. A large package may look economical, and a bright sale sign may promise savings. The useful question is simpler: *Will this purchase help feed my family within the money I have this week?* The best deal is the food you can afford, store, prepare, and use."
+          },
+          {
+            "kind": "body",
+            "text": "**Give the trip a number.** Before entering the store, check what money is available for groceries after other essentials.\nSet an amount for this trip and keep a little room for a price that is higher than expected or an item you forgot. If you receive food benefits, include them in the amount available, but keep track of which items and stores those benefits cover. A budget is a guide for choices in the aisle, not a measure of how well you are caring for your family."
+          },
+          {
+            "kind": "body",
+            "text": "Make the list from your meals and divide it into three groups: ingredients you need, everyday foods such as breakfast and lunch staples, and optional items. If the total gets too high, start with the optional group. You can also change a meal before you check out: use beans instead of meat in one dish, choose a less expensive vegetable, or make a meal from what you already have. A substitution works only if your family can and will eat it."
+          },
+          {
+            "kind": "body",
+            "text": "**Compare the amount you will use.** Shelf prices alone can be misleading when packages are different sizes. Look at the unit price, such as the price per ounce, when it is shown. Then ask whether you have the space and time to use the larger package. A big container that spoils before it is finished can cost more per meal than a smaller one. Store brands, frozen produce, and canned foods can be practical options; compare the price and choose versions that fit your household's needs and tastes."
+          },
+          {
+            "kind": "body",
+            "text": "Consider the whole cost of the trip. Driving across town for one bargain uses gas and time; memberships cost money up front. A second store is worthwhile only when the savings justify the stop. If shopping with children is difficult, organize your list by store section so the trip is faster."
+          },
+          {
+            "kind": "body",
+            "text": "At checkout, pay attention to the total rather than trying to remember every price. If the cart is over budget, put back an optional item or swap one ingredient before paying.\nKeep the receipt for the next planning session. It shows what groceries cost *your* family at *your* store, which is more useful than a perfect sample budget from somewhere else."
+          }
+        ]
+      },
+      {
+        "label": "1.3",
+        "title": "Make the Food Last",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Saving money at the store is only half of grocery budgeting. The other half happens at home, when ingredients become meals. A refrigerator full of food can still lead to takeout if no one knows what needs to be cooked first or if every meal takes too much effort to start."
+          },
+          {
+            "kind": "body",
+            "text": "**Give new groceries a job.** When you unpack, put foods that need to be used soon where you will see them. Wash or prepare a few items if that will make them easier to use, but do not turn grocery day into a second full workday. Write down two meals that depend on fresh ingredients and make those first. Keep pantry and freezer meals for later in the week, when plans are more likely to change."
+          },
+          {
+            "kind": "body",
+            "text": "Think of leftovers as ingredients, not repeats you must eat in the same form. Roasted vegetables can become a wrap filling. A small portion of cooked meat can stretch through a rice bowl. Extra beans can go into soup. If your family dislikes leftovers, change the flavor or format rather than preparing a large batch that will sit untouched. Cooked food should be cooled, stored, and used or frozen according to safe food-handling guidance; saving a few dollars is never worth making someone ill."
+          },
+          {
+            "kind": "body",
+            "text": "Make one backup meal easy to reach. It might use shelf-stable pasta and sauce, beans and rice, or a meal you have frozen in portions. Its purpose is to cover the evening when the original plan becomes impossible.\nA backup meal can protect both your grocery budget and your energy by giving you an option before paying for a last-minute dinner."
+          },
+          {
+            "kind": "body",
+            "text": "**Notice the pattern without blaming yourself.** At the end of the week, look at what was left or thrown away. Did produce spoil because the schedule changed? Did a large package go unfinished? Did your child stop liking a food they used to eat? Those are clues for the next shopping list. Buy less of one item, choose a frozen version, or plan a different meal. A useful plan changes with your household."
+          },
+          {
+            "kind": "body",
+            "text": "When money is especially tight, you may need more than a better shopping routine. School meals, local food pantries, and food assistance programs can help make the food budget work. Using support is a practical decision, and it can free up money for rent, utilities, and other essentials. Check what is available where you live and what your household qualifies for."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ff-book-2",
+    "number": 2,
+    "title": "Long-Term Financial Planning for Childrearing",
+    "activityPage": 6,
+    "sections": [
+      {
+        "label": "2.1",
+        "title": "Avoiding Financial Traps at Every Age",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Children's needs and priorities change as they grow. New products and services can promise to support their well-being and development, but the price tag does not prove their value. Comparing options and asking what your child actually needs can help you avoid overspending and scams."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 0–5 — New parents may encounter fake childcare listings, services that do not exist, and costly products or development programs marketed as essential. Check a childcare provider's licensing status where required. Compare the price and purpose of products before paying more for a claim of superior quality. For infant formula or other health needs, follow a clinician's advice rather than a marketing claim. Ask: Does my child need this? Is there a simpler option that serves the same purpose? A higher price alone does not prove better quality."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 5–10 — School brings supplies, activities, tutoring, and camps. Giving your child worthwhile opportunities does not require enrolling in every program. Start with what interests your child and what fits your schedule and budget."
+          },
+          {
+            "kind": "body",
+            "text": "School supplies, sports, arts, tutoring, enrichment programs, and camps can add up. Filling every open hour with activities may tire a child and strain the budget. Choose the activities your child finds most useful or enjoyable and give them time to take part fully. If extra academic help is needed, ask the school about available support, compare group and online options, and price private tutoring after exploring those choices."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 10–16 — As children become more independent, their interests and needs may change. Trends and peer pressure can shape what they ask for, including products and activities. Support new interests while talking about which purchases matter most and what fits the household budget. Set a limit you can afford, then invite your child to compare options or save toward a goal."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 16–18+ — Planning for life after high school may bring education, work, transportation, and housing costs. If college is part of your child's plan, look for scholarships and grants early. Compare the full cost of each option, including travel and housing, before committing."
+          },
+          {
+            "kind": "body",
+            "text": "If college interests your child, help them look for scholarships and grants to reduce the cost. Housing is another new expense for many young adults. Compare apartments for comfort and safety as well as rent, and consider the cost and time of getting to school, work, transit, and other necessary places. A lower rent or tuition price may not be the lowest overall cost once transportation and necessities are added. Choose a plan that supports your child's goals within the household budget."
+          }
+        ]
+      },
+      {
+        "label": "2.2",
+        "title": "Preparing for the Teenage Years",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "As children enter their teenage years, their costs and choices change. Phones, activities, transportation, and other needs can arrive at different times. Talk about likely expenses early so your family can plan for them instead of reacting to each bill."
+          },
+          {
+            "kind": "body",
+            "text": "A sinking fund is money set aside gradually for a specific future expense."
+          },
+          {
+            "kind": "body",
+            "text": "A sinking fund can help with a planned purchase such as a laptop or phone. Decide what you need, estimate the full cost, and set aside an amount that fits your budget each month. That makes the purchase easier to handle when the time comes."
+          },
+          {
+            "kind": "body",
+            "text": "Total Cost of Ownership - the complete cost of owning or using something, not just its initial price"
+          },
+          {
+            "kind": "body",
+            "text": "A phone, car, or other purchase may cost more than its sticker price. Compare the total cost, including service, repairs, supplies, and fees. Ask which costs repeat and how long you expect to pay them."
+          },
+          {
+            "kind": "subhead",
+            "text": "Hidden Cost of “Free” Activities"
+          },
+          {
+            "kind": "body",
+            "text": "An activity advertised as free may still require a uniform, materials, or transportation. Ask the organizer what families must provide before committing, then decide whether it fits your time and budget."
+          },
+          {
+            "kind": "body",
+            "text": "Transition toward financial independence - gradually transferring financial responsibility from parent to child as the child approaches adulthood"
+          },
+          {
+            "kind": "body",
+            "text": "Give teenagers practice with manageable choices. Help them make a simple spending plan, save toward a goal, and compare prices. Let them review what worked and what they would change next time."
+          }
+        ]
+      },
+      {
+        "label": "2.3",
+        "title": "College Planning",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Cost of Attendance (COA): The estimated total amount it costs a student to attend a college for one academic year, including tuition, fees, housing, food, books, transportation, and personal expenses."
+          },
+          {
+            "kind": "body",
+            "text": "College can be a major financial decision, especially on one income.\nCompare each school's cost of attendance, including tuition, housing, food, books, and transportation. A lower tuition bill does not always mean a lower total cost."
+          },
+          {
+            "kind": "subhead",
+            "text": "Saving for College Early"
+          },
+          {
+            "kind": "body",
+            "text": "Start with an amount your household can afford and revisit it as circumstances change. Consistency matters more than choosing an ambitious target you cannot maintain."
+          },
+          {
+            "kind": "body",
+            "text": "Automatic saving transfers a set amount from checking to savings on a schedule you choose. Even a small transfer can make the goal easier to remember. Keep enough in checking for upcoming bills before you automate it."
+          },
+          {
+            "kind": "subhead",
+            "text": "Percentage Ladder"
+          },
+          {
+            "kind": "body",
+            "text": "You can raise a savings percentage when income rises or expenses fall. For example, a family might start at 7% and later move to 10%. Those figures are illustrations; choose a rate that fits your actual budget."
+          },
+          {
+            "kind": "subhead",
+            "text": "Scholarships and grants"
+          },
+          {
+            "kind": "body",
+            "text": "Large national scholarships attract many applicants, so do not rely only on a few large awards. Smaller awards from local businesses, community groups, foundations, professional organizations, employers, and schools can also reduce costs. During senior year of high school, keep a calendar of scholarship and grant deadlines and requirements; start checking earlier when possible. Check other financial aid options alongside scholarships."
+          },
+          {
+            "kind": "subhead",
+            "text": "Long-term education goals"
+          },
+          {
+            "kind": "body",
+            "text": "If your child may pursue further education after an undergraduate degree, include that possibility when comparing schools and deciding how much the family can contribute now."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ff-book-3",
+    "number": 3,
+    "title": "Local Economics & Financial Resources",
+    "activityPage": 7,
+    "sections": [
+      {
+        "label": "3.1",
+        "title": "Turning Tax Credits Into a Planning Pool",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "A tax refund or credit can give a household room to catch up on bills or save for a planned expense. Before filing, check which credits and filing status apply to you. If you expect a refund, decide how much may go toward urgent costs and how much you can set aside."
+          },
+          {
+            "kind": "subhead",
+            "text": "Child Tax Credit - amount, eligibility, timing"
+          },
+          {
+            "kind": "body",
+            "text": "For tax year 2026, the Child Tax Credit is up to $2,200 per qualifying child. Eligibility rules apply, and only a portion may be refundable. Check the current IRS rules before estimating your return."
+          },
+          {
+            "kind": "body",
+            "text": "A qualifying child generally must be under 17 at the end of the tax year and meet relationship, residency, dependency, and other IRS tests."
+          },
+          {
+            "kind": "subhead",
+            "text": "Earned Income Tax Credit"
+          },
+          {
+            "kind": "body",
+            "text": "The Earned Income Tax Credit is for eligible workers with low to moderate earnings. For tax year 2026, the maximum credit is $4,427 with one qualifying child, $7,316 with two, and $8,231 with three or more. Your actual credit depends on income, filing status, and eligibility."
+          },
+          {
+            "kind": "body",
+            "text": "Because the credit changes with earnings, use the IRS eligibility tools or a qualified tax preparer to check the amount you may receive."
+          },
+          {
+            "kind": "subhead",
+            "text": "Head of Household - filing status and why it matters"
+          },
+          {
+            "kind": "body",
+            "text": "Head of Household status can affect your standard deduction and tax brackets if you meet the IRS requirements. Check your eligibility rather than assuming that parenting alone automatically qualifies you."
+          },
+          {
+            "kind": "body",
+            "text": "For tax year 2026, the standard deduction is $24,150 for Head of Household and $16,100 for Single filers. A larger deduction does not translate dollar for dollar into a larger refund; your full tax situation matters."
+          },
+          {
+            "kind": "subhead",
+            "text": "The \"assign it before it lands\" rule"
+          },
+          {
+            "kind": "body",
+            "text": "The trouble is what happens after the credits are received. That money lands in the account, feels like a windfall, and quietly gets absorbed into whatever is right in front of you: bills that piled up, something the kids needed, a little breathing room. None of that is a bad choice, but it means the money only helped the present moment and did nothing to build toward the future. The solution is simple, and it can start today, before the next refund even arrives. Decide in advance exactly where that money will go, and actually write the plan down rather than leaving it to figure out later. It doesn't need to be complicated. The key is making the decision before the money shows up, because it is far easier to be intentional with money that hasn't arrived yet than with money that's already sitting in the account."
+          },
+          {
+            "kind": "body",
+            "text": "2026 tax figures checked November 3, 2026 against IRS Internal Revenue Bulletin 2025-45 (irs.gov/irb/2025-45_IRB). Credit amounts and eligibility can change; verify current IRS guidance before filing."
+          }
+        ]
+      },
+      {
+        "label": "3.2",
+        "title": "Unlocking Local Grants and Community Assistance",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Tax credits may help once a year, while childcare, utility, and housing costs arrive throughout the year. Local programs may help with some of those expenses. The agencies and eligibility rules depend on where you live."
+          },
+          {
+            "kind": "body",
+            "text": "Local assistance can help with childcare, utilities, housing, and other needs. Availability and eligibility vary by location, so begin with the agencies serving your area."
+          },
+          {
+            "kind": "subhead",
+            "text": "Navigating Childcare Subsidies"
+          },
+          {
+            "kind": "body",
+            "text": "Childcare can be one of a family's largest expenses, sometimes rivaling rent. The Child Care and Development Fund (CCDF) supplies federal funding to state and local programs that help eligible families pay for care. Rules, providers, and available funding differ by state."
+          },
+          {
+            "kind": "body",
+            "text": "How it works: A local program may use a voucher or pay an approved childcare provider directly on your behalf. Families may owe a copayment; its size, provider rules, and waitlists vary by state and local program. Ask for the actual amount before building it into your budget."
+          },
+          {
+            "kind": "subhead",
+            "text": "Utility and Housing Relief (LIHEAP & WAP)"
+          },
+          {
+            "kind": "body",
+            "text": "Keeping a comfortable home should not make groceries harder to buy. LIHEAP may help eligible households with heating or cooling bills and, in some places, urgent service needs such as a shutoff risk. Local rules and funding differ. Ask your provider how to apply and whether emergency assistance is available."
+          },
+          {
+            "kind": "body",
+            "text": "WAP (Weatherization Assistance Program) may fund energy-saving improvements for eligible households. Depending on a home's assessment and local program, work can include insulation, air sealing around drafty areas, or heating and cooling system repairs. Contact your local provider to learn what work is offered and whether it would cost you anything."
+          },
+          {
+            "kind": "subhead",
+            "text": "Community Action Agencies (CAAs)"
+          },
+          {
+            "kind": "body",
+            "text": "A local Community Action Agency can be a starting point for several kinds of help. Agencies supported through the Community Services Block Grant may connect families with energy assistance, housing or emergency rental support, job programs, tax preparation, or other local services. Services differ by agency. Ask whether one intake appointment can screen you for several programs instead of filling out separate applications without guidance."
+          },
+          {
+            "kind": "body",
+            "text": "Local agencies may ask for proof of residency, income, and family size. Make a secure digital or locked physical ready file with recent pay stubs, your most recent tax return, children's birth certificates, a utility bill, and your ID. Having documents ready can keep paperwork from delaying an application. Share only what an agency requests through its official process; do not leave copies in an open folder or shared device."
+          },
+          {
+            "kind": "body",
+            "text": "Program rules vary by state and funding year. Check Childcare.gov for childcare assistance, your local LIHEAP provider for energy help, and energy.gov for weatherization before applying."
+          }
+        ]
+      },
+      {
+        "label": "3.3",
+        "title": "Upgrading on the Local Dime",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Local support can include training as well as short-term help. If a different career could improve your earnings, an American Job Center is one place to ask about approved programs and possible support. Compare the costs, schedule, and likely jobs before enrolling."
+          },
+          {
+            "kind": "subhead",
+            "text": "The Power of WIOA Funding"
+          },
+          {
+            "kind": "body",
+            "text": "The Workforce Innovation and Opportunity Act (WIOA) sends federal funds through state and local workforce systems.\nAmerican Job Centers and local workforce boards can help eligible job seekers explore approved training, including some certification and vocational programs and, in certain places, two-year programs. Approved support is generally grant assistance rather than a student loan, but programs, costs covered, and available funds vary locally. Ask before enrolling or assuming an expense will be paid."
+          },
+          {
+            "kind": "subhead",
+            "text": "\"Supportive Services\" for Single Mothers"
+          },
+          {
+            "kind": "body",
+            "text": "Tuition is not the only barrier to finishing training. Some local workforce programs offer supportive services when they are available and needed for participation. These may help with childcare, transportation, or required materials.\nAsk a career counselor which costs the local program can cover and whether a partner agency provides other help."
+          },
+          {
+            "kind": "body",
+            "text": "Examples to ask about include childcare during class or study hours; a transit pass, gas help, or a necessary car repair; and tools, uniforms, textbooks, or technology required for training. A local program may cover some, none, or different expenses. Bring a list of your likely costs and ask about eligibility, funding limits, and timing before counting on support."
+          },
+          {
+            "kind": "subhead",
+            "text": "How to Navigate the System"
+          },
+          {
+            "kind": "body",
+            "text": "Because WIOA funds are managed locally, approved training often reflects jobs in the city or region. Start with your local American Job Center or workforce board. Ask whether there is an orientation, how to meet a career counselor, which training programs are approved, and what documents to bring.\nPay stubs, a tax return, ID, and family records may be requested. Tell the counselor about childcare and transportation barriers. Requirements and funding vary, so get details before making a commitment."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ff-book-4",
+    "number": 4,
+    "title": "The Financial Value of Care",
+    "activityPage": 8,
+    "sections": [
+      {
+        "label": "4.1",
+        "title": "Making Unpaid Care Visible",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "A mother can spend a full day working without earning a paycheck: preparing meals, arranging pickups, comforting a sick child, and keeping track of what everyone needs next. That work supports the household, yet a bank statement never records it. When a family plans only around paid income, the time and effort that make that income possible can disappear from the conversation."
+          },
+          {
+            "kind": "subhead",
+            "text": "The care ledger"
+          },
+          {
+            "kind": "body",
+            "text": "A care ledger is a simple record of unpaid tasks, the time they take, and who carries them. For one ordinary week, write down care as it happens. Include the planning behind each task: finding a sitter, checking availability, sending instructions, and arranging payment. Remembering and organizing are part of the work, too."
+          },
+          {
+            "kind": "body",
+            "text": "Separate hands-on time from time when you must remain available. An hour helping with homework and an evening when you cannot leave the house place different demands on your schedule. If two tasks happen together, count the elapsed time once rather than adding overlapping hours."
+          },
+          {
+            "kind": "subhead",
+            "text": "Make the invisible specific"
+          },
+          {
+            "kind": "body",
+            "text": "Instead of writing \"school stuff,\" try \"read school messages, submit the permission form, and arrange Friday pickup.\" Specific entries make it easier to see what another adult could take over completely. For a single mother, they can reveal where one reliable offer of help would make the biggest difference."
+          },
+          {
+            "kind": "body",
+            "text": "The point is not to put a price on love or prove that you are busy enough. It is to give care a place in household decisions, alongside income, bills, and savings."
+          },
+          {
+            "kind": "subhead",
+            "text": "What would replacing one task cost?"
+          },
+          {
+            "kind": "body",
+            "text": "Choose a task you might realistically need help with, such as two hours of after-school care. Look up an actual local rate and check minimum booking times, transport charges, and availability. The result is a planning estimate, not income you have earned or money you can spend."
+          },
+          {
+            "kind": "body",
+            "text": "For illustration, two hours of care at $18 an hour would cost $36. Arranging that care four times would cost $144. This estimate makes unpaid care visible; it does not mean every task should be purchased."
+          },
+          {
+            "kind": "subhead",
+            "text": "Share ownership, not just instructions"
+          },
+          {
+            "kind": "body",
+            "text": "Where another adult shares responsibility, use the ledger to divide whole tasks. Owning pickup means tracking the schedule, arriving on time, and handling changes. If you still arrange every detail, much of the planning work remains yours. Agree on a backup as well as a regular arrangement."
+          },
+          {
+            "kind": "body",
+            "text": "If you parent alone, start with one bounded request to someone you trust: \"Could you cover pickup on the first Tuesday each month?\" Confirm what they can reliably offer. A possible favor should not be treated as guaranteed childcare when you accept a work shift."
+          },
+          {
+            "kind": "body",
+            "text": "A useful care plan should reduce your workload."
+          }
+        ]
+      },
+      {
+        "label": "4.2",
+        "title": "The Price of a Care Disruption",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "A closed daycare, a school holiday, or a child who needs to stay home can change a mother's working day before breakfast. The immediate problem is care, but the financial effect may include missed pay, extra travel, and last-minute help.\nPlanning for these interruptions starts with the schedule your family actually lives with."
+          },
+          {
+            "kind": "subhead",
+            "text": "Map the gaps before they arrive"
+          },
+          {
+            "kind": "body",
+            "text": "Put school closures, childcare holidays, and your work commitments on one calendar. Mark the hours when care ends before work does. Add travel time: a shift that finishes at five may not fit a five o'clock pickup. Separate predictable gaps from disruptions, such as illness, whose timing you cannot know."
+          },
+          {
+            "kind": "subhead",
+            "text": "Compare the added costs"
+          },
+          {
+            "kind": "body",
+            "text": "For each gap, compare realistic options using the same time period. Ask what pay would be lost, what care would cost, and whether there are extra transport charges. Avoid counting regular childcare fees again if you must pay them whichever option you choose. Those fees still belong in the monthly budget, but they do not distinguish the options."
+          },
+          {
+            "kind": "subhead",
+            "text": "A worked example"
+          },
+          {
+            "kind": "body",
+            "text": "Suppose missing a shift would reduce take-home pay by $96. Suitable backup care would cost $60, with another $12 for travel. Working would leave $24 more cash than missing the shift: $96 minus $72. This is an illustration, not a local price estimate. Money is only part of the decision. A sick child may need you, and suitable care may not be available. The calculation shows the cash difference; it cannot decide what is right for your family."
+          },
+          {
+            "kind": "subhead",
+            "text": "Build a backup ladder"
+          },
+          {
+            "kind": "body",
+            "text": "Write down your first option, a second option, and what you will do if neither is available. Confirm availability, cost, pickup arrangements, and any provider rules before relying on a plan.\nFor working mothers, one useful conversation is with a manager or benefits contact before a disruption occurs. Ask how to report an absence, whether a shift can be exchanged, and what paid time off or schedule flexibility is actually available. Get the relevant policy in writing. Do not assume that time away will be paid or approved."
+          },
+          {
+            "kind": "subhead",
+            "text": "Choose a realistic cash target"
+          },
+          {
+            "kind": "body",
+            "text": "Use one likely disruption to estimate a starting amount for backup care. In the earlier example, care and travel together cost $72. If there is room after essentials, setting aside $12 a week for six weeks would cover that single event. A smaller amount still helps; borrowing to meet a savings target defeats its purpose."
+          },
+          {
+            "kind": "body",
+            "text": "If no money is available, the first step can be practical: confirming one dependable contact or arranging advance notice of schedule changes."
+          },
+          {
+            "kind": "subhead",
+            "text": "Revisit the pattern"
+          },
+          {
+            "kind": "body",
+            "text": "After a month, note how many interruptions happened and what each cost. If the same gap keeps returning, it belongs in the regular care plan. Compare a more reliable arrangement with repeated emergency spending and missed pay."
+          }
+        ]
+      },
+      {
+        "label": "4.3",
+        "title": "Keeping Your Own Future Funded",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "A mother's financial goals can become the part of the budget that waits: until a child starts school, until schedules settle, or until someone else needs less. Care may be a lasting priority, but your own future deserves an explicit place in the plan. Begin by naming one goal that belongs to you."
+          },
+          {
+            "kind": "subhead",
+            "text": "Look beyond this month's paycheck"
+          },
+          {
+            "kind": "body",
+            "text": "If you are considering fewer hours or time away from work, compare the household's expected income and expenses before and after the change. Include care and commuting costs that would stop, costs that would continue, and any new expenses. Use expected take-home pay rather than subtracting household bills from a gross salary."
+          },
+          {
+            "kind": "body",
+            "text": "Then check the longer-term effects separately. The U.S. Department of Labor advises women considering work changes to review retirement benefits and vesting, which determines when employer contributions become theirs to keep. Ask your plan administrator what would happen to your specific benefits before making a decision."
+          },
+          {
+            "kind": "subhead",
+            "text": "Keep a path back"
+          },
+          {
+            "kind": "body",
+            "text": "If paid work is paused, choose a manageable way to preserve future options. It might be keeping a professional contact, updating a record of past projects, or checking when a credential expires. Pick a step that fits your care responsibilities and available money. Maintaining a connection does not require enrolling in an expensive course."
+          },
+          {
+            "kind": "body",
+            "text": "Set a date to revisit the arrangement. A decision made for a newborn's needs may not fit the same family two years later. Reviewing it gives you permission to respond when care, income, health, or your own priorities change."
+          },
+          {
+            "kind": "subhead",
+            "text": "Give your goal a named place"
+          },
+          {
+            "kind": "body",
+            "text": "Write a specific goal, such as a credential renewal, a return-to-work expense, or rebuilding personal savings. Estimate the cost and choose a review date.\nIf the budget allows, assign an affordable amount to it alongside other household priorities."
+          },
+          {
+            "kind": "subhead",
+            "text": "Make the agreement concrete"
+          },
+          {
+            "kind": "body",
+            "text": "In a shared household, discuss how a period of unpaid caregiving will affect both adults' financial goals. Agree on access to household money, who handles bills, and when you will review the arrangement. Bringing in less income should not mean being excluded from financial information or decisions."
+          },
+          {
+            "kind": "body",
+            "text": "For a single mother, a monthly check-in can serve the same planning purpose. Record what came in, what essentials required, and whether anything remains for your goal. If nothing remains, choose one practical next step, such as checking a renewal fee or revising the timeline."
+          },
+          {
+            "kind": "subhead",
+            "text": "A review that includes you"
+          },
+          {
+            "kind": "body",
+            "text": "Ask three questions: What care does my family need now? What is that care costing me in money and time? What one change would support my own future? The answer may be a different work schedule, more shared responsibility, or simply protecting time to make the next decision."
+          },
+          {
+            "kind": "body",
+            "text": "Financial literacy for mothers includes recognizing the resources they contribute as well as the money they spend. Your care matters. So do the choices and opportunities you are building for yourself."
+          },
+          {
+            "kind": "subhead",
+            "text": "Further reading"
+          },
+          {
+            "kind": "body",
+            "text": "U.S. Department of Labor: Women and Retirement Savings."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ff-book-5",
+    "number": 5,
+    "title": "Generational Literacy",
+    "activityPage": 7,
+    "sections": [
+      {
+        "label": "5.1",
+        "title": "Talking About Money With Kids",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Children start learning about money before they have their own. They watch what goes into the cart, how a bill is paid, and how you answer, ‘Can we buy that?’ Small conversations can become practical lessons without turning every purchase into a lecture. If you did not receive much financial education yourself, you can still choose the habits and explanations you want to pass on."
+          },
+          {
+            "kind": "body",
+            "text": "You do not need to share every account balance or bill with your child. A child can understand that resources are limited without carrying adult stress. ‘We cannot afford anything’ may sound frightening or make a child feel responsible. Instead, try ‘That is not in our budget this month. Would you like to add it to your wish list?’ Be truthful, simple, and reassuring; say you are saving for something else only if that is true."
+          },
+          {
+            "kind": "subhead",
+            "text": "Adapt your discussion according to the age group of your child"
+          },
+          {
+            "kind": "body",
+            "text": "Ages 3–6: Sort needs from wants, count coins, and practice waiting for a small purchase."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 7–11: Compare prices, discuss tradeoffs, and explain household spending in broad terms."
+          },
+          {
+            "kind": "body",
+            "text": "Ages 12 and up: Discuss subscriptions, phone bills, and the full cost of an item over time (see Chapter 2)."
+          },
+          {
+            "kind": "body",
+            "text": "Answer your child's questions in words they can understand."
+          },
+          {
+            "kind": "body",
+            "text": "Choose an everyday purchase, such as cereal, school supplies, or a birthday gift. Ask your child to compare two options and explain which seems the better deal and why.\nShare the factors you considered, including price, amount, quality, and what your family needs. Children learn from watching decisions as well as hearing explanations."
+          },
+          {
+            "kind": "subhead",
+            "text": "How to handle \"everybody else has one\""
+          },
+          {
+            "kind": "body",
+            "text": "When a child says, ‘Everybody else has one,’ acknowledge the feeling, explain the current budget limit, and offer a practical next step, such as saving toward the item or looking for a less costly option."
+          },
+          {
+            "kind": "subhead",
+            "text": "Admit to mistakes out loud"
+          },
+          {
+            "kind": "body",
+            "text": "If you overspend, explain the choice and what you will do differently next time. For example: ‘I bought this without comparing prices. I will check first next time.’ Children can learn that a mistake is something to correct, not hide."
+          },
+          {
+            "kind": "subhead",
+            "text": "Keep adult worries adult"
+          },
+          {
+            "kind": "body",
+            "text": "Children should not be responsible for solving the family's financial problems. If a child seems worried, explain that adults are handling the decisions and tell them what they can expect, without making promises you cannot guarantee."
+          }
+        ]
+      },
+      {
+        "label": "5.2",
+        "title": "Building Money Habits Kids Can Practice",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Learning about money and managing it are different things. The latter comes from practical experience involving small amounts of cash when the stakes are low. A $6 toy that breaks within a week is a cheaper lesson at age eight than making a poor decision at 18."
+          },
+          {
+            "kind": "subhead",
+            "text": "Assign places for cash to be kept"
+          },
+          {
+            "kind": "body",
+            "text": "Try three jars or envelopes labeled Spend, Save, and Share. A child receiving $5 might put $2 in Spend, $2 in Save, and $1 in Share. Adjust the amounts to your family's circumstances and talk about what each jar is for."
+          },
+          {
+            "kind": "subhead",
+            "text": "Set up an allowance routine"
+          },
+          {
+            "kind": "body",
+            "text": "Families handle allowances in different ways. Some use a fixed amount; others pay for extra tasks beyond ordinary household responsibilities. Choose a simple routine that fits your budget, explain it, and revisit it together when circumstances change."
+          },
+          {
+            "kind": "subhead",
+            "text": "Allow them to make mistakes"
+          },
+          {
+            "kind": "body",
+            "text": "If your child spends a week's allowance on the first day, let the experience become a low-stakes lesson. Ask what they might do differently next week instead of automatically replacing the money."
+          },
+          {
+            "kind": "subhead",
+            "text": "Transition from Jars to an Account"
+          },
+          {
+            "kind": "body",
+            "text": "When your child is ready, compare youth savings accounts for fees, minimum balances, interest, and parental access. Ask the bank how the account is titled and consult current financial aid rules if that matters to your family. Review statements together so progress is visible."
+          },
+          {
+            "kind": "body",
+            "text": "Show your child the balance after each deposit so progress is visible. For a simple illustration, $50 earning 4% for one year would produce about $2 before any fees or tax. Actual rates change, and the amount of interest on a small balance may be modest. Connect the balance to a goal your child cares about; repeated saving builds a habit even when interest is small."
+          },
+          {
+            "kind": "subhead",
+            "text": "Show the process of getting paid"
+          },
+          {
+            "kind": "body",
+            "text": "When your teenager receives a first paycheck, look at it together. Explain gross pay, take-home pay, and each deduction. This makes the connection between work and household budgeting more concrete."
+          },
+          {
+            "kind": "subhead",
+            "text": "Treat your child’s money like yours"
+          },
+          {
+            "kind": "body",
+            "text": "Treat your child's savings as their money. Avoid using it for household bills. If the money is in a custodial account, it must be used for the child's benefit under the account's rules; check the account terms before any withdrawal. For other money your child owns, talk through decisions in an age-appropriate way and keep a clear record."
+          }
+        ]
+      },
+      {
+        "label": "5.3",
+        "title": "Protecting What You Pass On",
+        "blocks": [
+          {
+            "kind": "body",
+            "text": "Inheritance is more than money. It can mean habits, records, a cleaner financial starting point, and a plan for a time when you are unavailable. This section focuses on protecting financial options for your child. Keep a separate plan for who could care for your child and where important documents can be found."
+          },
+          {
+            "kind": "subhead",
+            "text": "Protect your child’s credit"
+          },
+          {
+            "kind": "body",
+            "text": "A child may have no credit history, so identity theft can go unnoticed for years, perhaps until an application for a loan or apartment. A parent or guardian can request a free credit freeze for a child under 16 from each of the three nationwide credit bureaus: Equifax, Experian, and TransUnion. Each bureau has its own process and may ask for proof of your identity and guardianship, a birth certificate, and other identifying records.\nKeep these papers in the secure ready file discussed in Chapter 3."
+          },
+          {
+            "kind": "body",
+            "text": "Be careful when using your child’s Social Security number in everyday situations. If a school, hospital, or company requires it, ask for the reason and protection measures."
+          },
+          {
+            "kind": "subhead",
+            "text": "Understand your own credit history"
+          },
+          {
+            "kind": "body",
+            "text": "Your credit history can affect borrowing and some rental applications; in some states and situations, credit information may also affect insurance pricing. You can review free reports at AnnualCreditReport.com. Requesting your own report does not lower your credit score; applying for new credit may involve a hard inquiry that can. Look for unfamiliar accounts and errors, then dispute inaccurate information. Checking and correcting your report helps protect your family's options."
+          }
+        ]
+      }
+    ]
+  }
+]

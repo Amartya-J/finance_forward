@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { Button, colors } from "./ui";
+import { Button, colors, Field } from "./ui";
 import type { Language } from "./domain";
 
 type BusinessState = {
@@ -26,7 +26,15 @@ type BusinessState = {
   };
 };
 
+type Fill = {
+  asset: string;
+  side: "buy" | "sell";
+  qty: number;
+  price: number;
+  day: number;
+};
 type InvestingState = {
+  fills?: Fill[];
   cash: number;
   holdings: Record<string, number>;
   day: number;
@@ -123,13 +131,43 @@ export default function PracticeScreen({
       ).catch(() => undefined);
   }, [business, investing, ready]);
 
-  const practicePrice = (asset: (typeof assets)[number]) => {
-    const cycle = [0, 0.012, -0.007, 0.021, -0.004];
-    const marketMove = cycle[(investing.day || 0) % cycle.length];
-    const assetMove = (asset.change / 100) * (investing.day || 0);
-    return Number((asset.price * (1 + marketMove + assetMove)).toFixed(2));
+  const [symbol, setSymbol] = useState(0),
+    [range, setRange] = useState(5),
+    [side, setSide] = useState<"buy" | "sell">("buy"),
+    [qty, setQty] = useState("1"),
+    [review, setReview] = useState(false),
+    [chartW, setChartW] = useState(300);
+  const selected = assets[symbol],
+    tickers = ["BRPT", "TMKT", "SBD"];
+  const quote = (a: (typeof assets)[number], d: number) => {
+    const phase = assets.indexOf(a) + 1;
+    return Math.max(
+      0.01,
+      Math.round(
+        a.price *
+          (1 +
+            0.09 * Math.sin(d * 0.37 * phase) +
+            0.035 * Math.sin(d * 0.87) +
+            0.02 * Math.sin(d * 0.19 * phase)) *
+          100,
+      ) / 100,
+    );
   };
-
+  const practicePrice = (a: (typeof assets)[number]) => quote(a, investing.day);
+  const price = practicePrice(selected),
+    shares = investing.holdings[selected.id] || 0,
+    units = Number(qty),
+    cost = Math.round(units * price * 100) / 100;
+  const valid =
+    /^[1-9]\d*$/.test(qty) &&
+    Number.isSafeInteger(units) &&
+    (side === "buy" ? cost <= investing.cash : units <= shares);
+  const points = Array.from({ length: range }, (_, i) =>
+      quote(selected, investing.day - range + 1 + i),
+    ),
+    low = Math.min(...points),
+    high = Math.max(...points);
+  const diff = price - points[0];
   const portfolioValue = useMemo(
     () =>
       assets.reduce(
@@ -170,24 +208,32 @@ export default function PracticeScreen({
     }));
   };
 
-  const trade = (assetId: string, direction: "buy" | "sell") => {
-    const asset = assets.find((item) => item.id === assetId)!;
-    const price = practicePrice(asset);
-    setInvesting((current) => {
-      const owned = current.holdings[assetId] || 0;
-      if (direction === "buy" && current.cash < price) return current;
-      if (direction === "sell" && owned < 1) return current;
+  const fill = () => {
+    if (!ready || !valid || !review) return;
+    setInvesting((c) => {
+      const held = c.holdings[selected.id] || 0;
+      if (
+        c.day !== investing.day ||
+        (side === "buy" ? c.cash < cost : held < units)
+      )
+        return c;
       return {
-        ...current,
-        cash: direction === "buy" ? current.cash - price : current.cash + price,
+        ...c,
+        cash:
+          Math.round((c.cash + (side === "buy" ? -cost : cost)) * 100) / 100,
         holdings: {
-          ...current.holdings,
-          [assetId]: direction === "buy" ? owned + 1 : owned - 1,
+          ...c.holdings,
+          [selected.id]: held + (side === "buy" ? units : -units),
         },
+        fills: [
+          { asset: selected.id, side, qty: units, price, day: c.day },
+          ...(c.fills || []),
+        ],
       };
     });
+    setReview(false);
+    setQty("1");
   };
-
   return (
     <View style={lab.shell}>
       <View style={lab.tabRow}>
@@ -431,113 +477,235 @@ export default function PracticeScreen({
           </View>
         </>
       ) : (
-        <>
-          <View style={lab.heading}>
-            <Text style={lab.kicker}>
-              {t("INVESTING LAB", "LABORATORIO DE INVERSIÓN")}
+        <View style={broker.screen}>
+          <View style={broker.row}>
+            <Text style={broker.flag}>
+              {t("PAPER TRADING", "SIMULADOR BURSÁTIL")}
             </Text>
-            <Text accessibilityRole="header" style={lab.title}>
-              {t(
-                "Build a practice portfolio",
-                "Arma un portafolio de práctica",
-              )}
-            </Text>
-            <Text style={lab.body}>
-              {t(
-                "Start with $500 in practice money. Buy a share, advance the market by one day, and compare the value of your holdings. All prices and investments here are fictional.",
-                "Empiezas con $500 de práctica. Compra una participación, avanza el mercado un día y compara el valor de tus activos. Los precios y las inversiones son ficticios.",
-              )}
+            <Text style={broker.muted}>
+              {t("Market day", "Día de mercado")} {investing.day + 1}
             </Text>
           </View>
-          <View style={lab.stats}>
-            {[
-              [
-                t("Portfolio total", "Valor total"),
-                cash(investing.cash + portfolioValue),
-              ],
-              [
-                t("Available cash", "Efectivo disponible"),
-                cash(investing.cash),
-              ],
-              [
-                t("Gain / loss", "Ganancia / pérdida"),
-                cash(investing.cash + portfolioValue - 500),
-              ],
-            ].map(([name, value]) => (
-              <View style={lab.stat} key={name}>
-                <Text style={lab.meta}>{name}</Text>
-                <Text style={lab.value}>{value}</Text>
-              </View>
+          <Text accessibilityRole="header" style={broker.light}>
+            {t("Portfolio value", "Valor del portafolio")}
+          </Text>
+          <Text style={broker.hero}>
+            {cash(investing.cash + portfolioValue)}
+          </Text>
+          <View style={broker.row}>
+            <Text style={broker.muted}>
+              {t("Buying power", "Efectivo disponible")} {cash(investing.cash)}
+            </Text>
+            <Text style={broker.light}>
+              {t("Return", "Resultado")}{" "}
+              {cash(investing.cash + portfolioValue - 500)}
+            </Text>
+          </View>
+          <Text style={broker.muted}>
+            {t(
+              "Simulated prices · $500 starting cash · No real orders",
+              "Precios simulados · $500 iniciales · Sin órdenes reales",
+            )}
+          </Text>
+          <View style={broker.rule} />
+          <Text accessibilityRole="header" style={broker.section}>
+            {t("Watchlist", "Lista de seguimiento")}
+          </Text>
+          <View style={broker.row}>
+            {assets.map((a, i) => (
+              <Pressable
+                key={a.id}
+                accessibilityRole="button"
+                accessibilityLabel={tickers[i]}
+                accessibilityState={{ selected: i === symbol }}
+                onPress={() => {
+                  setSymbol(i);
+                  setReview(false);
+                }}
+                style={[broker.chip, i === symbol && broker.active]}
+              >
+                <Text style={[broker.light, i === symbol && broker.ink]}>
+                  {tickers[i]}
+                </Text>
+              </Pressable>
             ))}
           </View>
-          <View style={lab.panel}>
-            <Text style={lab.kicker}>
-              {t("MARKET DAY", "DÍA DE MERCADO")} {investing.day + 1}
-            </Text>
-            <Text accessibilityRole="header" style={lab.section}>
-              {t("Investments and holdings", "Inversiones y posiciones")}
-            </Text>
-            {assets.map((asset) => {
-              const shares = investing.holdings[asset.id] || 0;
-              const price = practicePrice(asset);
+          <Text style={broker.muted}>
+            {es ? selected.nameEs : selected.name} · {tickers[symbol]}
+          </Text>
+          <Text style={broker.quote}>{cash(price)}</Text>
+          <Text style={broker.light}>
+            {diff >= 0 ? "+" : ""}
+            {cash(diff)} ({((diff / points[0]) * 100).toFixed(2)}%) · {range}{" "}
+            {t("simulated days", "días simulados")}
+          </Text>
+          <View
+            accessible
+            accessibilityLabel={
+              t("Simulated price chart", "Gráfico de precios simulados") +
+              ": " +
+              cash(low) +
+              " – " +
+              cash(high)
+            }
+            onLayout={(e) => setChartW(e.nativeEvent.layout.width)}
+            style={{ height: 116, overflow: "hidden" }}
+          >
+            {points.slice(1).map((v, i) => {
+              const dx = chartW / (range - 1),
+                y = (n: number) => 104 - (90 * (n - low)) / (high - low || 1),
+                y1 = y(points[i]),
+                y2 = y(v),
+                len = Math.hypot(dx, y2 - y1);
               return (
-                <View key={asset.id} style={lab.asset}>
-                  <View style={lab.assetHead}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={lab.assetTitle}>
-                        {es ? asset.nameEs : asset.name}
-                      </Text>
-                      <Text style={lab.meta}>
-                        {es ? asset.typeEs : asset.type}
-                      </Text>
-                    </View>
-                    <Text style={lab.price}>{cash(price)}</Text>
-                  </View>
-                  <Text style={lab.body}>
-                    {t("Shares held", "Participaciones")}: {shares} ·{" "}
-                    {t("Value", "Valor")}: {cash(shares * price)}
-                  </Text>
-                  <View style={lab.inline}>
-                    {(["buy", "sell"] as const).map((action) => {
-                      const disabled =
-                        action === "buy" ? investing.cash < price : shares < 1;
-                      const label =
-                        action === "buy"
-                          ? t("Buy one", "Comprar una")
-                          : t("Sell one", "Vender una");
-                      return (
-                        <Pressable
-                          key={action}
-                          accessibilityRole="button"
-                          accessibilityLabel={
-                            label + " · " + (es ? asset.nameEs : asset.name)
-                          }
-                          disabled={disabled}
-                          onPress={() => trade(asset.id, action)}
-                          style={[lab.minor, disabled && { opacity: 0.45 }]}
-                        >
-                          <Text style={lab.tabText}>{label}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
+                <View
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    left: (i + 0.5) * dx - len / 2,
+                    top: (y1 + y2) / 2 - 1,
+                    height: 2,
+                    width: len,
+                    backgroundColor: "#eecd68",
+                    transform: [{ rotate: Math.atan2(y2 - y1, dx) + "rad" }],
+                  }}
+                />
               );
             })}
+          </View>
+          <View style={broker.row}>
+            {[5, 10, 30].map((n) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: n === range }}
+                key={n}
+                onPress={() => setRange(n)}
+                style={[broker.chip, n === range && broker.active]}
+              >
+                <Text style={[broker.light, n === range && broker.ink]}>
+                  {n}D
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            disabled={!ready}
+            style={broker.chip}
+            onPress={() => {
+              setReview(false);
+              setInvesting((c) => ({ ...c, day: c.day + 1 }));
+            }}
+          >
+            <Text style={broker.light}>
+              {t("Advance market day →", "Avanzar un día →")}
+            </Text>
+          </Pressable>
+          <View style={broker.ticket}>
+            <Text accessibilityRole="header" style={lab.section}>
+              {t("Market order", "Orden de mercado")} · {tickers[symbol]}
+            </Text>
+            <View style={broker.row}>
+              {(["buy", "sell"] as const).map((action) => (
+                <Button
+                  key={action}
+                  secondary={side !== action}
+                  label={
+                    action === "buy" ? t("Buy", "Comprar") : t("Sell", "Vender")
+                  }
+                  onPress={() => {
+                    setSide(action);
+                    setReview(false);
+                  }}
+                />
+              ))}
+            </View>
+            <Field
+              label={t("Shares", "Acciones")}
+              value={qty}
+              numeric
+              onChange={(v) => {
+                setQty(v);
+                setReview(false);
+              }}
+            />
+            <Text style={lab.body}>
+              {t("Shares held", "Acciones en cartera")}: {shares} ·{" "}
+              {t("Order total", "Total de la orden")}:{" "}
+              {Number.isSafeInteger(units) && units > 0 ? cash(cost) : "—"}
+            </Text>
+            {!valid && (
+              <Text style={lab.body}>
+                {t(
+                  "Enter a whole number within your cash or shares available.",
+                  "Ingresa una cantidad entera dentro del saldo o acciones disponibles.",
+                )}
+              </Text>
+            )}
+            {review && (
+              <Text style={lab.body}>
+                {(side === "buy" ? t("Buy", "Comprar") : t("Sell", "Vender")) +
+                  " " +
+                  units +
+                  " " +
+                  tickers[symbol] +
+                  " × " +
+                  cash(price) +
+                  " = " +
+                  cash(cost)}
+              </Text>
+            )}
             <Button
-              label={t(
-                "Advance one market day →",
-                "Avanzar un día de mercado →",
-              )}
-              onPress={() =>
-                setInvesting((current) => ({
-                  ...current,
-                  day: current.day + 1,
-                }))
+              disabled={!ready || !valid}
+              label={
+                review
+                  ? t("Confirm paper order", "Confirmar orden simulada")
+                  : t("Review order", "Revisar orden")
               }
+              onPress={() => (review ? fill() : setReview(true))}
             />
           </View>
-        </>
+          <Text accessibilityRole="header" style={broker.section}>
+            {t("Positions", "Posiciones")}
+          </Text>
+          {assets.filter((a) => investing.holdings[a.id] > 0).length === 0 && (
+            <Text style={broker.muted}>
+              {t("No positions yet.", "Aún no tienes posiciones.")}
+            </Text>
+          )}
+          {assets.map((a, i) =>
+            investing.holdings[a.id] > 0 ? (
+              <View key={a.id} style={broker.row}>
+                <Text style={broker.light}>
+                  {tickers[i]} · {investing.holdings[a.id]}{" "}
+                  {t("shares", "acciones")}
+                </Text>
+                <Text style={broker.light}>
+                  {cash(investing.holdings[a.id] * practicePrice(a))}
+                </Text>
+              </View>
+            ) : null,
+          )}
+          <Text accessibilityRole="header" style={broker.section}>
+            {t("Recent orders", "Órdenes recientes")}
+          </Text>
+          {!investing.fills?.length && (
+            <Text style={broker.muted}>
+              {t(
+                "Filled paper orders appear here.",
+                "Aquí aparecerán tus órdenes simuladas.",
+              )}
+            </Text>
+          )}
+          {(investing.fills || []).slice(0, 10).map((f, i) => (
+            <Text key={i} style={broker.light}>
+              {t("Day", "Día")} {f.day + 1} ·{" "}
+              {f.side === "buy" ? t("Bought", "Compra") : t("Sold", "Venta")}{" "}
+              {f.qty} {tickers[assets.findIndex((a) => a.id === f.asset)]} @{" "}
+              {cash(f.price)}
+            </Text>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -669,5 +837,49 @@ const lab = StyleSheet.create({
     fontSize: 17,
     fontWeight: "700",
     color: colors.ink,
+  },
+});
+
+const broker = StyleSheet.create({
+  screen: {
+    padding: 20,
+    gap: 13,
+    backgroundColor: "#211922",
+    borderRadius: 16,
+  },
+  flag: {
+    color: "#eecd68",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1.6,
+  },
+  muted: { color: "#c8bbc7", fontSize: 13 },
+  light: { color: "#fff7fb", fontWeight: "600", fontSize: 15 },
+  hero: { color: "#fff", fontSize: 46, fontWeight: "600", letterSpacing: -2 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  rule: { height: 1, backgroundColor: "#503c4b", marginVertical: 4 },
+  section: { color: "#fff", fontSize: 21, fontWeight: "600" },
+  quote: { color: "#fff", fontSize: 30, fontWeight: "600" },
+  chip: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#766273",
+    alignItems: "center",
+  },
+  active: { backgroundColor: "#eecd68", borderColor: "#eecd68" },
+  ink: { color: "#33222f" },
+  ticket: {
+    backgroundColor: "#fffaf3",
+    padding: 16,
+    borderRadius: 12,
+    gap: 12,
   },
 });

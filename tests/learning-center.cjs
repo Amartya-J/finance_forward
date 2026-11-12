@@ -40,6 +40,26 @@ const assert = require("node:assert/strict");
     await page.getByRole("button", { name: "Start this activity" }).click();
     await page.getByRole("heading", { name: "The library" }).waitFor();
     assert(urls.some((url) => /reading-room\..*\.jpg/.test(url)));
+    for (const book of require("../apps/mobile/src/chapterBooks.json")) {
+      await page
+        .getByRole("textbox", { name: "Find a title" })
+        .fill(book.title);
+      await page.getByRole("button", { name: book.title, exact: true }).click();
+      for (const sec of book.sections) {
+        await page
+          .getByRole("button", { name: sec.label, exact: true })
+          .click();
+        await page
+          .getByRole("heading", { name: sec.title, exact: true })
+          .waitFor();
+      }
+      const pdf = await page.request.get(
+        base + "/books/chapter-" + book.number + ".pdf",
+      );
+      assert(pdf.ok());
+      assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
+      await page.getByRole("button", { name: /Learning library/ }).click();
+    }
     await page.getByRole("button", { name: "Next shelf" }).click();
     await page
       .getByRole("textbox", { name: "Find a title" })
@@ -71,11 +91,36 @@ const assert = require("node:assert/strict");
     );
     for (const [topic, expected] of [
       ["budget", /Left to allocate/i],
-      ["invest", /Build a practice portfolio/i],
+      ["invest", /Portfolio value/i],
       ["business", /Open the stand/i],
     ]) {
       await page.goto(base + "/demo/?topic=" + topic);
       await page.getByText(expected).first().waitFor();
+      if (topic === "invest") {
+        const qty = page.getByRole("textbox", { name: "Shares", exact: true });
+        await qty.fill("999");
+        assert(
+          await page.getByRole("button", { name: "Review order" }).isDisabled(),
+        );
+        await qty.fill("2");
+        await page.getByRole("button", { name: "Review order" }).click();
+        await page.getByRole("button", { name: "Confirm paper order" }).click();
+        await page.getByText(/Bought 2 BRPT/).waitFor();
+        await page.reload();
+        await page.getByText(/Bought 2 BRPT/).waitFor();
+        await page.getByRole("button", { name: "30D" }).click();
+        await page.getByRole("button", { name: /Advance market day/ }).click();
+        await page.getByRole("button", { name: "Sell", exact: true }).click();
+        await qty.fill("3");
+        assert(
+          await page.getByRole("button", { name: "Review order" }).isDisabled(),
+        );
+        await qty.fill("2");
+        await page.getByRole("button", { name: "Review order" }).click();
+        await page.getByRole("button", { name: "Confirm paper order" }).click();
+        await page.getByText(/Sold 2 BRPT/).waitFor();
+        await page.getByText("No positions yet.").waitFor();
+      }
       if (topic === "budget") {
         await page.getByRole("tab", { name: "Home", exact: true }).click();
         await page.getByRole("heading", { name: /Monthly budget/i }).waitFor();

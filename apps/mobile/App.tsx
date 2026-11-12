@@ -29,6 +29,7 @@ import {
   supabase,
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
+import chapterBooks from "./src/chapterBooks.json";
 import { libraryFiction } from "./src/libraryFiction";
 import BudgetWorkspace, { BudgetOverview } from "./src/BudgetWorkspace";
 import LearningLibrary from "./src/LearningLibrary";
@@ -1631,9 +1632,13 @@ function Screen() {
                     <Text style={s.label}>
                       {selected.lessons
                         ? t("Course reader", "Lectura del curso")
-                        : String(selected.id).startsWith("ff-fiction-")
-                          ? t("Original short story", "Cuento original")
-                          : t("Reading", "Lectura")}
+                        : selected.sections
+                          ? "The Family Money Trail · " +
+                            t("Book ", "Libro ") +
+                            selected.number
+                          : String(selected.id).startsWith("ff-fiction-")
+                            ? t("Original short story", "Cuento original")
+                            : t("Reading", "Lectura")}
                     </Text>
                     <Heading>{text(selected, "title")}</Heading>
                     {selected.lessons ? (
@@ -1809,6 +1814,67 @@ function Screen() {
                           </>
                         );
                       })()
+                    ) : selected.sections ? (
+                      <View style={{ gap: 15 }}>
+                        <Body>
+                          {es ? "Edición en inglés" : "English edition"} ·{" "}
+                          {selected.sections[step].label}
+                        </Body>
+                        <View style={s.row}>
+                          {selected.sections.map((sec: Row, i: number) => (
+                            <Button
+                              key={sec.label}
+                              secondary={step !== i}
+                              label={sec.label}
+                              onPress={() => setStep(i)}
+                            />
+                          ))}
+                        </View>
+                        <Heading>{selected.sections[step].title}</Heading>
+                        {selected.sections[step].blocks.map(
+                          (block: Row, i: number) =>
+                            block.kind === "subhead" ? (
+                              <Heading key={i}>{block.text}</Heading>
+                            ) : (
+                              <Body key={i}>
+                                {block.text
+                                  .split(/(\*\*[^*]+\*\*)/g)
+                                  .map((part: string, j: number) =>
+                                    part.startsWith("**") ? (
+                                      <Text
+                                        key={j}
+                                        style={{ fontWeight: "700" }}
+                                      >
+                                        {part.slice(2, -2)}
+                                      </Text>
+                                    ) : (
+                                      part
+                                    ),
+                                  )}
+                              </Body>
+                            ),
+                        )}
+                        <Button
+                          secondary
+                          label={t(
+                            "Open illustrated book & activities",
+                            "Abrir libro ilustrado y actividades",
+                          )}
+                          onPress={() =>
+                            run(() =>
+                              openUrl(
+                                (Platform.OS === "web"
+                                  ? window.location.origin
+                                  : "https://financeforwarddeca.org") +
+                                  "/books/chapter-" +
+                                  selected.number +
+                                  ".pdf#page=" +
+                                  selected.activityPage,
+                              ),
+                            )
+                          }
+                        />
+                      </View>
                     ) : (
                       <Body>
                         {text(selected, "body") ||
@@ -1821,6 +1887,7 @@ function Screen() {
                 <LearningLibrary
                   es={es}
                   shelves={[
+                    { name: "The Family Money Trail", rows: chapterBooks },
                     {
                       name: t("Courses", "Cursos"),
                       rows: data.courses.filter(
@@ -1849,6 +1916,11 @@ function Screen() {
                   }
                   open={(r) =>
                     run(async () => {
+                      if (chapterBooks.some((book) => book.id === r.id)) {
+                        setSelected(r);
+                        setStep(0);
+                        return;
+                      }
                       if (libraryFiction.some((book) => book.id === r.id)) {
                         setSelected(r);
                         return;
