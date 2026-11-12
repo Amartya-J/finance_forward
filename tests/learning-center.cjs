@@ -70,7 +70,7 @@ const assert = require("node:assert/strict");
       "PASS: mobile public home → fresh demo → library → fiction → complete quiz; illustrated shelves and title search work.",
     );
     for (const [topic, expected] of [
-      ["budget", /Expense breakdown/i],
+      ["budget", /Left to allocate/i],
       ["invest", /Build a practice portfolio/i],
       ["business", /Open the stand/i],
     ]) {
@@ -80,9 +80,9 @@ const assert = require("node:assert/strict");
         await page.getByRole("tab", { name: "Home", exact: true }).click();
         await page.getByRole("heading", { name: /Monthly budget/i }).waitFor();
         await page.getByRole("button", { name: /Open monthly budget/ }).click();
-        await page
-          .getByRole("heading", { name: "Expense breakdown" })
-          .waitFor();
+        await page.getByRole("tab", { name: "Breakdown" }).click();
+        await page.getByText("Share of planned expenses").waitFor();
+        await page.getByRole("tab", { name: "Entries", exact: true }).click();
         const balance = page
           .getByRole("heading", { name: "Left to allocate" })
           .locator("..");

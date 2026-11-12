@@ -1027,7 +1027,7 @@ function Screen() {
       : [];
   const title: Record<string, string> = {
     Home: t("Learning desk", "Mesa de aprendizaje"),
-    Budget: t("Household budget", "Presupuesto familiar"),
+    Budget: t("Money", "Dinero"),
     Learn: t("Learning library", "Biblioteca"),
     Practice: t("Practice lab", "Laboratorio de práctica"),
     Workshops: t("Workshop calendar", "Calendario de talleres"),
@@ -1287,14 +1287,49 @@ function Screen() {
           )}
           {tab === "Budget" && (
             <>
-              <Pills
-                values={["Budget", "Savings", "Debt", "Bills"]}
-                value={section}
-                onChange={(v) => {
-                  setSection(v);
-                  setForm({});
+              <View
+                style={{
+                  flexDirection: "row",
+                  backgroundColor: "#eeebee",
+                  padding: 3,
+                  borderRadius: 12,
                 }}
-              />
+              >
+                {[
+                  ["Budget", t("Budget", "Presupuesto")],
+                  ["Savings", t("Savings", "Ahorros")],
+                  ["Debt", t("Debt", "Deudas")],
+                  ["Bills", t("Bills", "Facturas")],
+                ].map(([key, label]) => (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: section === key }}
+                    onPress={() => {
+                      setSection(key);
+                      setForm({});
+                    }}
+                    style={{
+                      flex: 1,
+                      minHeight: 42,
+                      borderRadius: 9,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: section === key ? "#fff" : "transparent",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: section === key ? "#482337" : "#625961",
+                        fontWeight: section === key ? "700" : "500",
+                        fontSize: 13,
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
               {section === "Budget" && (
                 <BudgetWorkspace
                   rows={budget}
