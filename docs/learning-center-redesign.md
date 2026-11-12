@@ -4,12 +4,12 @@ Reference: [LearnFree](https://www.learnfree.org/) organizes practical courses b
 
 | Destination | Page design | Primary task |
 | --- | --- | --- |
-| Home | A worked household budget beside a subject directory | Choose a lesson or practice activity |
+| Home | Original glass-hand homepage with Learn, Earn and Invest cards | Choose a lesson or practice activity |
 | About | A plain project history and named team directory | Understand who made the materials and why |
 | Demo entry | Sample workspace first; account and ambassador options separate | Enter the requested topic with an explicit action |
-| Dashboard | Activity directory, then the monthly ledger | Resume learning or review sample finances |
-| Money | A workbook split into budget, savings, debts and bills | Edit a sample entry and see its effect |
-| Learn | Searchable subject index with a separate illustrated shelf view | Find a lesson, original story or resource |
+| Dashboard | Monthly budget overview in the homepage style, then the activity directory | Resume learning or review sample finances |
+| Money | Monthly balance, category shares and editable entries alongside savings, debt and bills | Edit a sample entry and see its effect |
+| Learn | Original illustrated reading room with searchable titles and shelf navigation | Find a lesson, original story or resource |
 | Reader | Reading column with chapter progress, quiz and return navigation | Complete or resume a lesson |
 | Business | Market district with labelled stations, controls and closing ledger | Make a plan and run one trading day |
 | Investing | Portfolio overview and trade rows using practice money | Compare positions and advance the market |
@@ -20,7 +20,7 @@ Reference: [LearnFree](https://www.learnfree.org/) organizes practical courses b
 | Ambassador | Training first, then event operations | Complete a module or check in a participant |
 | Settings | Profile, language and account actions grouped by purpose | Change a preference |
 
-### Council decisions
+### Original council decisions (superseded for Home and Learn)
 
 The public-page, app and learning reviewers independently flagged three issues: a topic link can be lost at sign-in; an immersive gallery can hide titles and delay reading; an illustrative budget can look like a prescribed savings target. Keep the destination through explicit demo entry, render the text index before any gallery download, and label the worked numbers as an example. Business and investing need distinct destinations even though they share a tab. Preserve English and Spanish inside the app.
 

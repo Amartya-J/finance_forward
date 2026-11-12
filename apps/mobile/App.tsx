@@ -30,6 +30,7 @@ import {
 } from "./src/services";
 import ResourceMap from "./src/ResourceMap";
 import { libraryFiction } from "./src/libraryFiction";
+import BudgetWorkspace, { BudgetOverview } from "./src/BudgetWorkspace";
 import LearningLibrary from "./src/LearningLibrary";
 import PracticeScreen from "./src/PracticeScreen";
 import {
@@ -1129,19 +1130,17 @@ function Screen() {
           {busy && <ActivityIndicator color={colors.primary} />}
           {tab === "Home" && (
             <>
-              <View style={{ gap: 6 }}>
-                <Text style={s.label}>
-                  {demo
-                    ? t(
-                        "Sample participant workspace",
-                        "Espacio de ejemplo para participantes",
-                      )
-                    : profile.name}
-                </Text>
-                <Text accessibilityRole="header" style={s.title}>
-                  {t("Learning desk", "Mesa de aprendizaje")}
-                </Text>
-              </View>
+              <BudgetOverview {...{ income, expenses, es, demo, cash }} />
+              <Button
+                label={t(
+                  "Open monthly budget →",
+                  "Abrir presupuesto mensual →",
+                )}
+                onPress={() => {
+                  setSection("Budget");
+                  go("Budget");
+                }}
+              />
               <View>
                 <Text
                   style={[
@@ -1153,7 +1152,7 @@ function Screen() {
                     },
                   ]}
                 >
-                  {t("Choose an activity", "Elige una actividad")}
+                  {t("02 / Choose an activity", "02 / Elige una actividad")}
                 </Text>
                 <View style={homeStyles.journey}>
                   {[
@@ -1200,76 +1199,6 @@ function Screen() {
                     </Pressable>
                   ))}
                 </View>
-              </View>
-              <View style={homeStyles.hero}>
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={homeStyles.heroLabel}>
-                    {t("Monthly budget", "Presupuesto mensual")}
-                  </Text>
-                  <Ionicons
-                    name="wallet-outline"
-                    size={22}
-                    color={colors.primary}
-                  />
-                </View>
-                <Text style={homeStyles.heroLabel}>
-                  {t(
-                    "Money left to plan this month",
-                    "Dinero por planificar este mes",
-                  )}
-                </Text>
-                <Text style={homeStyles.heroAmount}>
-                  {cash(income - expenses)}
-                </Text>
-                <View
-                  accessibilityRole="progressbar"
-                  accessibilityLabel={t(
-                    "Expenses as a share of income",
-                    "Gastos como parte de los ingresos",
-                  )}
-                  accessibilityValue={{
-                    min: 0,
-                    max: 100,
-                    now:
-                      income > 0
-                        ? Math.min(100, Math.round((expenses / income) * 100))
-                        : 0,
-                  }}
-                  style={{
-                    height: 10,
-                    borderRadius: 8,
-                    backgroundColor: colors.line,
-                    overflow: "hidden",
-                  }}
-                >
-                  <View
-                    style={{
-                      width:
-                        `${income > 0 ? Math.min(100, Math.round((expenses / income) * 100)) : 0}%` as `${number}%`,
-                      height: "100%",
-                      borderRadius: 8,
-                      backgroundColor: colors.primary,
-                    }}
-                  />
-                </View>
-                <View style={homeStyles.moneyBreakdown}>
-                  <View style={homeStyles.moneyCell}>
-                    <Text style={homeStyles.moneyCaption}>
-                      {t("Income", "Ingresos")}
-                    </Text>
-                    <Text style={homeStyles.moneyValue}>{cash(income)}</Text>
-                  </View>
-                  <View style={homeStyles.moneyCell}>
-                    <Text style={homeStyles.moneyCaption}>
-                      {t("Expenses", "Gastos")}
-                    </Text>
-                    <Text style={homeStyles.moneyValue}>{cash(expenses)}</Text>
-                  </View>
-                </View>
-                <Button
-                  label={t("See my budget →", "Ver mi presupuesto →")}
-                  onPress={() => go("Budget")}
-                />
               </View>
               <View style={s.row}>
                 <View style={{ flex: 1 }}>
@@ -1358,12 +1287,6 @@ function Screen() {
           )}
           {tab === "Budget" && (
             <>
-              <Body>
-                {t(
-                  "Use the monthly worksheet to record income and expenses. Open the other sections to track savings, debts, or bills.",
-                  "Usa la hoja mensual para registrar ingresos y gastos. En las demás secciones puedes seguir tus ahorros, deudas y facturas.",
-                )}
-              </Body>
               <Pills
                 values={["Budget", "Savings", "Debt", "Bills"]}
                 value={section}
@@ -1373,86 +1296,21 @@ function Screen() {
                 }}
               />
               {section === "Budget" && (
-                <>
-                  <Card>
-                    <Heading>
-                      {t("Income minus expenses", "Ingresos menos gastos")}
-                    </Heading>
-                    <Text style={[s.title, { color: colors.primary }]}>
-                      {cash(income - expenses)}
-                    </Text>
-                    <Body>
-                      {t(
-                        "Available after planned expenses",
-                        "Disponible después de gastos previstos",
-                      )}
-                    </Body>
-                    {budget
-                      .filter((r) => r.type === "expense")
-                      .map((r) => (
-                        <View key={r.id} style={{ gap: 6 }}>
-                          <View
-                            style={[s.row, { justifyContent: "space-between" }]}
-                          >
-                            <Body>{r.category}</Body>
-                            <Body>{cash(r.amount)}</Body>
-                          </View>
-                          <Progress value={income ? r.amount / income : 0} />
-                        </View>
-                      ))}
-                  </Card>
-                  {budget.map((r) => (
-                    <Card key={r.id}>
-                      <Heading>
-                        {r.category} · {cash(r.amount)}
-                      </Heading>
-                      <Body>
-                        {r.type === "income"
-                          ? t("Income", "Ingreso")
-                          : t("Expense", "Gasto")}
-                      </Body>
-                      <Button
-                        secondary
-                        label={t("Remove entry", "Eliminar entrada")}
-                        onPress={() => remove("budgets", r.id)}
-                      />
-                    </Card>
-                  ))}
-                  <Card>
-                    <Heading>
-                      {t("Add a budget entry", "Agrega un ingreso o gasto")}
-                    </Heading>
-                    {input("name", t("Category", "Categoría"))}
-                    {input(
-                      "amount",
-                      t("Monthly amount", "Importe mensual"),
-                      true,
-                    )}
-                    <Pills
-                      values={["expense", "income"]}
-                      value={f("type") || "expense"}
-                      onChange={(v) => setForm((o) => ({ ...o, type: v }))}
-                    />
-                    <Button
-                      disabled={busy}
-                      label={t("Add entry", "Agregar entrada")}
-                      onPress={() =>
-                        run(async () => {
-                          if (!f("name").trim())
-                            throw new Error(
-                              t("Enter a category.", "Ingresa una categoría."),
-                            );
-                          await save("budgets", {
-                            category: f("name").trim(),
-                            amount: amount(f("amount")),
-                            type: f("type") || "expense",
-                            month: month(),
-                          });
-                        })
-                      }
-                    />
-                  </Card>
-                </>
+                <BudgetWorkspace
+                  rows={budget}
+                  income={income}
+                  expenses={expenses}
+                  es={es}
+                  demo={demo}
+                  busy={busy}
+                  cash={cash}
+                  save={async (row) => {
+                    await st.save("budgets", row);
+                  }}
+                  remove={async (id) => {
+                    await st.remove("budgets", id);
+                  }}
+                />
               )}
               {section === "Savings" && (
                 <>

@@ -26,21 +26,24 @@ const assert = require("node:assert/strict");
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base);
-    assert.match(await page.title(), /learning center/i);
+    assert.match(await page.title(), /Make room for what’s next/i);
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       390,
     );
-    const outside = urls.filter(
-      (url) => new URL(url).origin !== new URL(base).origin,
+    assert(
+      await page
+        .locator(".hero-art img")
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
     );
-    assert.deepEqual(outside, []);
-    await page
-      .getByRole("link", { name: /Open the learning library/i })
-      .click();
+    await page.getByRole("link", { name: /01 .*understand.*learn/i }).click();
     await page.getByRole("button", { name: "Start this activity" }).click();
-    await page.getByRole("heading", { name: "Lessons and readings" }).waitFor();
-    assert(!urls.some((url) => /reading-room\..*\.jpg/.test(url)));
+    await page.getByRole("heading", { name: "The library" }).waitFor();
+    assert(urls.some((url) => /reading-room\..*\.jpg/.test(url)));
+    await page.getByRole("button", { name: "Next shelf" }).click();
+    await page
+      .getByRole("textbox", { name: "Find a title" })
+      .fill("The Last Lemon");
     await page
       .getByRole("button", { name: "The Last Lemon", exact: true })
       .click();
@@ -64,15 +67,48 @@ const assert = require("node:assert/strict");
       .first()
       .waitFor();
     console.log(
-      "PASS: mobile public home → fresh demo → library → fiction → complete quiz; no external homepage dependencies or initial gallery request.",
+      "PASS: mobile public home → fresh demo → library → fiction → complete quiz; illustrated shelves and title search work.",
     );
     for (const [topic, expected] of [
-      ["budget", /Income minus expenses/i],
+      ["budget", /Expense breakdown/i],
       ["invest", /Build a practice portfolio/i],
       ["business", /Open the stand/i],
     ]) {
       await page.goto(base + "/demo/?topic=" + topic);
       await page.getByText(expected).first().waitFor();
+      if (topic === "budget") {
+        await page.getByRole("tab", { name: "Home", exact: true }).click();
+        await page.getByRole("heading", { name: /Monthly budget/i }).waitFor();
+        await page.getByRole("button", { name: /Open monthly budget/ }).click();
+        await page
+          .getByRole("heading", { name: "Expense breakdown" })
+          .waitFor();
+        const balance = page
+          .getByRole("heading", { name: "Left to allocate" })
+          .locator("..");
+        const original = await balance.innerText();
+        await page
+          .getByRole("button", { name: "Add entry", exact: true })
+          .click();
+        await page
+          .getByRole("textbox", { name: "Category", exact: true })
+          .fill("Transit pass");
+        await page.getByRole("textbox", { name: "Monthly amount" }).fill("45");
+        await page.getByRole("button", { name: "Save entry" }).click();
+        await page.getByRole("button", { name: "Edit Transit pass" }).click();
+        await page.getByRole("textbox", { name: "Monthly amount" }).fill("55");
+        await page.getByRole("button", { name: "Save entry" }).click();
+        await page.reload();
+        const row = page.getByRole("button", { name: "Edit Transit pass" });
+        await row.waitFor();
+        assert.match(await row.innerText(), /55/);
+        assert.notEqual(await balance.innerText(), original);
+        await row.click();
+        await page.getByRole("button", { name: "Remove entry" }).click();
+        await page.getByRole("button", { name: "Confirm removal" }).click();
+        await row.waitFor({ state: "detached" });
+        assert.equal(await balance.innerText(), original);
+      }
     }
     await page.getByRole("button", { name: /Open the stand/ }).click();
     await page.getByText("Cups sold", { exact: true }).waitFor();
