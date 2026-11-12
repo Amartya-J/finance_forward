@@ -88,6 +88,22 @@ const assert = require("node:assert/strict");
             width,
           );
         }
+        await page
+          .getByRole("button", { name: "Update spending: Groceries" })
+          .click();
+        await page
+          .getByRole("textbox", { name: "Total spent this month" })
+          .fill("445");
+        await page.getByRole("button", { name: "Save spending" }).click();
+        await page.getByText("Over by $25.00", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("Over by $25.00", { exact: true }).waitFor();
+        await page
+          .getByRole("button", { name: "Edit budget: Groceries" })
+          .click();
+        await page.getByRole("textbox", { name: "Monthly amount" }).fill("450");
+        await page.getByRole("button", { name: "Save entry" }).click();
+        await page.getByText("Left: $5.00", { exact: true }).waitFor();
         const cat = page.getByRole("button", { name: /^Filter by / }).first();
         await cat.click();
         await page.getByRole("button", { name: /Clear category:/ }).click();

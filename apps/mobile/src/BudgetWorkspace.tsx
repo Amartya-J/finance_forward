@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useState } from "react";
 import {
   View,
@@ -78,6 +79,7 @@ export function BudgetOverview({
   );
 }
 export default function BudgetWorkspace({
+  owner,
   rows: allRows,
   es,
   demo,
@@ -86,6 +88,7 @@ export default function BudgetWorkspace({
   save,
   remove,
 }: {
+  owner: string;
   rows: Row[];
 
   es: boolean;
@@ -110,9 +113,38 @@ export default function BudgetWorkspace({
   const [period, setPeriod] = useState(month);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [spending, setSpending] = useState<Record<string, number>>({});
+  const [loaded, setLoaded] = useState(false);
+  const [spendKey, setSpendKey] = useState("");
+  const [spendInput, setSpendInput] = useState("");
+  const [spendError, setSpendError] = useState("");
+  const storageKey = "finance-forward:category-spend:v1:" + owner;
+  React.useEffect(() => {
+    let alive = true;
+    AsyncStorage.getItem(storageKey)
+      .then((raw) => {
+        if (alive) {
+          setSpending(raw ? JSON.parse(raw) : {});
+          setLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (alive)
+          setSpendError(
+            t(
+              "Unable to load spending on this device.",
+              "No se pudieron cargar los gastos.",
+            ),
+          );
+      });
+    return () => {
+      alive = false;
+    };
+  }, [storageKey]);
   const [largest, setLargest] = useState(false);
   const changeMonth = (key: string) => {
     setPeriod(key);
+    setSpendKey("");
     setCategory("");
     setQuery("");
   };
@@ -175,6 +207,38 @@ export default function BudgetWorkspace({
         (byCategory.get(r.category) || 0) + Number(r.amount),
       );
   const groups = [...byCategory].sort((a, b) => b[1] - a[1]);
+  const sk = (category: string) => JSON.stringify([period, category]);
+  const spent = (k: string) =>
+    spending[sk(k)] ??
+    (demo
+      ? rows
+          .filter((r) => r.category === k && r.type === "expense")
+          .reduce(
+            (a, r) =>
+              a +
+              (({ b2: 1020, b3: 365, b4: 196 } as Record<string, number>)[
+                r.id
+              ] ?? 0),
+            0,
+          )
+      : 0);
+  const totalSpent = groups.reduce((a, [k]) => a + spent(k), 0);
+  const commitSpend = async () => {
+    if (!loaded || saving) return;
+    setSaving(true);
+    try {
+      const n = amount(spendInput, true);
+      const next = { ...spending, [sk(spendKey)]: Math.round(n * 100) / 100 };
+      await AsyncStorage.setItem(storageKey, JSON.stringify(next));
+      setSpending(next);
+      setSpendKey("");
+      setSpendError("");
+    } catch (e) {
+      setSpendError(String(e instanceof Error ? e.message : e));
+    } finally {
+      setSaving(false);
+    }
+  };
   const display = (name: string) => {
     const pair = name.split(" / ");
     return pair.length === 2 ? pair[es ? 1 : 0] : name;
@@ -228,6 +292,50 @@ export default function BudgetWorkspace({
           ))}
         </View>
       </View>
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 2,
+          backgroundColor: "#faf5eb",
+          borderRadius: 12,
+          padding: 4,
+        }}
+      >
+        {[-2, -1, 0, 1, 2].map((offset) => {
+          const d = dateAt(period, offset);
+          return (
+            <Pressable
+              key={keyAt(offset)}
+              accessibilityRole="button"
+              accessibilityLabel={d.toLocaleDateString(es ? "es-US" : "en-US", {
+                month: "long",
+                year: "numeric",
+              })}
+              accessibilityState={{ selected: offset === 0 }}
+              onPress={() => changeMonth(keyAt(offset))}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 40,
+                borderRadius: 9,
+                backgroundColor: offset === 0 ? "#662044" : "transparent",
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: "600",
+                  color: offset === 0 ? "white" : "#5e4352",
+                }}
+              >
+                {d.toLocaleDateString(es ? "es-US" : "en-US", {
+                  month: "short",
+                })}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {[
           [
@@ -260,6 +368,194 @@ export default function BudgetWorkspace({
             </Text>
           </View>
         ))}
+      </View>
+      <View
+        style={[
+          desk.panel,
+          {
+            padding: wide ? 24 : 16,
+            borderTopWidth: 4,
+            borderTopColor: "#662044",
+          },
+        ]}
+      >
+        <View style={[desk.line, { flexWrap: "wrap" }]}>
+          <View>
+            <Text style={mint.eyebrow}>
+              {t("MONTHLY SPENDING", "GASTOS DEL MES")}
+            </Text>
+            <Text accessibilityRole="header" style={desk.title}>
+              {t("Category budgets", "Presupuestos por categoría")}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => edit()}
+            style={desk.add}
+          >
+            <Text style={desk.addText}>
+              {t("＋ Create budget", "＋ Crear presupuesto")}
+            </Text>
+          </Pressable>
+        </View>
+        <View style={mint.overview}>
+          <Text style={st.name}>
+            {t("Spent this month", "Gastado este mes")}
+          </Text>
+          <Text style={st.number}>
+            {loaded ? cash(totalSpent) : "…"} / {cash(expenses)}
+          </Text>
+        </View>
+        {groups.map(([k, limit]) => {
+          const used = spent(k),
+            left = limit - used;
+          const ratio = limit ? used / limit : used > 0 ? 1 : 0;
+          const color =
+            left < 0 ? "#a72159" : ratio >= 0.8 ? "#bc8927" : "#662044";
+          return (
+            <View key={k} style={mint.item}>
+              <View style={[desk.line, { flexWrap: "wrap" }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    t("Filter by ", "Filtrar por ") + display(k)
+                  }
+                  onPress={() => drill(k)}
+                >
+                  <Text style={mint.category}>{display(k)} ›</Text>
+                </Pressable>
+                <Text
+                  style={[
+                    mint.status,
+                    {
+                      color: left < 0 ? "#942150" : "#482337",
+                      backgroundColor:
+                        left < 0
+                          ? "#fce6ee"
+                          : ratio >= 0.8
+                            ? "#f8edcc"
+                            : "#f2eaf0",
+                    },
+                  ]}
+                >
+                  {loaded
+                    ? (left < 0
+                        ? t("Over by ", "Exceso de ")
+                        : t("Left: ", "Disponible: ")) + cash(Math.abs(left))
+                    : "…"}
+                </Text>
+              </View>
+              <View
+                accessibilityRole="progressbar"
+                accessibilityLabel={display(k)}
+                accessibilityValue={{
+                  min: 0,
+                  max: 100,
+                  now: Math.round(Math.min(1, ratio) * 100),
+                  text: cash(used) + " / " + cash(limit),
+                }}
+                style={mint.track}
+              >
+                <View
+                  style={{
+                    height: "100%",
+                    width: (100 * Math.min(1, ratio) + "%") as `${number}%`,
+                    backgroundColor: color,
+                    borderRadius: 6,
+                  }}
+                />
+              </View>
+              <View style={[desk.line, { flexWrap: "wrap" }]}>
+                <Text style={st.meta}>
+                  {loaded ? cash(used) : "…"} {t("spent of", "gastados de")}{" "}
+                  {cash(limit)}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    t("Edit budget: ", "Editar presupuesto: ") + display(k)
+                  }
+                  style={mint.link}
+                  onPress={() => {
+                    const items = rows.filter(
+                      (r) => r.category === k && r.type === "expense",
+                    );
+                    if (items.length === 1) edit(items[0]);
+                    else drill(k);
+                  }}
+                >
+                  <Text style={mint.linkText}>
+                    {t("Edit budget", "Editar presupuesto")}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  disabled={!loaded || saving}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    t("Update spending: ", "Actualizar gastos: ") + display(k)
+                  }
+                  onPress={() => {
+                    setSpendKey(k);
+                    setSpendInput(String(used));
+                    setSpendError("");
+                  }}
+                  style={mint.link}
+                >
+                  <Text style={mint.linkText}>
+                    {t("Update spending", "Actualizar gastos")}
+                  </Text>
+                </Pressable>
+              </View>
+              {spendKey === k && (
+                <View style={mint.overEditor}>
+                  <Field
+                    numeric
+                    label={t(
+                      "Total spent this month",
+                      "Total gastado este mes",
+                    )}
+                    value={spendInput}
+                    onChange={setSpendInput}
+                  />
+                  <Button
+                    disabled={saving}
+                    label={t("Save spending", "Guardar gastos")}
+                    onPress={commitSpend}
+                  />
+                  <Button
+                    secondary
+                    disabled={saving}
+                    label={t("Cancel", "Cancelar")}
+                    onPress={() => {
+                      setSpendKey("");
+                      setSpendError("");
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          );
+        })}
+        {!groups.length && (
+          <Body>
+            {t(
+              "Create a category budget to start tracking spending this month.",
+              "Crea un presupuesto por categoría para registrar gastos este mes.",
+            )}
+          </Body>
+        )}
+        {!!spendError && <Text accessibilityRole="alert">{spendError}</Text>}
+        <Text style={st.meta}>
+          {demo
+            ? t(
+                "Sample household. Spending updates stay on this device.",
+                "Hogar de ejemplo. Los gastos se guardan en este dispositivo.",
+              )
+            : t(
+                "Manually tracked spending is saved on this device.",
+                "Los gastos registrados manualmente se guardan en este dispositivo.",
+              )}
+        </Text>
       </View>
       <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
         <View style={[desk.panel, { flex: wide ? 1 : undefined, minWidth: 0 }]}>
@@ -317,7 +613,7 @@ export default function BudgetWorkspace({
                           style={{
                             width: 9,
                             height: (82 * v) / peak,
-                            backgroundColor: i ? "#af7999" : "#588676",
+                            backgroundColor: i ? "#af7999" : "#d7af4c",
                             borderTopLeftRadius: 2,
                             borderTopRightRadius: 2,
                           }}
@@ -335,67 +631,11 @@ export default function BudgetWorkspace({
             })}
           </View>
           <Text style={st.meta}>
-            <Text style={{ color: "#457460" }}>■</Text>{" "}
+            <Text style={{ color: "#977019" }}>■</Text>{" "}
             {t("Income", "Ingresos")}{" "}
             <Text style={{ color: "#a2678d" }}>■</Text>{" "}
             {t("Expenses", "Gastos")} — {t("No entries", "Sin partidas")}
           </Text>
-        </View>
-        <View style={[desk.panel, { flex: wide ? 1 : undefined, minWidth: 0 }]}>
-          <Text accessibilityRole="header" style={desk.title}>
-            {t("Category allocations", "Asignación por categoría")}
-          </Text>
-          <View style={{ gap: 16 }}>
-            <Text style={st.meta}>
-              {t("Share of planned expenses", "Proporción de gastos previstos")}
-            </Text>
-            {expenses > 0 && (
-              <View style={desk.bar}>
-                {groups
-                  .filter(([, v]) => v > 0)
-                  .map(([k, v], i) => (
-                    <View
-                      key={k}
-                      style={{
-                        flex: v,
-                        backgroundColor: accents[i % accents.length],
-                      }}
-                    />
-                  ))}
-              </View>
-            )}
-            {groups.map(([k, v], i) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  t("Filter by ", "Filtrar por ") + display(k)
-                }
-                onPress={() => drill(k)}
-                style={[desk.line, { minHeight: 40 }]}
-                key={k}
-              >
-                <View
-                  style={[
-                    desk.dot,
-                    { backgroundColor: accents[i % accents.length] },
-                  ]}
-                />
-                <Text style={st.name}>{display(k)}</Text>
-                <Text style={st.meta}>
-                  {expenses ? Math.round((v / expenses) * 100) : 0}%
-                </Text>
-                <Text style={st.number}>{cash(v)} ›</Text>
-              </Pressable>
-            ))}
-            {!groups.length && (
-              <Body>
-                {t(
-                  "Add an expense to see its share here.",
-                  "Agrega un gasto para ver su proporción.",
-                )}
-              </Body>
-            )}
-          </View>
         </View>
       </View>
       <View ref={ledgerRef} style={desk.panel}>
@@ -591,13 +831,13 @@ export default function BudgetWorkspace({
                   desk.icon,
                   {
                     backgroundColor:
-                      r.type === "income" ? "#e7f2e9" : "#f2eaf0",
+                      r.type === "income" ? "#f8edcc" : "#f2eaf0",
                   },
                 ]}
               >
                 <Text
                   style={{
-                    color: r.type === "income" ? "#285e42" : "#693b59",
+                    color: r.type === "income" ? "#74581e" : "#693b59",
                     fontSize: 18,
                   }}
                 >
@@ -848,5 +1088,46 @@ const work = StyleSheet.create({
     borderColor: "#d8d1d6",
     paddingHorizontal: 12,
     color: "#342b34",
+  },
+});
+
+const mint = StyleSheet.create({
+  eyebrow: {
+    color: "#78435f",
+    letterSpacing: 1.5,
+    fontSize: 10,
+    fontWeight: "700",
+    marginBottom: 4,
+  },
+  overview: {
+    flexDirection: "row",
+    gap: 9,
+    alignItems: "center",
+    padding: 13,
+    backgroundColor: "#faf4e5",
+    borderRadius: 8,
+  },
+  item: { borderTopWidth: 1, borderColor: "#e7dfe4", paddingTop: 14, gap: 8 },
+  category: { color: "#442237", fontSize: 18, fontWeight: "600" },
+  status: {
+    fontSize: 12,
+    fontWeight: "600",
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    borderRadius: 12,
+  },
+  track: {
+    height: 10,
+    backgroundColor: "#eee7eb",
+    borderRadius: 6,
+    overflow: "hidden",
+  },
+  link: { minHeight: 36, justifyContent: "center" },
+  linkText: { fontWeight: "600", fontSize: 13, color: "#662044" },
+  overEditor: {
+    backgroundColor: "#faf7f2",
+    padding: 14,
+    gap: 10,
+    borderRadius: 10,
   },
 });

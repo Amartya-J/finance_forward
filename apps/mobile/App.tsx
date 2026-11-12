@@ -1332,6 +1332,8 @@ function Screen() {
               </View>
               {section === "Budget" && (
                 <BudgetWorkspace
+                  key={(demo ? "demo:" : "member:") + profile.id}
+                  owner={(demo ? "demo:" : "member:") + profile.id}
                   rows={data.budgets}
                   es={es}
                   demo={demo}
