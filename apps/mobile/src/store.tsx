@@ -18,6 +18,7 @@ import {
   uid,
 } from "./domain";
 import { cancelReminder, disableNotifications, supabase } from "./services";
+import { forumExamples } from "./forumExamples";
 const LANGUAGE_KEY = "finance-forward-language";
 const KEY = "finance-forward-demo-v1";
 const empty = () =>
@@ -34,6 +35,14 @@ function restoreData(saved?: Data): Data {
   if (!data.videos.length) data.videos = defaults.videos;
   if (!data.brochures.length) data.brochures = defaults.brochures;
   data.workshops = data.workshops.map(({ fee, ...workshop }) => workshop);
+  const examples = forumExamples();
+  for (const [table, rows] of [
+    ["forum_posts", examples.posts],
+    ["forum_comments", examples.replies],
+  ] as const) {
+    const ids = new Set(data[table].map((r) => r.id));
+    data[table] = [...data[table], ...rows.filter((r) => !ids.has(r.id))];
+  }
   return data;
 }
 interface Store {

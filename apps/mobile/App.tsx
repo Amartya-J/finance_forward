@@ -1,3 +1,4 @@
+import { sampleNames } from "./src/forumExamples";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -386,6 +387,11 @@ function Screen() {
   const appearance = useAppearance();
   const tint = useTint();
   const { width } = useWindowDimensions();
+  const [composing, setComposing] = useState(false),
+    [thread, setThread] = useState(""),
+    [menu, setMenu] = useState(""),
+    [sort, setSort] = useState("new"),
+    [rules, setRules] = useState(false);
   const wideWelcome = width >= 900;
   const st = useStore();
   const { data, profile, language, demo } = st;
@@ -2121,166 +2127,364 @@ function Screen() {
               )}
             </>
           )}
-          {tab === "Community" && (
-            <>
-              <Body>
-                {demo
-                  ? t(
-                      "These are sample discussions. Posts you add in the demo stay on this device.",
-                      "Estas conversaciones son ejemplos. Lo que escribas en la demo se queda en este dispositivo.",
-                    )
-                  : t(
-                      "Choose a discussion topic or read a participant story.",
-                      "Elige un tema de conversación o lee la historia de una participante.",
-                    )}
-              </Body>
-              <Pills
-                values={["general", "budgeting", "debt", "saving", "stories"]}
-                value={filter || "general"}
-                onChange={setFilter}
-              />
-              {filter === "stories" ? (
-                data.success_stories.map((r) => (
-                  <Card key={r.id}>
-                    <Heading>{r.title}</Heading>
-                    <Body>{r.body}</Body>
-                  </Card>
-                ))
-              ) : (
+          {tab === "Community" &&
+            (() => {
+              const topics = ["general", "budgeting", "debt", "saving"];
+              const names: Record<string, string> = {
+                all: t("All topics", "Todos los temas"),
+                general: t("General", "General"),
+                budgeting: t("Budgeting", "Presupuesto"),
+                debt: t("Debt", "Deudas"),
+                saving: t("Saving", "Ahorro"),
+                stories: t("Stories", "Historias"),
+              };
+              const active = filter || "all";
+              const blocked = new Set(
+                data.community_blocks.map((b) => b.blocked_user_id),
+              );
+              const visible = (r: Row) =>
+                (!r.hidden || r.user_id === profile.id) &&
+                !blocked.has(r.user_id);
+              const author = (r: Row) =>
+                r.user_id === profile.id
+                  ? t("You", "Tú")
+                  : demo && r.sample
+                    ? sampleNames[Number(String(r.user_id).split("-").pop())] ||
+                      t("Sample participant", "Participante de ejemplo")
+                    : t("Community member", "Miembro de la comunidad");
+              const comments = (id: string) =>
+                data.forum_comments.filter(
+                  (c) => c.post_id === id && visible(c),
+                );
+              const votes = (id: string) =>
+                data.forum_likes.filter((l) => l.post_id === id).length;
+              const posts = data.forum_posts
+                .filter(
+                  (p) =>
+                    visible(p) && (active === "all" || active === p.category),
+                )
+                .sort(
+                  (a, b) =>
+                    (sort === "top" ? votes(b.id) - votes(a.id) : 0) ||
+                    (Date.parse(b.created_at) || 0) -
+                      (Date.parse(a.created_at) || 0),
+                );
+              const pill = (
+                label: string,
+                press: () => void,
+                selected = false,
+                acc = label,
+                disabled = false,
+              ) => (
+                <Pressable
+                  key={acc}
+                  accessibilityRole="button"
+                  accessibilityLabel={acc}
+                  accessibilityState={{ selected, disabled }}
+                  disabled={disabled}
+                  onPress={press}
+                  style={{
+                    paddingHorizontal: 13,
+                    minHeight: 40,
+                    justifyContent: "center",
+                    borderRadius: 20,
+                    backgroundColor: selected ? colors.primary : colors.canvas,
+                    borderWidth: 1,
+                    borderColor: colors.line,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 13,
+                      fontWeight: "600",
+                      color: selected ? colors.white : colors.ink,
+                    }}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+              return (
                 <>
-                  <Card>
+                  <View
+                    style={{
+                      borderLeftWidth: 4,
+                      borderColor: colors.accent,
+                      paddingLeft: 14,
+                      gap: 6,
+                    }}
+                  >
+                    <Text style={s.label}>
+                      FINANCE FORWARD / {t("COMMUNITY", "COMUNIDAD")}
+                    </Text>
                     <Heading>
-                      {t("Start a discussion", "Inicia una conversación")}
+                      {t("The community board", "El foro de la comunidad")}
                     </Heading>
                     <Body>
-                      {t(
-                        "Be kind. No harassment, threats, scams, or private information about others. New posts and replies are reviewed before publication. Report harmful content or block its author.",
-                        "Sé amable. No publiques acoso, amenazas, estafas ni información privada de otras personas. Las publicaciones y respuestas nuevas se revisan antes de publicarse. Reporta contenido dañino o bloquea a su autor.",
-                      )}
+                      {demo
+                        ? t(
+                            "Demo forum · Sample conversations are fictional. Your posts stay on this device.",
+                            "Foro de ejemplo · Las conversaciones de muestra son ficticias. Tus publicaciones se guardan en este dispositivo.",
+                          )
+                        : t(
+                            "Ask a question, share a small win, or join a discussion.",
+                            "Haz una pregunta, comparte un logro o participa en una conversación.",
+                          )}
                     </Body>
-                    {input(
-                      "title",
-                      t(
-                        "A question or a small win",
-                        "Una pregunta o un pequeño logro",
+                  </View>
+                  <View style={s.row}>
+                    {["all", ...topics, "stories"].map((k) =>
+                      pill(
+                        names[k],
+                        () => {
+                          setFilter(k);
+                          setThread("");
+                          setMenu("");
+                          setComposing(false);
+                        },
+                        active === k,
                       ),
                     )}
-                    {input(
-                      "body",
-                      t(
-                        "Share with the community",
-                        "Comparte con la comunidad",
-                      ),
-                      false,
-                      true,
-                    )}
-                    <Button
-                      disabled={busy}
-                      label={t("Share post", "Publicar")}
-                      onPress={() =>
-                        run(async () => {
-                          if (!f("title").trim() || !f("body").trim())
-                            throw new Error(
-                              t(
-                                "Add a title and message.",
-                                "Agrega título y mensaje.",
-                              ),
-                            );
-                          await save("forum_posts", {
-                            title: f("title").trim(),
-                            body: f("body").trim(),
-                            category: filter || "general",
-                          });
-                        })
-                      }
-                    />
-                  </Card>
-                  {data.forum_posts
-                    .filter(
-                      (p) =>
-                        (!p.hidden || p.user_id === profile.id) &&
-                        !data.community_blocks.some(
-                          (b) => b.blocked_user_id === p.user_id,
-                        ) &&
-                        (!filter || p.category === filter),
-                    )
-                    .map((p) => (
-                      <Card key={p.id}>
-                        <Text style={s.label}>{p.category}</Text>
-                        <Heading>{p.title}</Heading>
-                        <Body>{p.body}</Body>
-                        {p.hidden && (
+                  </View>
+                  {active === "stories" ? (
+                    data.success_stories.map((r) => (
+                      <Card key={r.id}>
+                        <Heading>{r.title}</Heading>
+                        <Body>{r.body}</Body>
+                      </Card>
+                    ))
+                  ) : (
+                    <>
+                      <View
+                        style={[s.row, { justifyContent: "space-between" }]}
+                      >
+                        <View style={s.row}>
+                          {pill(
+                            t("New", "Nuevas"),
+                            () => setSort("new"),
+                            sort === "new",
+                          )}
+                          {pill(
+                            t("Top", "Más votadas"),
+                            () => setSort("top"),
+                            sort === "top",
+                          )}
+                        </View>
+                        {pill(
+                          composing
+                            ? t("Close composer", "Cerrar editor")
+                            : t("＋ Create post", "＋ Crear publicación"),
+                          () => {
+                            setComposing(!composing);
+                            if (!composing)
+                              setForm((o) => ({
+                                ...o,
+                                postTopic: topics.includes(active)
+                                  ? active
+                                  : "general",
+                              }));
+                          },
+                          true,
+                        )}
+                      </View>
+                      {pill(
+                        t("Community rules", "Normas de la comunidad"),
+                        () => setRules(!rules),
+                      )}
+                      {rules && (
+                        <Body>
+                          {t(
+                            "Be kind. Don’t share private information or post harassment, threats or scams. Use Post options to report or block.",
+                            "Sé amable. No compartas información privada, acoso, amenazas ni estafas. Usa las opciones de publicación para reportar o bloquear.",
+                          )}
+                        </Body>
+                      )}
+                      {composing && (
+                        <Card>
+                          <Heading>
+                            {t("Start a discussion", "Inicia una conversación")}
+                          </Heading>
                           <Body>
                             {t(
-                              "Not public · awaiting moderation",
-                              "No es pública · pendiente de moderación",
+                              "Be kind. No harassment, threats, scams, or private information about others. New posts and replies are reviewed before publication. Report harmful content or block its author.",
+                              "Sé amable. No publiques acoso, amenazas, estafas ni información privada de otras personas. Las publicaciones y respuestas nuevas se revisan antes de publicarse. Reporta contenido dañino o bloquea a su autor.",
                             )}
                           </Body>
-                        )}
-                        <View style={s.row}>
+                          <Pills
+                            values={["general", "budgeting", "debt", "saving"]}
+                            value={f("postTopic") || "general"}
+                            onChange={(v) =>
+                              setForm((o) => ({ ...o, postTopic: v }))
+                            }
+                          />
+                          {input(
+                            "title",
+                            t(
+                              "A question or a small win",
+                              "Una pregunta o un pequeño logro",
+                            ),
+                          )}
+                          {input(
+                            "body",
+                            t(
+                              "Share with the community",
+                              "Comparte con la comunidad",
+                            ),
+                            false,
+                            true,
+                          )}
                           <Button
-                            secondary
                             disabled={busy}
-                            label={`♡ ${data.forum_likes.filter((l) => l.post_id === p.id).length}`}
+                            label={t("Share post", "Publicar")}
                             onPress={() =>
                               run(async () => {
-                                const like = data.forum_likes.find(
-                                  (l) =>
-                                    l.post_id === p.id &&
-                                    l.user_id === profile.id,
-                                );
-                                if (like)
-                                  await st.remove("forum_likes", like.id);
-                                else
-                                  await st.save("forum_likes", {
-                                    post_id: p.id,
-                                  });
+                                if (!f("title").trim() || !f("body").trim())
+                                  throw new Error(
+                                    t(
+                                      "Add a title and message.",
+                                      "Agrega título y mensaje.",
+                                    ),
+                                  );
+                                await save("forum_posts", {
+                                  title: f("title").trim(),
+                                  body: f("body").trim(),
+                                  category: f("postTopic") || "general",
+                                });
+                                setFilter(f("postTopic") || "general");
+                                setSort("new");
+                                setComposing(false);
                               })
                             }
                           />
-                          {p.user_id === profile.id && (
-                            <Button
-                              secondary
-                              label={t("Delete", "Eliminar")}
-                              onPress={() => remove("forum_posts", p.id)}
-                            />
-                          )}
-                        </View>
-                        {data.forum_comments
-                          .filter(
-                            (c) =>
-                              c.post_id === p.id &&
-                              (!c.hidden || c.user_id === profile.id) &&
-                              !data.community_blocks.some(
-                                (b) => b.blocked_user_id === c.user_id,
-                              ),
-                          )
-                          .map((c) => (
+                        </Card>
+                      )}
+                      {posts.map((p) => {
+                        const mine = data.forum_likes.some(
+                          (l) => l.post_id === p.id && l.user_id === profile.id,
+                        );
+                        return (
+                          <Card key={p.id}>
                             <View
-                              key={c.id}
-                              style={{
-                                borderLeftWidth: 1,
-                                borderLeftColor: colors.secondary,
-                                paddingLeft: 12,
-                              }}
+                              style={[
+                                s.row,
+                                { justifyContent: "space-between" },
+                              ]}
                             >
-                              <Body>{c.body}</Body>
-                              {c.hidden && (
-                                <Body>
-                                  {t(
-                                    "Not public · awaiting moderation",
-                                    "No es pública · pendiente de moderación",
-                                  )}
-                                </Body>
+                              <Text style={s.label}>
+                                {names[p.category] || p.category} · {author(p)}
+                                {demo && (p.sample || p.id === "p1")
+                                  ? t(" · Sample", " · Ejemplo")
+                                  : ""}
+                              </Text>
+                              {pill(
+                                "•••",
+                                () => setMenu(menu === p.id ? "" : p.id),
+                                false,
+                                t("Post options: ", "Opciones: ") + p.title,
                               )}
-                              {c.user_id !== profile.id && (
-                                <>
+                            </View>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={p.title}
+                              onPress={() =>
+                                setThread(thread === p.id ? "" : p.id)
+                              }
+                            >
+                              <Heading>
+                                {es ? p.title_es || p.title : p.title}
+                              </Heading>
+                            </Pressable>
+                            <Body>{es ? p.body_es || p.body : p.body}</Body>
+                            {p.hidden && (
+                              <Body>
+                                {t(
+                                  "Awaiting moderation",
+                                  "Pendiente de moderación",
+                                )}
+                              </Body>
+                            )}
+                            <View style={s.row}>
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                  mine
+                                    ? t("Remove upvote", "Quitar voto")
+                                    : t("Upvote", "Votar")
+                                }
+                                accessibilityState={{ selected: mine }}
+                                disabled={busy}
+                                style={{
+                                  minHeight: 40,
+                                  paddingHorizontal: 14,
+                                  justifyContent: "center",
+                                  borderRadius: 20,
+                                  backgroundColor: mine
+                                    ? colors.secondary
+                                    : colors.canvas,
+                                }}
+                                onPress={() =>
+                                  run(async () => {
+                                    const like = data.forum_likes.find(
+                                      (l) =>
+                                        l.post_id === p.id &&
+                                        l.user_id === profile.id,
+                                    );
+                                    if (like)
+                                      await st.remove("forum_likes", like.id);
+                                    else
+                                      await st.save("forum_likes", {
+                                        post_id: p.id,
+                                      });
+                                  })
+                                }
+                              >
+                                <Text
+                                  style={{
+                                    color: colors.primary,
+                                    fontWeight: "700",
+                                  }}
+                                >
+                                  ↑ {votes(p.id)}
+                                </Text>
+                              </Pressable>
+                              {pill(
+                                t("Replies", "Respuestas") +
+                                  " · " +
+                                  comments(p.id).length,
+                                () => setThread(thread === p.id ? "" : p.id),
+                                thread === p.id,
+                              )}
+                            </View>
+                            {menu === p.id && (
+                              <View style={{ gap: 6 }}>
+                                {p.user_id === profile.id && (
+                                  <Button
+                                    secondary
+                                    label={t("Delete", "Eliminar")}
+                                    onPress={() => remove("forum_posts", p.id)}
+                                  />
+                                )}{" "}
+                                {p.user_id !== profile.id && (
+                                  <Button
+                                    secondary
+                                    disabled={busy}
+                                    label={t("Block author", "Bloquear autor")}
+                                    onPress={() =>
+                                      run(async () => {
+                                        await st.save("community_blocks", {
+                                          blocked_user_id: p.user_id,
+                                        });
+                                      })
+                                    }
+                                  />
+                                )}
+                                {p.user_id !== profile.id && (
                                   <Button
                                     secondary
                                     disabled={busy}
                                     label={t(
-                                      "Report reply",
-                                      "Reportar respuesta",
+                                      "Report post",
+                                      "Reportar publicación",
                                     )}
                                     onPress={() =>
                                       run(async () => {
@@ -2288,144 +2492,197 @@ function Screen() {
                                           const r = await supabase!.rpc(
                                             "report_forum",
                                             {
-                                              target_id: c.id,
-                                              is_comment: true,
+                                              target_id: p.id,
+                                              is_comment: false,
                                             },
                                           );
                                           if (r.error) throw r.error;
                                         }
                                         setNotice(
-                                          t(
-                                            "Reply reported for review.",
-                                            "Respuesta reportada para revisión.",
-                                          ),
+                                          demo
+                                            ? t(
+                                                "Demo report noted. No report was sent.",
+                                                "Reporte demo registrado. No se envió ningún reporte.",
+                                              )
+                                            : t(
+                                                "Report sent for review.",
+                                                "Reporte enviado para revisión.",
+                                              ),
                                         );
                                       })
                                     }
                                   />
+                                )}{" "}
+                                {(profile.role === "ambassador" ||
+                                  profile.role === "admin") && (
                                   <Button
                                     secondary
-                                    disabled={busy}
                                     label={t(
-                                      "Block reply author",
-                                      "Bloquear autor de respuesta",
+                                      "Hide post (moderator)",
+                                      "Ocultar publicación (moderación)",
                                     )}
                                     onPress={() =>
                                       run(async () => {
-                                        await st.save("community_blocks", {
-                                          blocked_user_id: c.user_id,
-                                        });
+                                        if (demo)
+                                          await st.save("forum_posts", {
+                                            id: p.id,
+                                            hidden: true,
+                                          });
+                                        else {
+                                          const r = await supabase!.rpc(
+                                            "moderate_forum",
+                                            {
+                                              target_id: p.id,
+                                              is_comment: false,
+                                              hide: true,
+                                            },
+                                          );
+                                          if (r.error) throw r.error;
+                                          await st.refresh();
+                                        }
                                       })
                                     }
                                   />
-                                </>
-                              )}
-                            </View>
-                          ))}
-                        {input(
-                          "reply" + p.id,
-                          t("Add a kind reply", "Agrega una respuesta amable"),
-                        )}
-                        <Button
-                          secondary
-                          disabled={busy || p.hidden}
-                          label={t("Reply", "Responder")}
-                          onPress={() =>
-                            run(async () => {
-                              if (!f("reply" + p.id).trim())
-                                throw new Error(
-                                  t(
-                                    "Write a reply first.",
-                                    "Escribe una respuesta.",
-                                  ),
-                                );
-                              await save("forum_comments", {
-                                post_id: p.id,
-                                body: f("reply" + p.id).trim(),
-                              });
-                            })
-                          }
-                        />
-                        {p.user_id !== profile.id && (
-                          <Button
-                            secondary
-                            disabled={busy}
-                            label={t("Block author", "Bloquear autor")}
-                            onPress={() =>
-                              run(async () => {
-                                await st.save("community_blocks", {
-                                  blocked_user_id: p.user_id,
-                                });
-                              })
-                            }
-                          />
-                        )}
-                        {p.user_id !== profile.id && (
-                          <Button
-                            secondary
-                            disabled={busy}
-                            label={t("Report post", "Reportar publicación")}
-                            onPress={() =>
-                              run(async () => {
-                                if (!demo) {
-                                  const r = await supabase!.rpc(
-                                    "report_forum",
-                                    { target_id: p.id, is_comment: false },
-                                  );
-                                  if (r.error) throw r.error;
-                                }
-                                setNotice(
-                                  demo
-                                    ? t(
-                                        "Demo report noted. No report was sent.",
-                                        "Reporte demo registrado. No se envió ningún reporte.",
-                                      )
-                                    : t(
-                                        "Report sent for review.",
-                                        "Reporte enviado para revisión.",
-                                      ),
-                                );
-                              })
-                            }
-                          />
-                        )}{" "}
-                        {(profile.role === "ambassador" ||
-                          profile.role === "admin") && (
-                          <Button
-                            secondary
-                            label={t(
-                              "Hide post (moderator)",
-                              "Ocultar publicación (moderación)",
+                                )}
+                              </View>
                             )}
-                            onPress={() =>
-                              run(async () => {
-                                if (demo)
-                                  await st.save("forum_posts", {
-                                    id: p.id,
-                                    hidden: true,
-                                  });
-                                else {
-                                  const r = await supabase!.rpc(
-                                    "moderate_forum",
-                                    {
-                                      target_id: p.id,
-                                      is_comment: false,
-                                      hide: true,
-                                    },
-                                  );
-                                  if (r.error) throw r.error;
-                                  await st.refresh();
-                                }
-                              })
-                            }
-                          />
-                        )}
-                      </Card>
-                    ))}
+                            {thread === p.id && (
+                              <View
+                                style={{
+                                  gap: 10,
+                                  borderTopWidth: 1,
+                                  borderColor: colors.line,
+                                  paddingTop: 14,
+                                }}
+                              >
+                                {comments(p.id).map((c) => (
+                                  <View
+                                    key={c.id}
+                                    style={{
+                                      borderLeftWidth: 1,
+                                      borderLeftColor: colors.secondary,
+                                      paddingLeft: 12,
+                                    }}
+                                  >
+                                    <Text style={s.label}>
+                                      {author(c)}
+                                      {c.sample
+                                        ? t(" · Sample", " · Ejemplo")
+                                        : ""}
+                                    </Text>
+                                    <Body>
+                                      {es ? c.body_es || c.body : c.body}
+                                    </Body>
+                                    {c.hidden && (
+                                      <Body>
+                                        {t(
+                                          "Not public · awaiting moderation",
+                                          "No es pública · pendiente de moderación",
+                                        )}
+                                      </Body>
+                                    )}
+                                    {c.user_id !== profile.id && (
+                                      <>
+                                        <Button
+                                          secondary
+                                          disabled={busy}
+                                          label={t(
+                                            "Report reply",
+                                            "Reportar respuesta",
+                                          )}
+                                          onPress={() =>
+                                            run(async () => {
+                                              if (!demo) {
+                                                const r = await supabase!.rpc(
+                                                  "report_forum",
+                                                  {
+                                                    target_id: c.id,
+                                                    is_comment: true,
+                                                  },
+                                                );
+                                                if (r.error) throw r.error;
+                                              }
+                                              setNotice(
+                                                demo
+                                                  ? t(
+                                                      "Demo report noted. No report was sent.",
+                                                      "Reporte de ejemplo; no se envió.",
+                                                    )
+                                                  : t(
+                                                      "Reply reported for review.",
+                                                      "Respuesta reportada para revisión.",
+                                                    ),
+                                              );
+                                            })
+                                          }
+                                        />
+                                        <Button
+                                          secondary
+                                          disabled={busy}
+                                          label={t(
+                                            "Block reply author",
+                                            "Bloquear autor de respuesta",
+                                          )}
+                                          onPress={() =>
+                                            run(async () => {
+                                              await st.save(
+                                                "community_blocks",
+                                                {
+                                                  blocked_user_id: c.user_id,
+                                                },
+                                              );
+                                            })
+                                          }
+                                        />
+                                      </>
+                                    )}
+                                  </View>
+                                ))}
+                                {input(
+                                  "reply" + p.id,
+                                  t(
+                                    "Add a kind reply",
+                                    "Agrega una respuesta amable",
+                                  ),
+                                )}
+                                <Button
+                                  secondary
+                                  disabled={busy || p.hidden}
+                                  label={t("Reply", "Responder")}
+                                  onPress={() =>
+                                    run(async () => {
+                                      if (!f("reply" + p.id).trim())
+                                        throw new Error(
+                                          t(
+                                            "Write a reply first.",
+                                            "Escribe una respuesta.",
+                                          ),
+                                        );
+                                      await save("forum_comments", {
+                                        post_id: p.id,
+                                        body: f("reply" + p.id).trim(),
+                                      });
+                                    })
+                                  }
+                                />
+                              </View>
+                            )}
+                          </Card>
+                        );
+                      })}
+                      {!posts.length && (
+                        <Body>
+                          {t(
+                            "No discussions in this topic yet. Start the first one.",
+                            "Todavía no hay conversaciones en este tema. Inicia la primera.",
+                          )}
+                        </Body>
+                      )}
+                    </>
+                  )}
                 </>
-              )}
-            </>
-          )}
+              );
+            })()}
           {tab === "More" && (
             <>
               <MorePreferences

@@ -254,6 +254,49 @@ const assert = require("node:assert/strict");
     }
     await page.getByRole("button", { name: /Open the stand/ }).click();
     await page.getByText("Cups sold", { exact: true }).waitFor();
+    await page.getByRole("tab", { name: "Community", exact: true }).click();
+    await page.getByText(/Sample conversations are fictional/).waitFor();
+    await page.getByRole("button", { name: "Budgeting", exact: true }).click();
+    assert.equal(
+      await page.getByRole("button", { name: "Upvote", exact: true }).count(),
+      3,
+    );
+    await page
+      .getByRole("button", { name: "Upvote", exact: true })
+      .last()
+      .click();
+    await page.getByRole("button", { name: "Top", exact: true }).click();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Remove upvote", exact: true })
+        .count(),
+      1,
+    );
+    await page
+      .getByRole("button", { name: "Replies · 1", exact: true })
+      .first()
+      .click();
+    await page
+      .getByRole("textbox", { name: "Add a kind reply" })
+      .fill("Thanks for the example.");
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.getByText("Thanks for the example.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: /Create post/ }).click();
+    await page
+      .getByRole("textbox", { name: "A question or a small win" })
+      .fill("My weekly plan");
+    await page
+      .getByRole("textbox", { name: "Share with the community" })
+      .fill("Testing a grocery list.");
+    await page.getByRole("button", { name: "Share post", exact: true }).click();
+    await page.getByRole("heading", { name: "My weekly plan" }).waitFor();
+    await page
+      .getByRole("button", { name: "Post options: My weekly plan" })
+      .click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "My weekly plan" })
+      .waitFor({ state: "detached" });
     await page.getByRole("tab", { name: "More", exact: true }).click();
     const heading = page.getByRole("heading", { name: "Personalize your app" });
     const font = () =>
