@@ -39,6 +39,7 @@ function restoreData(saved?: Data): Data {
   for (const [table, rows] of [
     ["forum_posts", examples.posts],
     ["forum_comments", examples.replies],
+    ["forum_likes", examples.likes],
   ] as const) {
     const ids = new Set(data[table].map((r) => r.id));
     data[table] = [...data[table], ...rows.filter((r) => !ids.has(r.id))];

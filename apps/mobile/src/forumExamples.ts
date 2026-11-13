@@ -108,6 +108,168 @@ const examples = [
     "Me pongo nerviosa al teléfono y anoté: ¿dónde veo la comisión en mi estado de cuenta?",
     "Dejo una línea debajo para la respuesta y la fecha.",
   ],
+  [
+    "budgeting",
+    "Do you budget for the fifth Friday?",
+    "Our weekly bus passes cost more in a long month.",
+    "I count the Fridays before filling in my monthly plan.",
+    "¿Cuentas el quinto viernes?",
+    "Los pases semanales de autobús cuestan más en un mes largo.",
+    "Cuento los viernes antes de preparar el plan mensual.",
+  ],
+  [
+    "saving",
+    "A jar for the library sale",
+    "We set aside loose change for used books.",
+    "Our library gives the last hour a flat bag price.",
+    "Un frasco para libros usados",
+    "Guardamos monedas para comprar libros usados.",
+    "Nuestra biblioteca vende bolsas a precio fijo la última hora.",
+  ],
+  [
+    "general",
+    "What did you cook with the last carrot?",
+    "I grated it into pancake batter. Nobody guessed.",
+    "Mine went into fried rice with an egg.",
+    "¿Qué hiciste con la última zanahoria?",
+    "La rallé para hacer tortitas. Nadie lo adivinó.",
+    "La puse en arroz frito con huevo.",
+  ],
+  [
+    "debt",
+    "Paper or digital statements?",
+    "I keep missing the email among all the promotions.",
+    "A separate folder helps me find the statement again.",
+    "¿Estados de cuenta en papel o digitales?",
+    "Pierdo los correos entre las ofertas.",
+    "Una carpeta aparte me ayuda a encontrarlos.",
+  ],
+  [
+    "budgeting",
+    "Field trip season surprised us",
+    "Three permission slips arrived the same week.",
+    "Our teacher shared the spring calendar when I asked.",
+    "Tres excursiones en una semana",
+    "Llegaron tres permisos casi al mismo tiempo.",
+    "La maestra me compartió el calendario de primavera.",
+  ],
+  [
+    "saving",
+    "Saving without a round number",
+    "My envelope has $13.27. Somehow the cents make it feel more real.",
+    "Mine started with a $2.15 bottle return.",
+    "Ahorrar sin redondear",
+    "Mi sobre tiene $13.27. Los centavos lo hacen más real.",
+    "El mío comenzó con $2.15 por devolver botellas.",
+  ],
+  [
+    "general",
+    "The kids picked tonight’s free outing",
+    "They voted for a flashlight walk after dinner.",
+    "We play spot-the-porch-cat on ours.",
+    "Un paseo elegido por los niños",
+    "Votaron por un paseo con linternas después de cenar.",
+    "Nosotros buscamos gatos en los porches.",
+  ],
+  [
+    "debt",
+    "A receipt for the final installment",
+    "I want one place to keep the confirmation number.",
+    "I keep mine with the original agreement.",
+    "El recibo del último pago",
+    "Quiero guardar el número de confirmación en un solo sitio.",
+    "Guardo el mío con el acuerdo original.",
+  ],
+  [
+    "budgeting",
+    "Which subscriptions are shared?",
+    "We accidentally paid for the same music app twice.",
+    "We checked the app store and our card statements together.",
+    "¿Qué suscripciones compartimos?",
+    "Pagamos dos veces por la misma aplicación de música.",
+    "Revisamos juntos la tienda y los estados de cuenta.",
+  ],
+  [
+    "saving",
+    "Our winter coat swap worked",
+    "Three families brought coats that no longer fit.",
+    "We labeled sizes before anyone arrived.",
+    "Intercambio de abrigos",
+    "Tres familias trajeron abrigos que ya no les quedaban.",
+    "Pusimos las tallas antes de que llegara la gente.",
+  ],
+  [
+    "general",
+    "A paper trade that surprised me",
+    "I sold two shares and my portfolio barely changed. Then I noticed the cash balance.",
+    "The split between cash and holdings finally clicked for me there.",
+    "Una venta simulada inesperada",
+    "Vendí dos acciones y casi no cambió mi portafolio. Luego vi el efectivo.",
+    "Así entendí la diferencia entre efectivo y posiciones.",
+  ],
+  [
+    "debt",
+    "Two bills with nearly identical names",
+    "I mixed them up until I added the last four digits to my private checklist.",
+    "I use different colors on my own calendar.",
+    "Dos facturas con nombres parecidos",
+    "Las confundía hasta que añadí los últimos cuatro dígitos a mi lista privada.",
+    "Uso colores distintos en mi calendario.",
+  ],
+  [
+    "budgeting",
+    "Packing lunches for the short week",
+    "I bought food for five days when school was open for three.",
+    "Our calendar lives beside the grocery list now.",
+    "Almuerzos para una semana corta",
+    "Compré comida para cinco días y solo había tres de clase.",
+    "Ahora tenemos el calendario junto a la lista de compras.",
+  ],
+  [
+    "saving",
+    "The birthday envelope got its first dollar",
+    "My daughter drew the cake on the front herself.",
+    "We let the kids pick the name of each goal.",
+    "El primer dólar para el cumpleaños",
+    "Mi hija dibujó el pastel en el sobre.",
+    "Dejamos que los niños nombren cada meta.",
+  ],
+  [
+    "general",
+    "Teaching unit prices with cereal boxes",
+    "My son guessed the biggest box was always cheaper. The shelf tag disagreed.",
+    "We tried the same game with yogurt tubs.",
+    "Aprender precios con cajas de cereal",
+    "Mi hijo pensaba que la caja grande siempre salía mejor. La etiqueta decía otra cosa.",
+    "Hicimos el mismo juego con yogur.",
+  ],
+  [
+    "debt",
+    "What do you bring to a billing call?",
+    "I have my last statement and a list of dates.",
+    "I keep a pen handy for the reference number.",
+    "¿Qué preparas antes de llamar?",
+    "Tengo mi último estado de cuenta y una lista de fechas.",
+    "Tengo un bolígrafo para el número de referencia.",
+  ],
+  [
+    "budgeting",
+    "A picnic with a ten-dollar limit",
+    "We already had bread and apples. The kids chose the rest.",
+    "Our best picnic purchase was a bag of popcorn kernels.",
+    "Un pícnic con diez dólares",
+    "Ya teníamos pan y manzanas. Los niños eligieron el resto.",
+    "Nuestra mejor compra fue una bolsa de maíz para palomitas.",
+  ],
+  [
+    "saving",
+    "Repair café instead of a new lamp",
+    "A volunteer helped replace the switch. Now my kid wants to fix everything.",
+    "Our branch hosts one on Saturday afternoons.",
+    "Reparar la lámpara en vez de comprar otra",
+    "Una voluntaria cambió el interruptor. Ahora mi hijo quiere reparar todo.",
+    "Nuestra biblioteca organiza un taller los sábados.",
+  ],
 ];
 export const sampleNames = ["Maya", "Luz", "Rowan", "Alex", "Sam", "Rosa"];
 export function forumExamples() {
@@ -135,5 +297,60 @@ export function forumExamples() {
       Date.parse(posts[i].created_at) + 1800000,
     ).toISOString(),
   }));
-  return { posts, replies };
+  const likes = posts.flatMap((post, i) =>
+    Array.from({ length: 2 + ((i * 7) % 23) }, (_, j) => ({
+      id: "sample-vote-" + i + "-" + j,
+      post_id: post.id,
+      user_id: "sample-voter-" + j,
+      sample: true,
+    })),
+  );
+  const followups = [
+    [
+      "I tried the fridge-door check. We had three open jars of salsa.",
+      "Revisé la puerta del refrigerador y había tres frascos de salsa abiertos.",
+    ],
+    [
+      "Writing the transfer down right away helped me remember it.",
+      "Apuntar la transferencia enseguida me ayudó a recordarla.",
+    ],
+    [
+      "We tried the timer and stopped after planning Tuesday. That was enough for one night.",
+      "Probamos el temporizador y paramos después de planear el martes. Por esa noche bastó.",
+    ],
+    [
+      "I added a star beside the tight week so it stands out in black and white.",
+      "Marqué con una estrella la semana difícil para verla también en blanco y negro.",
+    ],
+  ];
+  followups.forEach(([body, body_es], i) =>
+    replies.push({
+      ...replies[i],
+      id: "sample-followup-" + i,
+      user_id: posts[i].user_id,
+      body,
+      body_es,
+      created_at: new Date(
+        Date.parse(replies[i].created_at) + 7200000,
+      ).toISOString(),
+    }),
+  );
+  replies.push({
+    id: "sample-reply-lunch",
+    post_id: "p1",
+    user_id: "sample-person-1",
+    body: "I packed leftovers on Monday. Picking the container the night before made the morning easier.",
+    body_es:
+      "El lunes llevé sobras. Preparar el recipiente la noche anterior me facilitó la mañana.",
+    sample: true,
+    created_at: posts[0].created_at,
+  });
+  for (let j = 0; j < 4; j++)
+    likes.push({
+      id: "sample-vote-lunch-" + j,
+      post_id: "p1",
+      user_id: "sample-voter-" + j,
+      sample: true,
+    });
+  return { posts, replies, likes };
 }

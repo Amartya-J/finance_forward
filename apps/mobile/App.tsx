@@ -1133,11 +1133,13 @@ function Screen() {
                 : profile.city}
             </Text>
           )}
-          {tab !== "Home" && (tab !== "Learn" || selected) && (
-            <Text accessibilityRole="header" style={s.title}>
-              {title[tab]}
-            </Text>
-          )}
+          {tab !== "Home" &&
+            tab !== "Community" &&
+            (tab !== "Learn" || selected) && (
+              <Text accessibilityRole="header" style={s.title}>
+                {title[tab]}
+              </Text>
+            )}
           {error}
           {!!notice && (
             <Card>
@@ -2206,25 +2208,33 @@ function Screen() {
               );
               return (
                 <>
-                  <View
-                    style={{
-                      borderLeftWidth: 4,
-                      borderColor: colors.accent,
-                      paddingLeft: 14,
-                      gap: 6,
-                    }}
-                  >
-                    <Text style={s.label}>
-                      FINANCE FORWARD / {t("COMMUNITY", "COMUNIDAD")}
-                    </Text>
-                    <Heading>
-                      {t("The community board", "El foro de la comunidad")}
-                    </Heading>
+                  <View style={board.header}>
+                    <View style={board.banner}>
+                      <Text style={board.bannerType}>
+                        FINANCE FORWARD / COMMUNITY
+                      </Text>
+                    </View>
+                    <View style={board.identity}>
+                      <View style={board.avatar}>
+                        <Text style={board.initials}>ff</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text accessibilityRole="header" style={board.heading}>
+                          f/FinanceForward
+                        </Text>
+                        <Text style={s.label}>
+                          {t(
+                            "Community discussions",
+                            "Conversaciones de la comunidad",
+                          )}
+                        </Text>
+                      </View>
+                    </View>
                     <Body>
                       {demo
                         ? t(
-                            "Demo forum · Sample conversations are fictional. Your posts stay on this device.",
-                            "Foro de ejemplo · Las conversaciones de muestra son ficticias. Tus publicaciones se guardan en este dispositivo.",
+                            "Sample conversations are fictional, including their starter replies and votes. Your activity stays on this device.",
+                            "Las conversaciones de muestra, sus respuestas y sus votos iniciales son ficticios. Tu actividad se guarda en este dispositivo.",
                           )
                         : t(
                             "Ask a question, share a small win, or join a discussion.",
@@ -2358,318 +2368,339 @@ function Screen() {
                           />
                         </Card>
                       )}
-                      {posts.map((p) => {
-                        const mine = data.forum_likes.some(
-                          (l) => l.post_id === p.id && l.user_id === profile.id,
-                        );
-                        return (
-                          <Card key={p.id}>
-                            <View
-                              style={[
-                                s.row,
-                                { justifyContent: "space-between" },
-                              ]}
-                            >
-                              <Text style={s.label}>
-                                {names[p.category] || p.category} · {author(p)}
-                                {demo && (p.sample || p.id === "p1")
-                                  ? t(" · Sample", " · Ejemplo")
-                                  : ""}
-                              </Text>
-                              {pill(
-                                "•••",
-                                () => setMenu(menu === p.id ? "" : p.id),
-                                false,
-                                t("Post options: ", "Opciones: ") + p.title,
-                              )}
-                            </View>
-                            <Pressable
-                              accessibilityRole="button"
-                              accessibilityLabel={p.title}
-                              onPress={() =>
-                                setThread(thread === p.id ? "" : p.id)
-                              }
-                            >
-                              <Heading>
-                                {es ? p.title_es || p.title : p.title}
-                              </Heading>
-                            </Pressable>
-                            <Body>{es ? p.body_es || p.body : p.body}</Body>
-                            {p.hidden && (
-                              <Body>
-                                {t(
-                                  "Awaiting moderation",
-                                  "Pendiente de moderación",
-                                )}
-                              </Body>
-                            )}
-                            <View style={s.row}>
-                              <Pressable
-                                accessibilityRole="button"
-                                accessibilityLabel={
-                                  mine
-                                    ? t("Remove upvote", "Quitar voto")
-                                    : t("Upvote", "Votar")
-                                }
-                                accessibilityState={{ selected: mine }}
-                                disabled={busy}
-                                style={{
-                                  minHeight: 40,
-                                  paddingHorizontal: 14,
-                                  justifyContent: "center",
-                                  borderRadius: 20,
-                                  backgroundColor: mine
-                                    ? colors.secondary
-                                    : colors.canvas,
-                                }}
-                                onPress={() =>
-                                  run(async () => {
-                                    const like = data.forum_likes.find(
-                                      (l) =>
-                                        l.post_id === p.id &&
-                                        l.user_id === profile.id,
-                                    );
-                                    if (like)
-                                      await st.remove("forum_likes", like.id);
-                                    else
-                                      await st.save("forum_likes", {
-                                        post_id: p.id,
-                                      });
-                                  })
-                                }
-                              >
-                                <Text
+                      <View style={board.feed}>
+                        {posts.map((p) => {
+                          const mine = data.forum_likes.some(
+                            (l) =>
+                              l.post_id === p.id && l.user_id === profile.id,
+                          );
+                          return (
+                            <View key={p.id} style={board.post}>
+                              <View style={board.rail}>
+                                {" "}
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={
+                                    mine
+                                      ? t("Remove upvote", "Quitar voto")
+                                      : t("Upvote", "Votar")
+                                  }
+                                  accessibilityState={{ selected: mine }}
+                                  disabled={busy}
                                   style={{
-                                    color: colors.primary,
-                                    fontWeight: "700",
+                                    minHeight: 56,
+                                    paddingHorizontal: 3,
+                                    width: 46,
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    borderRadius: 20,
+                                    backgroundColor: mine
+                                      ? colors.secondary
+                                      : colors.canvas,
                                   }}
-                                >
-                                  ↑ {votes(p.id)}
-                                </Text>
-                              </Pressable>
-                              {pill(
-                                t("Replies", "Respuestas") +
-                                  " · " +
-                                  comments(p.id).length,
-                                () => setThread(thread === p.id ? "" : p.id),
-                                thread === p.id,
-                              )}
-                            </View>
-                            {menu === p.id && (
-                              <View style={{ gap: 6 }}>
-                                {p.user_id === profile.id && (
-                                  <Button
-                                    secondary
-                                    label={t("Delete", "Eliminar")}
-                                    onPress={() => remove("forum_posts", p.id)}
-                                  />
-                                )}{" "}
-                                {p.user_id !== profile.id && (
-                                  <Button
-                                    secondary
-                                    disabled={busy}
-                                    label={t("Block author", "Bloquear autor")}
-                                    onPress={() =>
-                                      run(async () => {
-                                        await st.save("community_blocks", {
-                                          blocked_user_id: p.user_id,
-                                        });
-                                      })
-                                    }
-                                  />
-                                )}
-                                {p.user_id !== profile.id && (
-                                  <Button
-                                    secondary
-                                    disabled={busy}
-                                    label={t(
-                                      "Report post",
-                                      "Reportar publicación",
-                                    )}
-                                    onPress={() =>
-                                      run(async () => {
-                                        if (!demo) {
-                                          const r = await supabase!.rpc(
-                                            "report_forum",
-                                            {
-                                              target_id: p.id,
-                                              is_comment: false,
-                                            },
-                                          );
-                                          if (r.error) throw r.error;
-                                        }
-                                        setNotice(
-                                          demo
-                                            ? t(
-                                                "Demo report noted. No report was sent.",
-                                                "Reporte demo registrado. No se envió ningún reporte.",
-                                              )
-                                            : t(
-                                                "Report sent for review.",
-                                                "Reporte enviado para revisión.",
-                                              ),
-                                        );
-                                      })
-                                    }
-                                  />
-                                )}{" "}
-                                {(profile.role === "ambassador" ||
-                                  profile.role === "admin") && (
-                                  <Button
-                                    secondary
-                                    label={t(
-                                      "Hide post (moderator)",
-                                      "Ocultar publicación (moderación)",
-                                    )}
-                                    onPress={() =>
-                                      run(async () => {
-                                        if (demo)
-                                          await st.save("forum_posts", {
-                                            id: p.id,
-                                            hidden: true,
-                                          });
-                                        else {
-                                          const r = await supabase!.rpc(
-                                            "moderate_forum",
-                                            {
-                                              target_id: p.id,
-                                              is_comment: false,
-                                              hide: true,
-                                            },
-                                          );
-                                          if (r.error) throw r.error;
-                                          await st.refresh();
-                                        }
-                                      })
-                                    }
-                                  />
-                                )}
-                              </View>
-                            )}
-                            {thread === p.id && (
-                              <View
-                                style={{
-                                  gap: 10,
-                                  borderTopWidth: 1,
-                                  borderColor: colors.line,
-                                  paddingTop: 14,
-                                }}
-                              >
-                                {comments(p.id).map((c) => (
-                                  <View
-                                    key={c.id}
-                                    style={{
-                                      borderLeftWidth: 1,
-                                      borderLeftColor: colors.secondary,
-                                      paddingLeft: 12,
-                                    }}
-                                  >
-                                    <Text style={s.label}>
-                                      {author(c)}
-                                      {c.sample
-                                        ? t(" · Sample", " · Ejemplo")
-                                        : ""}
-                                    </Text>
-                                    <Body>
-                                      {es ? c.body_es || c.body : c.body}
-                                    </Body>
-                                    {c.hidden && (
-                                      <Body>
-                                        {t(
-                                          "Not public · awaiting moderation",
-                                          "No es pública · pendiente de moderación",
-                                        )}
-                                      </Body>
-                                    )}
-                                    {c.user_id !== profile.id && (
-                                      <>
-                                        <Button
-                                          secondary
-                                          disabled={busy}
-                                          label={t(
-                                            "Report reply",
-                                            "Reportar respuesta",
-                                          )}
-                                          onPress={() =>
-                                            run(async () => {
-                                              if (!demo) {
-                                                const r = await supabase!.rpc(
-                                                  "report_forum",
-                                                  {
-                                                    target_id: c.id,
-                                                    is_comment: true,
-                                                  },
-                                                );
-                                                if (r.error) throw r.error;
-                                              }
-                                              setNotice(
-                                                demo
-                                                  ? t(
-                                                      "Demo report noted. No report was sent.",
-                                                      "Reporte de ejemplo; no se envió.",
-                                                    )
-                                                  : t(
-                                                      "Reply reported for review.",
-                                                      "Respuesta reportada para revisión.",
-                                                    ),
-                                              );
-                                            })
-                                          }
-                                        />
-                                        <Button
-                                          secondary
-                                          disabled={busy}
-                                          label={t(
-                                            "Block reply author",
-                                            "Bloquear autor de respuesta",
-                                          )}
-                                          onPress={() =>
-                                            run(async () => {
-                                              await st.save(
-                                                "community_blocks",
-                                                {
-                                                  blocked_user_id: c.user_id,
-                                                },
-                                              );
-                                            })
-                                          }
-                                        />
-                                      </>
-                                    )}
-                                  </View>
-                                ))}
-                                {input(
-                                  "reply" + p.id,
-                                  t(
-                                    "Add a kind reply",
-                                    "Agrega una respuesta amable",
-                                  ),
-                                )}
-                                <Button
-                                  secondary
-                                  disabled={busy || p.hidden}
-                                  label={t("Reply", "Responder")}
                                   onPress={() =>
                                     run(async () => {
-                                      if (!f("reply" + p.id).trim())
-                                        throw new Error(
-                                          t(
-                                            "Write a reply first.",
-                                            "Escribe una respuesta.",
-                                          ),
-                                        );
-                                      await save("forum_comments", {
-                                        post_id: p.id,
-                                        body: f("reply" + p.id).trim(),
-                                      });
+                                      const like = data.forum_likes.find(
+                                        (l) =>
+                                          l.post_id === p.id &&
+                                          l.user_id === profile.id,
+                                      );
+                                      if (like)
+                                        await st.remove("forum_likes", like.id);
+                                      else
+                                        await st.save("forum_likes", {
+                                          post_id: p.id,
+                                        });
                                     })
                                   }
-                                />
+                                >
+                                  <Text
+                                    style={{
+                                      textAlign: "center",
+                                      color: colors.primary,
+                                      fontWeight: "700",
+                                    }}
+                                  >
+                                    ↑{"\n"}
+                                    {votes(p.id)}
+                                  </Text>
+                                </Pressable>
                               </View>
-                            )}
-                          </Card>
-                        );
-                      })}
+                              <View style={board.postBody}>
+                                <View
+                                  style={[
+                                    s.row,
+                                    { justifyContent: "space-between" },
+                                  ]}
+                                >
+                                  <Text style={s.label}>
+                                    f/{names[p.category] || p.category} ·{" "}
+                                    {author(p)}
+                                    {demo && (p.sample || p.id === "p1")
+                                      ? t(" · Sample", " · Ejemplo")
+                                      : ""}
+                                  </Text>
+                                  {pill(
+                                    "•••",
+                                    () => setMenu(menu === p.id ? "" : p.id),
+                                    false,
+                                    t("Post options: ", "Opciones: ") + p.title,
+                                  )}
+                                </View>
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={p.title}
+                                  onPress={() =>
+                                    setThread(thread === p.id ? "" : p.id)
+                                  }
+                                >
+                                  <Heading>
+                                    {es ? p.title_es || p.title : p.title}
+                                  </Heading>
+                                </Pressable>
+                                <Body>{es ? p.body_es || p.body : p.body}</Body>
+                                {p.hidden && (
+                                  <Body>
+                                    {t(
+                                      "Awaiting moderation",
+                                      "Pendiente de moderación",
+                                    )}
+                                  </Body>
+                                )}
+                                <View style={s.row}>
+                                  {pill(
+                                    t("Replies", "Respuestas") +
+                                      " · " +
+                                      comments(p.id).length,
+                                    () =>
+                                      setThread(thread === p.id ? "" : p.id),
+                                    thread === p.id,
+                                  )}
+                                </View>
+                                {menu === p.id && (
+                                  <View style={{ gap: 6 }}>
+                                    {p.user_id === profile.id && (
+                                      <Button
+                                        secondary
+                                        label={t("Delete", "Eliminar")}
+                                        onPress={() =>
+                                          remove("forum_posts", p.id)
+                                        }
+                                      />
+                                    )}{" "}
+                                    {p.user_id !== profile.id && (
+                                      <Button
+                                        secondary
+                                        disabled={busy}
+                                        label={t(
+                                          "Block author",
+                                          "Bloquear autor",
+                                        )}
+                                        onPress={() =>
+                                          run(async () => {
+                                            await st.save("community_blocks", {
+                                              blocked_user_id: p.user_id,
+                                            });
+                                          })
+                                        }
+                                      />
+                                    )}
+                                    {p.user_id !== profile.id && (
+                                      <Button
+                                        secondary
+                                        disabled={busy}
+                                        label={t(
+                                          "Report post",
+                                          "Reportar publicación",
+                                        )}
+                                        onPress={() =>
+                                          run(async () => {
+                                            if (!demo) {
+                                              const r = await supabase!.rpc(
+                                                "report_forum",
+                                                {
+                                                  target_id: p.id,
+                                                  is_comment: false,
+                                                },
+                                              );
+                                              if (r.error) throw r.error;
+                                            }
+                                            setNotice(
+                                              demo
+                                                ? t(
+                                                    "Demo report noted. No report was sent.",
+                                                    "Reporte demo registrado. No se envió ningún reporte.",
+                                                  )
+                                                : t(
+                                                    "Report sent for review.",
+                                                    "Reporte enviado para revisión.",
+                                                  ),
+                                            );
+                                          })
+                                        }
+                                      />
+                                    )}{" "}
+                                    {(profile.role === "ambassador" ||
+                                      profile.role === "admin") && (
+                                      <Button
+                                        secondary
+                                        label={t(
+                                          "Hide post (moderator)",
+                                          "Ocultar publicación (moderación)",
+                                        )}
+                                        onPress={() =>
+                                          run(async () => {
+                                            if (demo)
+                                              await st.save("forum_posts", {
+                                                id: p.id,
+                                                hidden: true,
+                                              });
+                                            else {
+                                              const r = await supabase!.rpc(
+                                                "moderate_forum",
+                                                {
+                                                  target_id: p.id,
+                                                  is_comment: false,
+                                                  hide: true,
+                                                },
+                                              );
+                                              if (r.error) throw r.error;
+                                              await st.refresh();
+                                            }
+                                          })
+                                        }
+                                      />
+                                    )}
+                                  </View>
+                                )}
+                                {thread === p.id && (
+                                  <View
+                                    style={{
+                                      gap: 10,
+                                      borderTopWidth: 1,
+                                      borderColor: colors.line,
+                                      paddingTop: 14,
+                                    }}
+                                  >
+                                    {comments(p.id).map((c) => (
+                                      <View
+                                        key={c.id}
+                                        style={{
+                                          borderLeftWidth: 1,
+                                          borderLeftColor: colors.primary,
+                                          paddingLeft: 12,
+                                        }}
+                                      >
+                                        <Text style={s.label}>
+                                          {author(c)}
+                                          {c.sample
+                                            ? t(" · Sample", " · Ejemplo")
+                                            : ""}
+                                        </Text>
+                                        <Body>
+                                          {es ? c.body_es || c.body : c.body}
+                                        </Body>
+                                        {c.hidden && (
+                                          <Body>
+                                            {t(
+                                              "Not public · awaiting moderation",
+                                              "No es pública · pendiente de moderación",
+                                            )}
+                                          </Body>
+                                        )}
+                                        {c.user_id !== profile.id && (
+                                          <>
+                                            <Button
+                                              secondary
+                                              disabled={busy}
+                                              label={t(
+                                                "Report reply",
+                                                "Reportar respuesta",
+                                              )}
+                                              onPress={() =>
+                                                run(async () => {
+                                                  if (!demo) {
+                                                    const r =
+                                                      await supabase!.rpc(
+                                                        "report_forum",
+                                                        {
+                                                          target_id: c.id,
+                                                          is_comment: true,
+                                                        },
+                                                      );
+                                                    if (r.error) throw r.error;
+                                                  }
+                                                  setNotice(
+                                                    demo
+                                                      ? t(
+                                                          "Demo report noted. No report was sent.",
+                                                          "Reporte de ejemplo; no se envió.",
+                                                        )
+                                                      : t(
+                                                          "Reply reported for review.",
+                                                          "Respuesta reportada para revisión.",
+                                                        ),
+                                                  );
+                                                })
+                                              }
+                                            />
+                                            <Button
+                                              secondary
+                                              disabled={busy}
+                                              label={t(
+                                                "Block reply author",
+                                                "Bloquear autor de respuesta",
+                                              )}
+                                              onPress={() =>
+                                                run(async () => {
+                                                  await st.save(
+                                                    "community_blocks",
+                                                    {
+                                                      blocked_user_id:
+                                                        c.user_id,
+                                                    },
+                                                  );
+                                                })
+                                              }
+                                            />
+                                          </>
+                                        )}
+                                      </View>
+                                    ))}
+                                    {input(
+                                      "reply" + p.id,
+                                      t(
+                                        "Add a kind reply",
+                                        "Agrega una respuesta amable",
+                                      ),
+                                    )}
+                                    <Button
+                                      secondary
+                                      disabled={busy || p.hidden}
+                                      label={t("Reply", "Responder")}
+                                      onPress={() =>
+                                        run(async () => {
+                                          if (!f("reply" + p.id).trim())
+                                            throw new Error(
+                                              t(
+                                                "Write a reply first.",
+                                                "Escribe una respuesta.",
+                                              ),
+                                            );
+                                          await save("forum_comments", {
+                                            post_id: p.id,
+                                            body: f("reply" + p.id).trim(),
+                                          });
+                                        })
+                                      }
+                                    />
+                                  </View>
+                                )}
+                              </View>
+                            </View>
+                          );
+                        })}
+                      </View>
                       {!posts.length && (
                         <Body>
                           {t(
@@ -3112,6 +3143,19 @@ function Screen() {
                 >
                   {t("Preferences", "Preferencias")}
                 </Text>
+                <View style={[s.row, { justifyContent: "space-between" }]}>
+                  <Text style={settingsStyles.groupLabel}>
+                    {t("Dark mode", "Modo oscuro")}
+                  </Text>
+                  <Switch
+                    accessibilityLabel={t("Dark mode", "Modo oscuro")}
+                    disabled={!appearance.ready}
+                    value={appearance.dark}
+                    onValueChange={(v) =>
+                      appearance.change({ theme: v ? "night" : "plum" })
+                    }
+                  />
+                </View>
                 <Text style={settingsStyles.groupLabel}>
                   {t("App language", "Idioma de la aplicación")}
                 </Text>
@@ -3463,3 +3507,58 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+const board = StyleSheet.create({
+  header: {
+    gap: 10,
+    backgroundColor: colors.white,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  banner: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: colors.primary,
+    borderRadius: 9,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.accent,
+  },
+  bannerType: {
+    color: colors.white,
+    fontWeight: "700",
+    fontSize: 11,
+    letterSpacing: 1.7,
+  },
+  identity: { flexDirection: "row", gap: 12, alignItems: "center" },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.secondary,
+  },
+  initials: { fontSize: 27, fontWeight: "800", color: colors.primary },
+  heading: { fontSize: 24, fontWeight: "800", color: colors.ink },
+  feed: {
+    backgroundColor: colors.white,
+    borderColor: colors.line,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  post: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
+  rail: {
+    width: 50,
+    alignItems: "center",
+    backgroundColor: colors.canvas,
+    paddingTop: 12,
+  },
+  postBody: { flex: 1, minWidth: 0, padding: 14, gap: 10 },
+});
