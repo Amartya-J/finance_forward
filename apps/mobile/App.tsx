@@ -13,8 +13,15 @@ import {
   useWindowDimensions,
   View,
   KeyboardAvoidingView,
-} from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+} from "./src/appearance";
+import MorePreferences from "./src/MorePreferences";
+import {
+  AppearanceProvider,
+  SafeAreaView,
+  useAppearance,
+  useTint,
+} from "./src/appearance";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Ionicons from "./src/AppIcons";
 import { Provider, useStore } from "./src/store";
@@ -376,6 +383,8 @@ function SettingsRow({
 }
 
 function Screen() {
+  const appearance = useAppearance();
+  const tint = useTint();
   const { width } = useWindowDimensions();
   const wideWelcome = width >= 900;
   const st = useStore();
@@ -652,7 +661,7 @@ function Screen() {
   if (!profile)
     return (
       <SafeAreaView style={welcome.page}>
-        <StatusBar style="dark" />
+        <StatusBar style={appearance.dark ? "light" : "dark"} />
         <ScrollView
           contentContainerStyle={welcome.content}
           keyboardShouldPersistTaps="handled"
@@ -1044,7 +1053,7 @@ function Screen() {
     (key === "More" && ["Settings", "Resources", "Ambassador"].includes(tab));
   return (
     <SafeAreaView style={s.page} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style={appearance.dark ? "light" : "dark"} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -2419,6 +2428,12 @@ function Screen() {
           )}
           {tab === "More" && (
             <>
+              <MorePreferences
+                es={es}
+                language={(v) =>
+                  run(() => st.setLanguage(v === "Español" ? "es" : "en"))
+                }
+              />
               <View style={settingsStyles.section}>
                 <Text
                   accessibilityRole="header"
@@ -3162,7 +3177,7 @@ function Screen() {
               <Ionicons
                 name={icon as any}
                 size={21}
-                color={navSelected(key) ? colors.primary : colors.white}
+                color={tint(navSelected(key) ? colors.primary : colors.white)}
               />
             </View>
             <Text
@@ -3183,9 +3198,11 @@ function Screen() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <Provider>
-        <Screen />
-      </Provider>
+      <AppearanceProvider>
+        <Provider>
+          <Screen />
+        </Provider>
+      </AppearanceProvider>
     </SafeAreaProvider>
   );
 }

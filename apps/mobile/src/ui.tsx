@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, View, StyleSheet } from "react-native";
+import { Pressable, Text, TextInput, View, StyleSheet } from "./appearance";
 import Ionicons from "./AppIcons";
 import { useStore } from "./store";
 export const colors = {

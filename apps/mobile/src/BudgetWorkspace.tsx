@@ -1,3 +1,4 @@
+import { useAppearance } from "./appearance";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useState } from "react";
 import {
@@ -11,7 +12,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-} from "react-native";
+} from "./appearance";
 import {
   Body,
   Button,
@@ -99,6 +100,7 @@ export default function BudgetWorkspace({
   remove: (id: string) => Promise<void>;
 }) {
   const t = (en: string, sp: string) => (es ? sp : en);
+  const { reduce } = useAppearance();
   const [draft, setDraft] = useState<{
     id?: string;
     category: string;
@@ -658,7 +660,7 @@ export default function BudgetWorkspace({
         {draft && (
           <Modal
             transparent
-            animationType="fade"
+            animationType={reduce ? "none" : "fade"}
             visible
             onRequestClose={() => {
               if (!saving) setDraft(null);

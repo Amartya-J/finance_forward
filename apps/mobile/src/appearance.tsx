@@ -1,0 +1,266 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  forwardRef,
+} from "react";
+import {
+  Text as NativeText,
+  TextInput as NativeInput,
+  View as NativeView,
+  Pressable as NativePressable,
+  StyleSheet,
+  AccessibilityInfo,
+  useColorScheme,
+} from "react-native";
+import type {
+  TextProps,
+  TextInputProps,
+  ViewProps,
+  PressableProps,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SafeAreaView as Safe } from "react-native-safe-area-context";
+export {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  useWindowDimensions,
+  KeyboardAvoidingView,
+  Image,
+  Modal,
+} from "react-native";
+type Pref = {
+  theme: "plum" | "ocean" | "forest" | "night" | "system";
+  size: "standard" | "large" | "largest";
+  spacing: boolean;
+  contrast: boolean;
+  motion: boolean;
+};
+export const defaults: Pref = {
+  theme: "plum",
+  size: "standard",
+  spacing: false,
+  contrast: false,
+  motion: false,
+};
+const key = "finance-forward-appearance-v1";
+const C = createContext({
+  prefs: defaults,
+  change: (_p: Partial<Pref>) => {},
+  ready: false,
+  dark: false,
+  reduce: false,
+});
+export const useAppearance = () => useContext(C);
+export function AppearanceProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [prefs, set] = useState<Pref>(defaults),
+    [ready, setReady] = useState(false),
+    [osMotion, setOSMotion] = useState(false);
+  const os = useColorScheme();
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(key)
+      .then((raw) => {
+        if (raw && active) {
+          const p = JSON.parse(raw);
+          set({
+            theme: ["plum", "forest", "ocean", "night", "system"].includes(
+              p.theme,
+            )
+              ? p.theme
+              : "plum",
+            size: ["standard", "large", "largest"].includes(p.size)
+              ? p.size
+              : "standard",
+            spacing: p.spacing === true,
+            contrast: p.contrast === true,
+            motion: p.motion === true,
+          });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((x) => {
+        if (active) setOSMotion(x);
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setOSMotion,
+    );
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+  useEffect(() => {
+    if (ready) AsyncStorage.setItem(key, JSON.stringify(prefs)).catch(() => {});
+  }, [prefs, ready]);
+  return (
+    <C.Provider
+      value={{
+        prefs,
+        ready,
+        change: (p) => set((old) => ({ ...old, ...p })),
+        dark:
+          prefs.theme === "night" ||
+          (prefs.theme === "system" && os === "dark"),
+        reduce: prefs.motion || osMotion,
+      }}
+    >
+      {children}
+    </C.Provider>
+  );
+}
+type Config = ReturnType<typeof useAppearance>;
+function color(value: unknown, c: Config): unknown {
+  if (typeof value !== "string") return value;
+  let hex = value.toLowerCase();
+  if (hex === "white") hex = "#ffffff";
+  if (hex === "black") hex = "#000000";
+  if (/^#[0-9a-f]{3}$/.test(hex))
+    hex =
+      "#" +
+      hex
+        .slice(1)
+        .split("")
+        .map((v) => v + v)
+        .join("");
+  const rgba = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([.\d]+)\)$/.exec(hex);
+  if (c.dark && rgba) {
+    const mapped = String(
+      color(
+        "#" +
+          rgba
+            .slice(1, 4)
+            .map((n) => Number(n).toString(16).padStart(2, "0"))
+            .join(""),
+        c,
+      ),
+    );
+    return (
+      "rgba(" +
+      [1, 3, 5].map((i) => parseInt(mapped.slice(i, i + 2), 16)).join(",") +
+      "," +
+      rgba[4] +
+      ")"
+    );
+  }
+  if (!/^#[0-9a-f]{6}$/.test(hex)) return value;
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [r, g, b] = rgb;
+  if (!c.dark && (c.prefs.theme === "forest" || c.prefs.theme === "ocean")) {
+    if (r > g * 1.12 && b > g * 1.04 && r >= b)
+      return r + g + b > 530
+        ? c.prefs.theme === "forest"
+          ? "#dceee4"
+          : "#e3edf8"
+        : c.prefs.theme === "forest"
+          ? "#164f40"
+          : "#174e78";
+    if (hex === "#f7eccd" || hex === "#eed578")
+      return c.prefs.theme === "forest" ? "#bfe5c8" : "#c4e5fa";
+  }
+  if (!c.dark) return value;
+  // Mirror lightness while retaining hue, so light ink on dark panels remains paired.
+  const shift = 255 - Math.max(...rgb) - Math.min(...rgb);
+  return (
+    "#" +
+    rgb
+      .map((n) =>
+        Math.max(0, Math.min(255, Math.round((n + shift) * 0.88 + 12)))
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+function style(raw: any, c: Config, text = false): any {
+  const base = StyleSheet.flatten(raw) || {},
+    out: any = {};
+  if (text) {
+    const k = { standard: 1, large: 1.18, largest: 1.36 }[c.prefs.size],
+      sz = base.fontSize ?? 14;
+    if (k !== 1) out.fontSize = Math.round(sz * k);
+    if (k !== 1 || c.prefs.spacing)
+      out.lineHeight = Math.ceil(
+        Math.max(
+          base.lineHeight ?? sz * 1.25,
+          sz * (c.prefs.spacing ? 1.65 : 1.18),
+        ) * k,
+      );
+    if (c.prefs.spacing)
+      out.letterSpacing = Math.max(base.letterSpacing ?? 0, 0.4);
+    if (!base.color && c.dark) out.color = "#ededed";
+  }
+  for (const prop of Object.keys(base))
+    if (prop === "color" || prop.endsWith("Color")) {
+      const next = color(base[prop], c);
+      if (next !== base[prop]) out[prop] = next;
+    }
+  if (text && c.prefs.contrast) {
+    const v = String(out.color || base.color || (c.dark ? "#fff" : "#222"));
+    const m = /^#([a-f0-9]{6})$/i.exec(v);
+    if (m) {
+      const n = parseInt(m[1], 16);
+      out.color =
+        (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150
+          ? "#ffffff"
+          : "#151015";
+    }
+  }
+  return [raw, out];
+}
+export const Text = forwardRef<NativeText, TextProps>((p, ref) => {
+  const c = useAppearance();
+  return <NativeText {...p} ref={ref} style={style(p.style, c, true)} />;
+});
+export const TextInput = forwardRef<NativeInput, TextInputProps>((p, ref) => {
+  const c = useAppearance();
+  return (
+    <NativeInput
+      {...p}
+      ref={ref}
+      placeholderTextColor={color(p.placeholderTextColor, c) as any}
+      style={style(p.style, c, true)}
+    />
+  );
+});
+export type View = NativeView;
+export const View = forwardRef<NativeView, ViewProps>((p, ref) => {
+  const c = useAppearance();
+  return <NativeView {...p} ref={ref} style={style(p.style, c)} />;
+});
+export const Pressable = forwardRef<NativeView, PressableProps>(
+  ({ style: s, ...p }, ref) => {
+    const c = useAppearance();
+    return (
+      <NativePressable
+        {...p}
+        ref={ref}
+        style={typeof s === "function" ? (x) => style(s(x), c) : style(s, c)}
+      />
+    );
+  },
+);
+export const SafeAreaView = (p: React.ComponentProps<typeof Safe>) => {
+  const c = useAppearance();
+  return <Safe {...p} style={style(p.style, c)} />;
+};
+export const useTint = () => {
+  const c = useAppearance();
+  return (v: string) => color(v, c) as string;
+};

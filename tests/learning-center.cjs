@@ -254,6 +254,36 @@ const assert = require("node:assert/strict");
     }
     await page.getByRole("button", { name: /Open the stand/ }).click();
     await page.getByText("Cups sold", { exact: true }).waitFor();
+    await page.getByRole("tab", { name: "More", exact: true }).click();
+    const heading = page.getByRole("heading", { name: "Personalize your app" });
+    const font = () =>
+      heading.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const initial = await font();
+    await page.getByRole("button", { name: "Ocean", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Extra large", exact: true })
+      .click();
+    await page.getByRole("switch", { name: "Roomier text spacing" }).click();
+    await page.getByRole("switch", { name: "Reduce motion" }).click();
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    assert((await font()) > initial);
+    const fg = await heading.evaluate((e) => getComputedStyle(e).color);
+    await page.reload();
+    await page.getByRole("tab", { name: "More", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Extra large", exact: true })
+      .waitFor();
+    assert((await font()) > initial);
+    assert.equal(await heading.evaluate((e) => getComputedStyle(e).color), fg);
+    await page.getByRole("button", { name: "Español", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Personaliza tu aplicación" })
+      .waitFor();
+    await page
+      .getByRole("button", { name: "Restablecer apariencia", exact: true })
+      .click();
+    await page.getByRole("button", { name: "English", exact: true }).click();
+    assert.equal(await font(), initial);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: returning demo → budget, investing and business topic links → closing ledger; no JS exceptions.",

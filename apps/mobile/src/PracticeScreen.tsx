@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
+} from "./appearance";
 import { Button, colors, Field } from "./ui";
 import type { Language } from "./domain";
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, View } from "./appearance";
 import { Row } from "./domain";
 export default function ResourceMap({ rows }: { rows: Row[] }) {
   return (

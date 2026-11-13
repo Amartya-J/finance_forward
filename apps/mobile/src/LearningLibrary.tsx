@@ -1,15 +1,17 @@
+import {useAppearance} from "./appearance";
 import React,{useRef,useState} from "react";
-import {Image,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {Image,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "./appearance";
 import type {Row} from "./domain";
 
 type Shelf={name:string;rows:Row[]};
 const cloth=["#66304b","#454e37","#7b493c","#344954","#554266"];
 const serif=Platform.OS==="ios"?"Georgia":"serif";
 export default function LearningLibrary({shelves,es,title,open,complete}:{shelves:Shelf[];es:boolean;title:(r:Row)=>string;open:(r:Row)=>void;complete:(r:Row)=>boolean}){
+ const {reduce}=useAppearance();
  const [query,setQuery]=useState(""); const [width,setWidth]=useState(320); const [offset,setOffset]=useState(0); const [extent,setExtent]=useState(0);const rail=useRef<ScrollView>(null);
  const tr=(en:string,sp:string)=>es?sp:en;
  const bays=shelves.flatMap((s,si)=>{const rows=s.rows.filter(r=>title(r).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));return Array.from({length:Math.ceil(rows.length/2)},(_,j)=>({...s,si,j,rows:rows.slice(j*2,j*2+2)}))});
- const move=(dir:number)=>rail.current?.scrollTo({x:Math.max(0,Math.min(extent-width,offset+dir*bayWidth)),animated:true});const bayWidth=Math.max(300,width);
+ const move=(dir:number)=>rail.current?.scrollTo({x:Math.max(0,Math.min(extent-width,offset+dir*bayWidth)),animated:!reduce});const bayWidth=Math.max(300,width);
  return <View style={st.room} onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
  <View style={st.header}><Text style={st.small}>FINANCE FORWARD   /   {tr("READING ROOM","SALA DE LECTURA")}</Text><Text accessibilityRole="header" style={st.heading}>{tr("The library","La biblioteca")}</Text><Text style={st.sub}>{tr("Browse the shelves. Choose a book to open it.","Recorre los estantes. Elige un libro para abrirlo.")}</Text>
  <TextInput accessibilityLabel={tr("Find a title","Buscar un título")} placeholder={tr("Find a title…","Buscar un título…")} placeholderTextColor="#c0aa93" value={query} onChangeText={q=>{setQuery(q);rail.current?.scrollTo({x:0,animated:false})}} style={st.search}/></View>
