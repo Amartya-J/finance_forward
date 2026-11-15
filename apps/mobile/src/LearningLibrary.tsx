@@ -1,25 +1,92 @@
-import {useAppearance} from "./appearance";
-import React,{useRef,useState} from "react";
-import {Image,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "./appearance";
-import type {Row} from "./domain";
+import React, { useState } from "react";
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "./appearance";
+import type { Row } from "./domain";
 
-type Shelf={name:string;rows:Row[]};
-const cloth=["#66304b","#454e37","#7b493c","#344954","#554266"];
-const serif=Platform.OS==="ios"?"Georgia":"serif";
-export default function LearningLibrary({shelves,es,title,open,complete}:{shelves:Shelf[];es:boolean;title:(r:Row)=>string;open:(r:Row)=>void;complete:(r:Row)=>boolean}){
- const {reduce}=useAppearance();
- const [query,setQuery]=useState(""); const [width,setWidth]=useState(320); const [offset,setOffset]=useState(0); const [extent,setExtent]=useState(0);const rail=useRef<ScrollView>(null);
- const tr=(en:string,sp:string)=>es?sp:en;
- const bays=shelves.flatMap((s,si)=>{const rows=s.rows.filter(r=>title(r).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));return Array.from({length:Math.ceil(rows.length/2)},(_,j)=>({...s,si,j,rows:rows.slice(j*2,j*2+2)}))});
- const move=(dir:number)=>rail.current?.scrollTo({x:Math.max(0,Math.min(extent-width,offset+dir*bayWidth)),animated:!reduce});const bayWidth=Math.max(300,width);
- return <View style={st.room} onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
- <View style={st.header}><Text style={st.small}>FINANCE FORWARD   /   {tr("READING ROOM","SALA DE LECTURA")}</Text><Text accessibilityRole="header" style={st.heading}>{tr("The library","La biblioteca")}</Text><Text style={st.sub}>{tr("Browse the shelves. Choose a book to open it.","Recorre los estantes. Elige un libro para abrirlo.")}</Text>
- <TextInput accessibilityLabel={tr("Find a title","Buscar un título")} placeholder={tr("Find a title…","Buscar un título…")} placeholderTextColor="#c0aa93" value={query} onChangeText={q=>{setQuery(q);rail.current?.scrollTo({x:0,animated:false})}} style={st.search}/></View>
- <ScrollView ref={rail} horizontal onContentSizeChange={w=>setExtent(w)} onScroll={e=>setOffset(e.nativeEvent.contentOffset.x)} scrollEventThrottle={16} showsHorizontalScrollIndicator contentContainerStyle={{alignItems:"stretch"}}>
- {bays.map(({name,si,j,rows})=><View key={si+":"+j} style={[st.bay,{width:bayWidth,height:Math.min(600,Math.max(360,width*.58)),paddingTop:0,borderLeftWidth:0,borderRightWidth:1}]}><Image accessible={false} source={require("../assets/reading-room.jpg")} resizeMode="cover" style={{position:"absolute",width:"100%",height:"100%"}}/>
- <Text style={{alignSelf:"flex-start",margin:14,color:"#fff3da",fontSize:11,letterSpacing:1.6,backgroundColor:"#231d18",padding:7}}>{String(si+1).padStart(2,"0")}  /  {name.toLocaleUpperCase()}</Text>
- {rows.map((r,k)=><Pressable key={r.id} accessibilityRole="button" accessibilityLabel={title(r)} onPress={()=>open(r)} style={({pressed})=>({position:"absolute",left:k?"53%":"9%",top:k?"52%":"44%",maxWidth:"39%",padding:9,borderLeftWidth:3,borderColor:"#e6bd78",backgroundColor:pressed?"#704b32":"rgba(26,22,18,.93)"})}><Text style={st.imprint}>{complete(r)?"✓":"○"}  /  {String(j*2+k+1).padStart(2,"0")}</Text><Text style={[st.title,{fontSize:17,lineHeight:20}]}>{title(r)} ↗</Text></Pressable>)}</View>)}</ScrollView>
- {!bays.length&&<Text style={[st.sub,{padding:20}]}>{tr("No titles found.","No se encontraron títulos.")}</Text>}
- <View style={st.footer}><Text style={st.small}>{tr("SHELVES","ESTANTES")}   {bays.length?Math.min(bays.length,Math.floor((offset+width/2)/bayWidth)+1):0} / {bays.length}</Text><View style={{flexDirection:"row",gap:8}}>{[-1,1].map(dir=>{const off=dir<0?offset<2:offset+width>=extent-2;return <Pressable key={dir} accessibilityRole="button" accessibilityLabel={dir<0?tr("Previous shelf","Estante anterior"):tr("Next shelf","Estante siguiente")} disabled={off} onPress={()=>move(dir)} style={[st.arrow,off&&{opacity:.3}]}><Text style={{color:"#ffedce",fontSize:20}}>{dir<0?"←":"→"}</Text></Pressable>})}</View></View></View>
+type Shelf = { name: string; rows: Row[] };
+const covers = ["#EED578", "#F1D8D8", "#D7E5DB", "#E5D9F0", "#F0E2CA"];
+
+export default function LearningLibrary({ shelves, es, title, open, complete }: {
+  shelves: Shelf[]; es: boolean; title: (r: Row) => string; open: (r: Row) => void; complete: (r: Row) => boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [shelf, setShelf] = useState("all");
+  const { width } = useWindowDimensions();
+  const t = (en: string, sp: string) => es ? sp : en;
+  const rows = shelves.flatMap((group, groupIndex) => group.rows.map((row, index) => ({ row, group: group.name, groupIndex, index })));
+  const shown = rows.filter(item => (shelf === "all" || item.group === shelf) && title(item.row).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+
+  return <View style={st.room}>
+    <View style={st.hero}>
+      <Image accessible={false} source={require("../assets/reading-room.jpg")} resizeMode="cover" style={st.heroImage} />
+      <View style={st.heroShade} />
+      <Text style={st.kicker}>{t("FINANCE FORWARD  /  READING ROOM", "FINANCE FORWARD  /  SALA DE LECTURA")}</Text>
+      <Text accessibilityRole="header" style={st.title}>{t("Find your next idea.", "Encuentra tu próxima idea.")}</Text>
+      <Text style={st.heroBody}>{t("Guides, stories and lessons for every stage of your money journey.", "Guías, historias y lecciones para cada etapa de tu camino financiero.")}</Text>
+    </View>
+    <View style={st.catalog}>
+      <View style={st.catalogHeading}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={st.eyebrow}>{t("THE COLLECTION", "LA COLECCIÓN")}</Text>
+          <Text accessibilityRole="header" style={st.catalogTitle}>{t("Browse the library", "Explora la biblioteca")}</Text>
+        </View>
+        <Text style={st.count}>{shown.length} {shown.length === 1 ? t("title", "título") : t("titles", "títulos")}</Text>
+      </View>
+      <TextInput accessibilityLabel={t("Find a title", "Buscar un título")} placeholder={t("Search by title…", "Buscar por título…")} placeholderTextColor="#7D6C74" value={query} onChangeText={setQuery} style={st.search} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.filters}>
+        {[{ name: "all", label: t("All titles", "Todos") }, ...shelves.map(group => ({ name: group.name, label: group.name }))].map(item =>
+          <Pressable key={item.name} accessibilityRole="button" accessibilityState={{ selected: shelf === item.name }} onPress={() => setShelf(item.name)} style={[st.filter, shelf === item.name && st.filterActive]}>
+            <Text style={[st.filterText, shelf === item.name && st.filterTextActive]}>{item.label}</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+      <View style={st.grid}>
+        {shown.map(({ row, group, groupIndex, index }) =>
+          <Pressable key={group + ":" + row.id} accessibilityRole="button" accessibilityLabel={title(row)} onPress={() => open(row)} style={({ pressed }) => [st.book, { width: width >= 850 ? "32%" : "100%", opacity: pressed ? 0.72 : 1 }]}>
+            <View style={[st.bookMark, { backgroundColor: covers[groupIndex % covers.length] }]}>
+              <Text style={st.bookNumber}>{String(index + 1).padStart(2, "0")}</Text><Text style={st.bookArrow}>↗</Text>
+            </View>
+            <View style={st.bookContent}>
+              <Text numberOfLines={1} style={st.bookGroup}>{group.toLocaleUpperCase()}</Text>
+              <Text style={st.bookTitle}>{title(row)}</Text>
+              <Text style={st.bookState}>{complete(row) ? t("✓ Completed", "✓ Completado") : t("Open title  →", "Abrir título  →")}</Text>
+            </View>
+          </Pressable>
+        )}
+      </View>
+      {!shown.length && <View style={st.empty}><Text style={st.emptyTitle}>{t("No titles found", "No se encontraron títulos")}</Text><Text style={st.emptyBody}>{t("Try another word or choose All titles.", "Prueba otra palabra o elige Todos.")}</Text></View>}
+    </View>
+  </View>;
 }
-const st=StyleSheet.create({room:{borderTopWidth:10,borderTopColor:"#11100f",backgroundColor:"#191817",overflow:"hidden"},header:{padding:22,gap:9},small:{color:"#dfbd83",fontSize:10,letterSpacing:1.6,fontWeight:"700"},heading:{fontFamily:serif,fontSize:44,color:"#fff3de"},sub:{color:"#e6d6c2",fontSize:15},search:{color:"#fff3de",borderBottomWidth:1,borderColor:"#806c55",paddingVertical:9},bay:{backgroundColor:"#594435",borderLeftWidth:9,borderRightWidth:3,borderColor:"#362920",paddingTop:16},plaque:{color:"#f3dfba",alignSelf:"center",fontSize:11,letterSpacing:1.4},light:{backgroundColor:"#ffdfa3",shadowColor:"#ffdb8c",shadowRadius:12,shadowOpacity:1,shadowOffset:{width:0,height:5},height:3,marginHorizontal:20,marginTop:13},books:{height:242,flexDirection:"row",alignItems:"flex-end",paddingHorizontal:14,gap:8,backgroundColor:"rgba(42,28,16,.38)"},book:{flex:1,maxWidth:165,borderLeftWidth:7,borderColor:"#322821",padding:11,justifyContent:"space-between",borderTopRightRadius:4},imprint:{color:"#eed29c",borderBottomWidth:1,borderColor:"#b59a72",paddingBottom:7,fontSize:10,letterSpacing:2},title:{fontFamily:serif,color:"#fff3da",fontSize:20,lineHeight:24},folio:{color:"#f5d89c",fontSize:11},ledge:{backgroundColor:"#d6b78c",height:21,borderBottomWidth:12,borderColor:"#473426"},footer:{padding:14,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},arrow:{borderWidth:1,borderColor:"#967d60",width:42,height:42,alignItems:"center",justifyContent:"center"}});
+
+const st = StyleSheet.create({
+  room: { backgroundColor: "#FFFAF2", borderWidth: 1, borderColor: "#D6C8C0", borderRadius: 12, overflow: "hidden" },
+  hero: { minHeight: 260, padding: 25, justifyContent: "flex-end", gap: 10, overflow: "hidden" },
+  heroImage: { position: "absolute", width: "100%", height: "100%" },
+  heroShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(30,17,26,0.76)" },
+  kicker: { color: "#EED578", fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
+  title: { color: "#FFF9ED", fontFamily: "Georgia", fontSize: 44, lineHeight: 47, letterSpacing: -1.5, maxWidth: 680 },
+  heroBody: { color: "#F6E9DF", fontSize: 15, lineHeight: 22, maxWidth: 580 },
+  catalog: { padding: 22, gap: 21 },
+  catalogHeading: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
+  eyebrow: { color: "#A62F73", fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
+  catalogTitle: { color: "#321C2C", fontSize: 27, fontWeight: "800", letterSpacing: -0.8 },
+  count: { color: "#6A5A61", fontSize: 12, fontWeight: "700" },
+  search: { borderWidth: 1, borderColor: "#BFAEB4", backgroundColor: "#FFFFFF", borderRadius: 10, minHeight: 52, paddingHorizontal: 16, color: "#321C2C", fontSize: 15 },
+  filters: { gap: 8, paddingBottom: 3 },
+  filter: { paddingVertical: 11, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: "#C9BAC0", backgroundColor: "#FFFDF9" },
+  filterActive: { backgroundColor: "#662044", borderColor: "#662044" },
+  filterText: { color: "#543D4B", fontSize: 13, fontWeight: "700" },
+  filterTextActive: { color: "#FFFFFF" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  book: { flexDirection: "row", minHeight: 156, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D8CFC9", borderRadius: 9, overflow: "hidden" },
+  bookMark: { width: 58, alignItems: "center", justifyContent: "space-between", paddingVertical: 16 },
+  bookNumber: { color: "#47253A", fontSize: 12, fontWeight: "800" },
+  bookArrow: { color: "#47253A", fontSize: 22, fontWeight: "700" },
+  bookContent: { flex: 1, padding: 16, justifyContent: "space-between", gap: 10 },
+  bookGroup: { color: "#9C316C", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  bookTitle: { color: "#2E2430", fontFamily: "Georgia", fontSize: 21, lineHeight: 24 },
+  bookState: { color: "#68545F", fontSize: 12, fontWeight: "700" },
+  empty: { padding: 24, backgroundColor: "#F4EEE7", borderRadius: 8, gap: 6 },
+  emptyTitle: { color: "#321C2C", fontSize: 18, fontWeight: "800" },
+  emptyBody: { color: "#68545F", fontSize: 14 },
+});

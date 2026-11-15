@@ -31,51 +31,52 @@ export function BudgetOverview({
   es,
   demo,
   cash,
+  onOpenBudget,
 }: {
   income: number;
   expenses: number;
   es: boolean;
   demo: boolean;
   cash: (n: number) => string;
+  onOpenBudget: () => void;
 }) {
   const t = (en: string, sp: string) => (es ? sp : en);
   const net = income - expenses;
+  const planned = income > 0 ? Math.min(100, Math.max(0, Math.round((expenses / income) * 100))) : 0;
+  const viewWidth = useWindowDimensions().width;
+  const compact = viewWidth < 560;
+  const wide = viewWidth >= 850;
   return (
-    <View style={st.summary}>
-      <Text style={st.folio}>FINANCE FORWARD / 01</Text>
-      <Text style={st.kicker}>
-        {new Date()
-          .toLocaleDateString(es ? "es-US" : "en-US", {
-            month: "long",
-            year: "numeric",
-          })
-          .toLocaleUpperCase()}{" "}
-        ·{" "}
-        {demo
-          ? t("SAMPLE HOUSEHOLD", "HOGAR DE EJEMPLO")
-          : t("MONTHLY PLAN", "PLAN MENSUAL")}
-      </Text>
-      <Text accessibilityRole="header" style={st.headline}>
-        {t("Monthly budget", "Presupuesto mensual")}
-        <Text style={{ fontStyle: "italic", color: "#a12773" }}>.</Text>
-      </Text>
-      <Text accessibilityRole="header" style={st.white}>
-        {net < 0
-          ? t("Over budget", "Déficit previsto")
-          : t("Left to allocate", "Disponible para asignar")}
-      </Text>
-      <Text style={st.balance}>{cash(Math.abs(net))}</Text>
-      <View style={st.stats}>
-        {[
-          [t("Planned income", "Ingresos previstos"), cash(income)],
-          [t("Planned expenses", "Gastos previstos"), cash(expenses)],
-        ].map(([k, v]) => (
-          <View key={k} style={{ flex: 1 }}>
-            <Text style={st.kicker}>{k}</Text>
-            <Text style={st.white}>{v}</Text>
-          </View>
-        ))}
+    <View style={st.fieldNote}>
+      <View pointerEvents="none" style={[st.noteCircle, wide && { width: 350, height: 350, borderRadius: 175 }]} />
+      <View style={st.noteHeader}>
+        <Text style={st.noteKicker}>{t("THE MONTHLY FIELD NOTE", "LA NOTA DEL MES")}</Text>
+        <Text style={st.noteEdition}>{new Date().toLocaleDateString(es ? "es-US" : "en-US", { month: "short", year: "numeric" }).toUpperCase()}</Text>
       </View>
+      <View style={[st.noteMain, compact && { minHeight: 130 }, wide && { minHeight: 220 }]}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text accessibilityRole="header" style={[st.noteTitle, compact && { fontSize: 34, lineHeight: 37 }, wide && { fontSize: 56, lineHeight: 58 }]}>{compact ? t("Money in\nmotion.", "Dinero en\nmovimiento.") : t("Your money,\nin motion.", "Tu dinero,\nen movimiento.")}</Text>
+          <Text style={st.noteCaption}>{demo ? t("A sample month you can shape as you explore.", "Un mes de ejemplo para explorar y ajustar.") : t("A clearer view of your monthly plan.", "Una vista más clara de tu plan mensual.")}</Text>
+        </View>
+        <View style={[st.donut, compact && { width: 112, height: 112, borderRadius: 56 }, wide && { width: 218, height: 218, borderRadius: 109 }, Platform.OS === "web" && ({ backgroundImage: `conic-gradient(#C6358D ${planned}%, #E8C9AE ${planned}% 100%)` } as any)]}>
+          <View style={[st.donutCenter, compact && { width: 82, height: 82, borderRadius: 41 }, wide && { width: 160, height: 160, borderRadius: 80 }]}>
+            <Text style={[st.donutValue, compact && { fontSize: 23, lineHeight: 27 }, wide && { fontSize: 43, lineHeight: 47 }]}>{planned}%</Text>
+            <Text style={st.donutLabel}>{t("planned", "previsto")}</Text>
+          </View>
+        </View>
+      </View>
+      <View style={st.noteBalance}>
+        <Text style={st.noteBalanceLabel}>{net < 0 ? t("OVER BUDGET", "DÉFICIT PREVISTO") : t("LEFT TO ALLOCATE", "DISPONIBLE PARA ASIGNAR")}</Text>
+        <Text style={st.noteAmount}>{cash(Math.abs(net))}</Text>
+        <View style={st.noteBar}><View style={[st.noteBarFill, { width: `${planned}%` }]} /></View>
+        <View style={st.noteLegend}>
+          <Text style={st.noteLegendText}>{t("INCOME", "INGRESOS")}  {cash(income)}</Text>
+          <Text style={st.noteLegendText}>{t("PLANNED", "PREVISTO")}  {cash(expenses)}</Text>
+        </View>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("Open monthly budget", "Abrir presupuesto mensual")} onPress={onOpenBudget} style={st.noteAction}>
+        <Text style={st.noteActionText}>{t("OPEN YOUR MONTHLY PLAN", "ABRE TU PLAN MENSUAL")}</Text><Text style={st.noteActionArrow}>↗</Text>
+      </Pressable>
     </View>
   );
 }
@@ -872,24 +873,48 @@ export default function BudgetWorkspace({
   );
 }
 const st = StyleSheet.create({
+  fieldNote: { backgroundColor: "#F6DEBC", borderRadius: 20, borderWidth: 1, borderColor: "#4B263B", overflow: "hidden", padding: 24, gap: 20 },
+  noteCircle: { position: "absolute", right: -65, top: -80, width: 230, height: 230, borderRadius: 115, backgroundColor: "#F0CFA7", borderWidth: 1, borderColor: "#D3AE87" },
+  noteHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
+  noteKicker: { color: "#5A233D", fontSize: 11, fontWeight: "900", letterSpacing: 1.5 },
+  noteEdition: { color: "#644656", fontSize: 11, fontWeight: "700", letterSpacing: 0.6 },
+  noteMain: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 160 },
+  noteTitle: { color: "#321C2C", fontFamily: "Georgia", fontSize: 42, lineHeight: 44, letterSpacing: -1.7 },
+  noteCaption: { color: "#6C4D5A", fontSize: 14, lineHeight: 20, maxWidth: 245, marginTop: 10 },
+  donut: { width: 138, height: 138, borderRadius: 69, backgroundColor: "#C6358D", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#9B526D" },
+  donutCenter: { width: 100, height: 100, borderRadius: 50, backgroundColor: "#F6DEBC", alignItems: "center", justifyContent: "center" },
+  donutValue: { color: "#321C2C", fontSize: 28, lineHeight: 32, fontWeight: "900", letterSpacing: -1 },
+  donutLabel: { color: "#6C4D5A", fontSize: 10, fontWeight: "700", textTransform: "uppercase" },
+  noteBalance: { backgroundColor: "#FFF9EE", borderRadius: 13, padding: 18, gap: 8, borderWidth: 1, borderColor: "#E2C9B4" },
+  noteBalanceLabel: { color: "#8D2C62", fontSize: 11, fontWeight: "900", letterSpacing: 1.3 },
+  noteAmount: { color: "#321C2C", fontFamily: "Georgia", fontSize: 48, lineHeight: 53, fontWeight: "700", letterSpacing: -2, fontVariant: ["tabular-nums"] },
+  noteBar: { height: 9, borderRadius: 5, backgroundColor: "#E8D9CC", overflow: "hidden", marginTop: 3 },
+  noteBarFill: { height: 9, borderRadius: 5, backgroundColor: "#C6358D" },
+  noteLegend: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  noteLegendText: { color: "#604B55", fontSize: 11, fontWeight: "800" },
+  noteAction: { backgroundColor: "#321C2C", borderRadius: 10, minHeight: 54, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  noteActionText: { color: "#FFF7EC", fontSize: 12, fontWeight: "900", letterSpacing: 1.1 },
+  noteActionArrow: { color: "#EED578", fontSize: 25, fontWeight: "700" },
   folio: {
     alignSelf: "flex-start",
-    backgroundColor: "#eed578",
-    color: "#42152f",
+    backgroundColor: "#EED578",
+    color: "#341725",
     fontSize: 11,
-    paddingVertical: 5,
-    paddingHorizontal: 9,
-    fontWeight: "700",
-    letterSpacing: 1.7,
-    marginBottom: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    fontWeight: "800",
+    letterSpacing: 1.4,
+    marginBottom: 16,
+    zIndex: 1,
   },
   headline: {
-    color: "#42152f",
+    color: "#FFF8EC",
     fontFamily: "Georgia",
     fontSize: 46,
-    lineHeight: 51,
-    letterSpacing: -2,
-    marginVertical: 9,
+    lineHeight: 49,
+    letterSpacing: -2.4,
+    marginVertical: 12,
+    zIndex: 1,
   },
   chapter: {
     color: "#624656",
@@ -898,29 +923,37 @@ const st = StyleSheet.create({
     letterSpacing: 1.4,
   },
   summary: {
-    backgroundColor: "#fffaf3",
-    padding: 24,
-    borderTopWidth: 3,
-    borderBottomWidth: 1,
-    borderColor: "#42152f",
-    gap: 6,
+    backgroundColor: "#321C2C",
+    padding: 28,
+    borderRadius: 22,
+    minHeight: 420,
+    gap: 8,
+    overflow: "hidden",
   },
-  kicker: { color: "#624656", fontSize: 12, fontWeight: "600" },
-  white: { color: "#42152f", fontSize: 20, fontWeight: "600" },
+  orbOuter: { position: "absolute", right: -75, top: 5, width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: "#92627B", opacity: 0.7 },
+  orbInner: { position: "absolute", right: -22, top: 52, width: 160, height: 160, borderRadius: 80, backgroundColor: "#512A43", opacity: 0.85 },
+  kicker: { color: "#D7BAC9", fontSize: 11, fontWeight: "700", letterSpacing: 1.1, zIndex: 1 },
+  statLabel: { color: "#C8AABD", fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.7 },
+  white: { color: "#FFF5E7", fontSize: 20, fontWeight: "700" },
+  balanceLabel: { color: "#EED578", fontSize: 11, fontWeight: "800", letterSpacing: 1.7, marginTop: 16, zIndex: 1 },
   balance: {
-    color: "#42152f",
+    color: "#FFF8EC",
     fontFamily: "Georgia",
-    fontSize: 48,
+    fontSize: 54,
     fontWeight: "700",
+    zIndex: 1,
     fontVariant: ["tabular-nums"],
   },
   stats: {
     flexDirection: "row",
     gap: 18,
-    paddingTop: 12,
-    marginTop: 8,
+    padding: 17,
+    marginTop: 18,
+    backgroundColor: "#56344A",
+    borderRadius: 12,
     borderTopWidth: 1,
-    borderColor: "#ead2df",
+    borderColor: "#755168",
+    zIndex: 1,
   },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   name: {

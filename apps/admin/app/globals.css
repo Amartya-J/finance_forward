@@ -1606,3 +1606,58 @@ main {
     font-size: 29px;
   }
 }
+
+/* Local redesign demo: align the workspace with the public brand. */
+:root {
+  --cream: #faf8f6;
+  --ink: #42152f;
+  --muted: #695c65;
+  --green: #662044;
+  --line: #e8dce2;
+  --white: #fffefa;
+}
+body { background: var(--cream); }
+.sidebar { background: #42152f; color: #fff6fa; border-right: 1px solid #6f3957; }
+.brand-mark { color: #eed578; }
+.workspace { border-color: #8d5c79; background: rgba(255,255,255,.07); border-radius: 13px; }
+.workspace-icon { background: #a0196c; color: white; }
+.workspace small,.nav-label { color: #d6b9c9; }
+.nav-item { color: #f3e0eb; border-radius: 12px; }
+.nav-item:hover { background: #66334e; color: white; }
+.nav-item.active { background: #fbe6f1; color: #662044; box-shadow: inset 3px 0 #c6358d; }
+.count { background: #a0196c; color: white; }
+.mission { border-color: #8d5c79; background: rgba(255,255,255,.06); }
+.mission > span { color: #eed578; }
+.mission p { color: #fff2f8; }
+.leaf { color: #a96388; }
+.privacy-link { color: #fff2f8; }
+.topbar { background: rgba(255,254,250,.92); border-bottom-color: var(--line); }
+.breadcrumb,.breadcrumb strong { color: #695c65; }
+.mode { background: #f8e7ef; border-color: #e9cedd; color: #662044; }
+.mode i,.green-dot { background: #be1e80; }
+.demo-banner { background: #fff4d9; border-color: #eddbad; color: #5a3d4d; }
+.demo-banner strong,.demo-banner button { color: #662044; }
+.page-eyebrow { color: #a0196c; }
+.page-heading h1 { color: #42152f; }
+.primary { background: #a0196c; border-color: #a0196c; color: white; }
+.primary:hover { background: #821452; border-color: #821452; }
+.overview-intro { background: #f6e4ef; color: #42152f; border: 1px solid #e9ccdc; }
+.overview-intro-icon { background: #fffefa; color: #a0196c; }
+.overview-intro button { color: #662044; }
+.stat,.card { border: 1px solid #eadde4; background: #fffefa; box-shadow: 0 10px 30px #6620440c; }
+.stat > div,.stat > div > span,.stat small { color: #665260; }
+.stat > strong { color: #42152f; }
+.chart-card,.city-card { background: #fffefa; }
+th { background: #f8edf2; color: #684557; }
+td { border-bottom-color: #eee4e9; }
+tbody tr:hover { background: #fff8fb; }
+.row-title strong { color: #42152f; }
+input,select,textarea { background: #fffefa; border-color: #d8c8d1; border-radius: 10px; }
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline-color: #be1e80; }
+button:not(.nav-item):not(.primary) { border-radius: 10px; }
+.tabs { border-color: var(--line); }
+.tabs button[aria-selected="true"],.tabs button.active { color: #a0196c; border-color: #a0196c; }
+.privacy-page { color: #42152f; }
+.privacy-page .draft { background: #fff4d9; border-color: #eddbad; }
+::selection { background: #f4cade; color: #42152f; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

@@ -1,30 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "./appearance";
-import { Button, colors, Field } from "./ui";
+import { Pressable, StyleSheet, Text, View } from "./appearance";
+import { Button, Field } from "./ui";
 import type { Language } from "./domain";
-
-type BusinessState = {
-  day: number;
-  cash: number;
-  price: number;
-  cups: number;
-  marketing: number;
-  lastResult?: {
-    weather: string;
-    sold: number;
-    revenue: number;
-    cost: number;
-    profit: number;
-  };
-};
+import LemonadeGame, {
+  initialBusiness,
+  type BusinessState,
+} from "./LemonadeGame";
 
 type Fill = {
   asset: string;
@@ -117,14 +99,6 @@ const assets = [
   price: Number(price),
 }));
 const tickers = assets.map((a) => a.ticker);
-const initialBusiness: BusinessState = {
-  day: 1,
-  cash: 60,
-  price: 2.5,
-  cups: 24,
-  marketing: 5,
-};
-
 const initialInvesting: InvestingState = { cash: 500, holdings: {}, day: 0 };
 
 export default function PracticeScreen({
@@ -149,7 +123,6 @@ export default function PracticeScreen({
   const cash = (n: number) => currency.format(n);
   const [mode, setMode] = useState<"Simulate" | "Invest">(initialMode);
   useEffect(() => setMode(initialMode), [initialMode]);
-  const [station, setStation] = useState(0);
   const [business, setBusiness] = useState<BusinessState>(initialBusiness);
   const [investing, setInvesting] = useState<InvestingState>(initialInvesting);
   const [ready, setReady] = useState(false);
@@ -159,7 +132,22 @@ export default function PracticeScreen({
       .then((raw) => {
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (saved.business) setBusiness(saved.business);
+        if (saved.business)
+          setBusiness({
+            ...initialBusiness,
+            ...saved.business,
+            upgrades: {
+              ...initialBusiness.upgrades,
+              ...saved.business.upgrades,
+            },
+            history: Array.isArray(saved.business.history)
+              ? saved.business.history
+              : [],
+            lastResult:
+              saved.business.lastResult?.visitors !== undefined
+                ? saved.business.lastResult
+                : undefined,
+          });
         if (saved.investing)
           setInvesting({ ...initialInvesting, ...saved.investing });
       })
@@ -182,7 +170,7 @@ export default function PracticeScreen({
     [review, setReview] = useState(false),
     [chartW, setChartW] = useState(300);
   const selected = assets[symbol];
-  const [instructions, setInstructions] = useState(true);
+  const [instructions, setInstructions] = useState(false);
   const quote = (a: (typeof assets)[number], d: number) => {
     const phase = assets.indexOf(a) + 1;
     return Math.max(
@@ -221,36 +209,6 @@ export default function PracticeScreen({
       ),
     [investing.holdings, investing.day],
   );
-
-  const runDay = () => {
-    const weatherCycle = [
-      { name: t("Sunny", "Soleado"), factor: 1.25 },
-      { name: t("Warm", "Cálido"), factor: 1 },
-      { name: t("Cloudy", "Nublado"), factor: 0.72 },
-      { name: t("Very hot", "Muy caluroso"), factor: 1.45 },
-    ];
-    const weather = weatherCycle[(business.day - 1) % weatherCycle.length];
-    const interest = Math.max(5, 34 - business.price * 6);
-    const demand = Math.round(
-      interest * weather.factor + business.marketing * 1.4,
-    );
-    const sold = Math.min(business.cups, demand);
-    const supplies = business.cups * 0.72;
-    const revenue = sold * business.price;
-    const profit = revenue - supplies - business.marketing;
-    setBusiness((current) => ({
-      ...current,
-      day: current.day + 1,
-      cash: Math.max(0, current.cash + profit),
-      lastResult: {
-        weather: weather.name,
-        sold,
-        revenue,
-        cost: supplies + current.marketing,
-        profit,
-      },
-    }));
-  };
 
   const fill = () => {
     if (!ready || !valid || !review) return;
@@ -298,259 +256,47 @@ export default function PracticeScreen({
         ))}
       </View>
       {mode === "Simulate" ? (
-        <>
-          <View style={lab.heading}>
-            <Text style={lab.kicker}>
-              {t("BUSINESS LAB", "LABORATORIO DE NEGOCIOS")}
+        <LemonadeGame
+          business={business}
+          setBusiness={setBusiness}
+          ready={ready}
+          es={es}
+          cash={cash}
+        />
+      ) : (
+        <View style={broker.screen}>
+          <View style={broker.portfolioHero}>
+            <View style={broker.row}>
+              <Text style={broker.flag}>
+                {t("PAPER TRADING", "SIMULADOR BURSÁTIL")}
+              </Text>
+              <Text style={broker.heroMuted}>
+                {t("Market day", "Día de mercado")} {investing.day + 1}
+              </Text>
+            </View>
+            <Text accessibilityRole="header" style={broker.heroLight}>
+              {t("Portfolio value", "Valor del portafolio")}
             </Text>
-            <Text accessibilityRole="header" style={lab.title}>
-              {t("Run a lemonade stand", "Administra un puesto de limonada")}
+            <Text style={broker.hero}>
+              {cash(investing.cash + portfolioValue)}
             </Text>
-            <Text style={lab.body}>
+            <View style={broker.row}>
+              <Text style={broker.heroMuted}>
+                {t("Buying power", "Efectivo disponible")}{" "}
+                {cash(investing.cash)}
+              </Text>
+              <Text style={broker.heroLight}>
+                {t("Return", "Resultado")}{" "}
+                {cash(investing.cash + portfolioValue - 500)}
+              </Text>
+            </View>
+            <Text style={broker.heroMuted}>
               {t(
-                "Choose your price, stock and sign budget. Run one day, then use the ledger to decide what to change tomorrow.",
-                "Elige el precio, el inventario y el presupuesto para anuncios. Abre el puesto un día y revisa las cuentas antes de planear el siguiente.",
+                "Simulated prices · $500 starting cash · No real orders",
+                "Precios simulados · $500 iniciales · Sin órdenes reales",
               )}
             </Text>
           </View>
-          <View style={lab.map}>
-            <Image
-              source={require("../assets/market-block.png")}
-              accessible={false}
-              resizeMode="cover"
-              style={{
-                width: "100%",
-                height: "100%",
-                transform: [
-                  { scale: [1, 1.12, 1.16, 1][station] },
-                  { translateX: [0, -8, 10, 0][station] },
-                ],
-              }}
-            />
-            <Text style={lab.mapTag}>
-              {t("Market square", "Plaza del mercado")} / {t("Day", "Día")}{" "}
-              {business.day}
-            </Text>
-            {[
-              ["01", 48, 53],
-              ["02", 72, 36],
-              ["03", 25, 70],
-            ].map(([n, x, y], i) => (
-              <Pressable
-                key={n}
-                onPress={() => setStation(i)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  [
-                    t("Price station", "Estación de precios"),
-                    t("Stock station", "Estación de inventario"),
-                    t("Promotion station", "Estación de promoción"),
-                  ][i]
-                }
-                style={[
-                  lab.pin,
-                  {
-                    left: (x + "%") as `${number}%`,
-                    top: (y + "%") as `${number}%`,
-                    backgroundColor: station === i ? colors.primary : "#493e34",
-                  },
-                ]}
-              >
-                <Text style={lab.white}>{n}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={lab.stats}>
-            {[
-              [t("Cash in till", "Efectivo en caja"), cash(business.cash)],
-              [
-                t("Planned costs", "Gastos previstos"),
-                cash(business.cups * 0.72 + business.marketing),
-              ],
-            ].map(([name, value]) => (
-              <View style={lab.stat} key={name}>
-                <Text style={lab.meta}>{name}</Text>
-                <Text style={lab.value}>{value}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={lab.panel}>
-            <View style={lab.inline}>
-              {[
-                t("01 Price", "01 Precio"),
-                t("02 Stock", "02 Inventario"),
-                t("03 Signs", "03 Anuncios"),
-                t("Ledger", "Balance"),
-              ].map((label, i) => (
-                <Pressable
-                  key={i}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: i === station }}
-                  onPress={() => setStation(i)}
-                  style={[lab.minor, station === i && lab.mark]}
-                >
-                  <Text style={lab.tabText}>{label}</Text>
-                </Pressable>
-              ))}
-            </View>
-            {station < 3 ? (
-              <>
-                <Text accessibilityRole="header" style={lab.section}>
-                  {
-                    [
-                      t("Price per cup", "Precio por vaso"),
-                      t("Cups to prepare", "Vasos para preparar"),
-                      t("Promotion budget", "Presupuesto de promoción"),
-                    ][station]
-                  }
-                </Text>
-                <Text style={lab.body}>
-                  {
-                    [
-                      t(
-                        "A higher price earns more per sale but can mean fewer customers.",
-                        "Un precio más alto genera más por venta, pero puede atraer menos clientes.",
-                      ),
-                      t(
-                        "Every cup costs $0.72 to prepare, even if it goes unsold.",
-                        "Preparar cada vaso cuesta $0.72, aunque no se venda.",
-                      ),
-                      t(
-                        "Signs cost money to put up, but can bring more customers to your stand.",
-                        "Los anuncios cuestan dinero, pero pueden atraer más clientes al puesto.",
-                      ),
-                    ][station]
-                  }
-                </Text>
-                <View style={lab.counter}>
-                  {[-1, 0, 1].map((dir) => {
-                    const key = (["price", "cups", "marketing"] as const)[
-                      station
-                    ];
-                    const value = business[key];
-                    const min = [1, 8, 0][station],
-                      max = [5, 60, 15][station],
-                      step = [0.5, 4, 5][station],
-                      off = dir < 0 ? value <= min : value >= max;
-                    return dir === 0 ? (
-                      <Text key={dir} style={lab.value}>
-                        {station === 1 ? value : cash(value)}
-                      </Text>
-                    ) : (
-                      <Pressable
-                        key={dir}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          dir < 0
-                            ? t("Decrease", "Reducir")
-                            : t("Increase", "Aumentar")
-                        }
-                        disabled={off}
-                        onPress={() =>
-                          setBusiness((old) => ({
-                            ...old,
-                            [key]: Math.min(
-                              max,
-                              Math.max(min, old[key] + dir * step),
-                            ),
-                          }))
-                        }
-                        style={[lab.adjust, off && { opacity: 0.4 }]}
-                      >
-                        <Text style={lab.tabText}>{dir < 0 ? "−" : "+"}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </>
-            ) : (
-              <>
-                <Text accessibilityRole="header" style={lab.section}>
-                  {business.lastResult
-                    ? t(
-                        `Sales ledger · Day ${business.day - 1}`,
-                        `Libro de ventas · Día ${business.day - 1}`,
-                      )
-                    : t("Sales ledger", "Libro de ventas")}
-                </Text>
-                {business.lastResult ? (
-                  [
-                    [t("Weather", "Clima"), business.lastResult.weather],
-                    [
-                      t("Cups sold", "Vasos vendidos"),
-                      business.lastResult.sold,
-                    ],
-                    [t("Sales", "Ventas"), cash(business.lastResult.revenue)],
-                    [t("Costs", "Costos"), cash(business.lastResult.cost)],
-                    [t("Profit", "Ganancia"), cash(business.lastResult.profit)],
-                  ].map(([label, value]) => (
-                    <View key={label} style={lab.line}>
-                      <Text style={lab.body}>{label}</Text>
-                      <Text style={lab.meta}>{value}</Text>
-                    </View>
-                  ))
-                ) : (
-                  <Text style={lab.body}>
-                    {t(
-                      "Open the stand to see your first report.",
-                      "Abre el puesto para ver tu primer informe.",
-                    )}
-                  </Text>
-                )}
-              </>
-            )}
-            <Button
-              label={
-                business.cash <= 0
-                  ? t("Restart with $60", "Reiniciar con $60")
-                  : t(
-                      `Open the stand · Day ${business.day}`,
-                      `Abrir el puesto · Día ${business.day}`,
-                    )
-              }
-              onPress={() => {
-                if (business.cash <= 0) {
-                  setBusiness({ ...initialBusiness });
-                  setStation(0);
-                } else {
-                  runDay();
-                  setStation(3);
-                }
-              }}
-            />
-          </View>
-        </>
-      ) : (
-        <View style={broker.screen}>
-          <View style={broker.row}>
-            <Text style={broker.flag}>
-              {t("PAPER TRADING", "SIMULADOR BURSÁTIL")}
-            </Text>
-            <Text style={broker.muted}>
-              {t("Market day", "Día de mercado")} {investing.day + 1}
-            </Text>
-          </View>
-          <Text accessibilityRole="header" style={broker.light}>
-            {t("Portfolio value", "Valor del portafolio")}
-          </Text>
-          <Text style={broker.hero}>
-            {cash(investing.cash + portfolioValue)}
-          </Text>
-          <View style={broker.row}>
-            <Text style={broker.muted}>
-              {t("Buying power", "Efectivo disponible")} {cash(investing.cash)}
-            </Text>
-            <Text style={broker.light}>
-              {t("Return", "Resultado")}{" "}
-              {cash(investing.cash + portfolioValue - 500)}
-            </Text>
-          </View>
-          <Text style={broker.muted}>
-            {t(
-              "Simulated prices · $500 starting cash · No real orders",
-              "Precios simulados · $500 iniciales · Sin órdenes reales",
-            )}
-          </Text>
           <View style={broker.ticket}>
             <Pressable
               accessibilityRole="button"
@@ -599,7 +345,13 @@ export default function PracticeScreen({
           </View>
           <View style={broker.rule} />
           <Text accessibilityRole="header" style={broker.section}>
-            {t("Watchlist", "Lista de seguimiento")}
+            {t("Explore the market", "Explora el mercado")}
+          </Text>
+          <Text style={broker.subline}>
+            {t(
+              "Pick an asset, explore its simulated price, then place a practice order.",
+              "Elige un activo, explora su precio simulado y crea una orden de práctica.",
+            )}
           </Text>
           <View style={broker.row}>
             {assets.map((a, i) => (
@@ -620,64 +372,70 @@ export default function PracticeScreen({
               </Pressable>
             ))}
           </View>
-          <Text style={broker.muted}>
-            {selected.name} · {tickers[symbol]} ·{" "}
-            {es ? selected.typeEs : selected.type}
-          </Text>
-          <Text style={broker.quote}>{cash(price)}</Text>
-          <Text style={broker.light}>
-            {diff >= 0 ? "+" : ""}
-            {cash(diff)} ({((diff / points[0]) * 100).toFixed(2)}%) · {range}{" "}
-            {t("simulated days", "días simulados")}
-          </Text>
-          <View
-            accessible
-            accessibilityLabel={
-              t("Simulated price chart", "Gráfico de precios simulados") +
-              ": " +
-              cash(low) +
-              " – " +
-              cash(high)
-            }
-            onLayout={(e) => setChartW(e.nativeEvent.layout.width)}
-            style={{ height: 116, overflow: "hidden" }}
-          >
-            {points.slice(1).map((v, i) => {
-              const dx = chartW / (range - 1),
-                y = (n: number) => 104 - (90 * (n - low)) / (high - low || 1),
-                y1 = y(points[i]),
-                y2 = y(v),
-                len = Math.hypot(dx, y2 - y1);
-              return (
-                <View
-                  key={i}
-                  style={{
-                    position: "absolute",
-                    left: (i + 0.5) * dx - len / 2,
-                    top: (y1 + y2) / 2 - 1,
-                    height: 2,
-                    width: len,
-                    backgroundColor: "#eecd68",
-                    transform: [{ rotate: Math.atan2(y2 - y1, dx) + "rad" }],
-                  }}
-                />
-              );
-            })}
-          </View>
-          <View style={broker.row}>
-            {[5, 10, 30].map((n) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: n === range }}
-                key={n}
-                onPress={() => setRange(n)}
-                style={[broker.chip, n === range && broker.active]}
-              >
-                <Text style={[broker.light, n === range && broker.ink]}>
-                  {n}D
-                </Text>
-              </Pressable>
-            ))}
+          <View style={broker.marketCard}>
+            <Text style={broker.marketMeta}>
+              {selected.name} · {tickers[symbol]} ·{" "}
+              {es ? selected.typeEs : selected.type}
+            </Text>
+            <View style={broker.marketHeadline}>
+              <Text style={broker.quote}>{cash(price)}</Text>
+              <Text style={broker.marketDelta}>
+                {diff >= 0 ? "+" : ""}
+                {((diff / points[0]) * 100).toFixed(2)}%
+              </Text>
+            </View>
+            <Text style={broker.marketMeta}>
+              {range} {t("simulated market days", "días de mercado simulados")}
+            </Text>
+            <View
+              accessible
+              accessibilityLabel={
+                t("Simulated price chart", "Gráfico de precios simulados") +
+                ": " +
+                cash(low) +
+                " – " +
+                cash(high)
+              }
+              onLayout={(e) => setChartW(e.nativeEvent.layout.width)}
+              style={{ height: 116, overflow: "hidden" }}
+            >
+              {points.slice(1).map((v, i) => {
+                const dx = chartW / (range - 1),
+                  y = (n: number) => 104 - (90 * (n - low)) / (high - low || 1),
+                  y1 = y(points[i]),
+                  y2 = y(v),
+                  len = Math.hypot(dx, y2 - y1);
+                return (
+                  <View
+                    key={i}
+                    style={{
+                      position: "absolute",
+                      left: (i + 0.5) * dx - len / 2,
+                      top: (y1 + y2) / 2 - 1,
+                      height: 2,
+                      width: len,
+                      backgroundColor: "#873757",
+                      transform: [{ rotate: Math.atan2(y2 - y1, dx) + "rad" }],
+                    }}
+                  />
+                );
+              })}
+            </View>
+            <View style={broker.row}>
+              {[5, 10, 30].map((n) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: n === range }}
+                  key={n}
+                  onPress={() => setRange(n)}
+                  style={[broker.chip, n === range && broker.active]}
+                >
+                  <Text style={[broker.light, n === range && broker.ink]}>
+                    {n}D
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -693,6 +451,9 @@ export default function PracticeScreen({
             </Text>
           </Pressable>
           <View style={broker.ticket}>
+            <Text style={broker.ticketKicker}>
+              {t("TRADE TICKET  /  PRACTICE ONLY", "ORDEN  /  SOLO PRÁCTICA")}
+            </Text>
             <Text accessibilityRole="header" style={lab.section}>
               {t("Market order", "Orden de mercado")} · {tickers[symbol]}
             </Text>
@@ -720,11 +481,19 @@ export default function PracticeScreen({
                 setReview(false);
               }}
             />
-            <Text style={lab.body}>
-              {t("Shares held", "Acciones en cartera")}: {shares} ·{" "}
-              {t("Order total", "Total de la orden")}:{" "}
-              {Number.isSafeInteger(units) && units > 0 ? cash(cost) : "—"}
-            </Text>
+            <View style={broker.orderTotal}>
+              <View>
+                <Text style={broker.orderLabel}>
+                  {t("ORDER ESTIMATE", "TOTAL ESTIMADO")}
+                </Text>
+                <Text style={broker.orderHint}>
+                  {t("Shares held", "Acciones en cartera")}: {shares}
+                </Text>
+              </View>
+              <Text style={broker.orderValue}>
+                {Number.isSafeInteger(units) && units > 0 ? cash(cost) : "—"}
+              </Text>
+            </View>
             {!valid && (
               <Text style={lab.body}>
                 {t(
@@ -802,151 +571,54 @@ export default function PracticeScreen({
   );
 }
 const lab = StyleSheet.create({
-  shell: { gap: 16 },
+  shell: { gap: 18 },
   tabRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    borderBottomWidth: 1,
-    borderColor: colors.line,
+    gap: 7,
+    padding: 5,
+    borderRadius: 14,
+    backgroundColor: "#ECE4E1",
   },
   tab: {
-    paddingHorizontal: 15,
-    paddingVertical: 11,
-    borderBottomWidth: 3,
-    borderColor: "transparent",
-  },
-  chosen: { borderColor: colors.primary, backgroundColor: colors.primary },
-  tabText: { fontSize: 14, fontWeight: "700", color: colors.primary },
-  chosenText: { color: "#fff" },
-  heading: { gap: 7 },
-  kicker: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.1,
-    color: colors.primary,
-  },
-  title: {
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-    fontSize: 32,
-    lineHeight: 38,
-    color: colors.ink,
-  },
-  body: { fontSize: 15, lineHeight: 22, color: colors.muted },
-  meta: { fontSize: 13, fontWeight: "600", color: colors.ink },
-  section: { fontSize: 22, fontWeight: "700", color: colors.ink },
-  map: {
-    height: 210,
-    overflow: "hidden",
-    backgroundColor: "#fff0cf",
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  mapTag: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    backgroundColor: "#fffaf1",
-    color: "#432a32",
-    padding: 7,
-    fontSize: 12,
-  },
-  pin: {
-    position: "absolute",
-    minHeight: 44,
-    minWidth: 44,
+    flex: 1,
+    minHeight: 45,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 22,
-    borderColor: "white",
-    borderWidth: 2,
+    paddingHorizontal: 8,
+    borderRadius: 10,
   },
-  white: { color: "#fff", fontWeight: "700" },
-  stats: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  chosen: {
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
+    borderColor: "#D8C8CC",
   },
-  stat: { flex: 1, minWidth: 108, padding: 12, gap: 6 },
-  value: {
-    color: colors.ink,
-    fontSize: 23,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-  panel: {
-    gap: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-  },
-  inline: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  minor: {
-    minHeight: 44,
-    paddingHorizontal: 11,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 3,
-  },
-  mark: { backgroundColor: "#f8eed1", borderColor: "#9b8253" },
-  counter: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    gap: 20,
-    alignItems: "center",
-  },
-  adjust: {
-    minWidth: 44,
-    height: 44,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 3,
-  },
-  line: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 8,
-    borderBottomWidth: 1,
-    borderColor: colors.line,
-    paddingVertical: 5,
-  },
-  asset: {
-    gap: 8,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderColor: colors.line,
-  },
-  assetHead: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  assetTitle: { fontSize: 17, fontWeight: "700", color: colors.ink },
-  price: {
-    fontVariant: ["tabular-nums"],
-    fontSize: 17,
-    fontWeight: "700",
-    color: colors.ink,
-  },
+  tabText: { fontSize: 13, fontWeight: "800", color: "#5C4A54" },
+  chosenText: { color: "#612546" },
+  body: { fontSize: 15, lineHeight: 22, color: "#695A63" },
+  section: { fontSize: 22, fontWeight: "800", color: "#342434" },
 });
 
 const broker = StyleSheet.create({
   screen: {
-    padding: 20,
-    gap: 13,
-    backgroundColor: "#211922",
-    borderRadius: 16,
+    gap: 17,
+  },
+  portfolioHero: {
+    padding: 23,
+    gap: 12,
+    backgroundColor: "#241B28",
+    borderRadius: 17,
   },
   flag: {
-    color: "#eecd68",
+    color: "#F1CE7A",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "900",
     letterSpacing: 1.6,
   },
-  muted: { color: "#c8bbc7", fontSize: 13 },
-  light: { color: "#fff7fb", fontWeight: "600", fontSize: 15 },
-  hero: { color: "#fff", fontSize: 46, fontWeight: "600", letterSpacing: -2 },
+  muted: { color: "#695A63", fontSize: 13, lineHeight: 19 },
+  light: { color: "#392737", fontWeight: "700", fontSize: 14 },
+  heroMuted: { color: "#D9C8D5", fontSize: 13, lineHeight: 19 },
+  heroLight: { color: "#FFF8F0", fontSize: 14, fontWeight: "700" },
+  hero: { color: "#fff", fontSize: 45, fontWeight: "800", letterSpacing: -2 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -954,23 +626,87 @@ const broker = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
   },
-  rule: { height: 1, backgroundColor: "#503c4b", marginVertical: 4 },
-  section: { color: "#fff", fontSize: 21, fontWeight: "600" },
-  quote: { color: "#fff", fontSize: 30, fontWeight: "600" },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 18,
+  rule: { height: 1, backgroundColor: "#D9C9C8", marginVertical: 4 },
+  section: { color: "#342434", fontSize: 23, fontWeight: "800" },
+  subline: { color: "#77636C", fontSize: 14, lineHeight: 20, marginTop: -8 },
+  marketCard: {
+    backgroundColor: "#FFFCF7",
     borderWidth: 1,
-    borderColor: "#766273",
+    borderColor: "#DCCFC9",
+    borderRadius: 15,
+    padding: 18,
+    gap: 10,
+  },
+  marketMeta: { color: "#745D68", fontSize: 13, fontWeight: "600" },
+  marketHeadline: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  marketDelta: {
+    color: "#6E7450",
+    fontSize: 15,
+    fontWeight: "800",
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 7,
+    backgroundColor: "#E6EBD9",
+  },
+  quote: {
+    color: "#2E2130",
+    fontSize: 34,
+    fontWeight: "800",
+    letterSpacing: -1,
+  },
+  chip: {
+    minHeight: 42,
+    justifyContent: "center",
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "#D6C9CC",
+    backgroundColor: "#FFFDF9",
     alignItems: "center",
   },
-  active: { backgroundColor: "#eecd68", borderColor: "#eecd68" },
-  ink: { color: "#33222f" },
+  active: { backgroundColor: "#5B2342", borderColor: "#5B2342" },
+  ink: { color: "#ffffff" },
   ticket: {
-    backgroundColor: "#fffaf3",
-    padding: 16,
-    borderRadius: 12,
-    gap: 12,
+    backgroundColor: "#FFFCF7",
+    padding: 20,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#DCCFC9",
+    gap: 14,
+  },
+  ticketKicker: {
+    color: "#925F75",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.3,
+  },
+  orderTotal: {
+    backgroundColor: "#F3EBE6",
+    borderRadius: 10,
+    padding: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  orderLabel: {
+    color: "#835A6B",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
+  orderHint: { color: "#6D5964", fontSize: 12, marginTop: 3 },
+  orderValue: {
+    color: "#332235",
+    fontSize: 23,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
   },
 });

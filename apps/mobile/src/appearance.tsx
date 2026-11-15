@@ -121,11 +121,36 @@ export function AppearanceProvider({
         reduce: prefs.motion || osMotion,
       }}
     >
-      {children}
+      <Surface.Provider value={prefs.theme === "night" || (prefs.theme === "system" && os === "dark") ? "#1c1c1c" : "#ffffff"}>
+        {children}
+      </Surface.Provider>
     </C.Provider>
   );
 }
 type Config = ReturnType<typeof useAppearance>;
+const Surface = createContext("#ffffff");
+function rgbOf(value: unknown): number[] | null {
+  if (typeof value !== "string") return null;
+  const hex = value.toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(hex))
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const rgba = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(hex);
+  return rgba ? rgba.slice(1, 4).map(Number) : null;
+}
+function surfaceOf(raw: any, c: Config, parent: string): string {
+  const background = StyleSheet.flatten(raw)?.backgroundColor;
+  if (!background) return parent;
+  const mapped = String(color(background, c));
+  const foreground = rgbOf(mapped);
+  if (!foreground) return parent;
+  const alpha = /^rgba\([^)]*,\s*([.\d]+)\)$/.exec(mapped);
+  if (!alpha) return mapped;
+  const behind = rgbOf(parent) || [255, 255, 255];
+  const amount = Math.max(0, Math.min(1, Number(alpha[1])));
+  return "#" + foreground.map((channel, i) =>
+    Math.round(channel * amount + behind[i] * (1 - amount)).toString(16).padStart(2, "0")
+  ).join("");
+}
 function color(value: unknown, c: Config): unknown {
   if (typeof value !== "string") return value;
   let hex = value.toLowerCase();
@@ -188,7 +213,7 @@ function color(value: unknown, c: Config): unknown {
       .join("")
   );
 }
-function style(raw: any, c: Config, text = false): any {
+function style(raw: any, c: Config, text = false, parentSurface = "#ffffff"): any {
   const base = StyleSheet.flatten(raw) || {},
     out: any = {};
   if (text) {
@@ -212,47 +237,47 @@ function style(raw: any, c: Config, text = false): any {
       if (next !== base[prop]) out[prop] = next;
     }
   if (text && c.prefs.contrast) {
-    const v = String(out.color || base.color || (c.dark ? "#fff" : "#222"));
-    const m = /^#([a-f0-9]{6})$/i.exec(v);
-    if (m) {
-      const n = parseInt(m[1], 16);
-      out.color =
-        (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150
-          ? "#ffffff"
-          : "#151015";
+    const background = rgbOf(surfaceOf(raw, c, parentSurface)) || rgbOf(parentSurface);
+    if (background) {
+      const brightness = background[0] * 0.299 + background[1] * 0.587 + background[2] * 0.114;
+      out.color = brightness < 145 ? "#ffffff" : "#171018";
     }
   }
   return [raw, out];
 }
 export const Text = forwardRef<NativeText, TextProps>((p, ref) => {
   const c = useAppearance();
-  return <NativeText {...p} ref={ref} style={style(p.style, c, true)} />;
+  const surface = useContext(Surface);
+  return <NativeText {...p} ref={ref} style={style(p.style, c, true, surface)} />;
 });
 export const TextInput = forwardRef<NativeInput, TextInputProps>((p, ref) => {
   const c = useAppearance();
+  const surface = useContext(Surface);
   return (
     <NativeInput
       {...p}
       ref={ref}
       placeholderTextColor={color(p.placeholderTextColor, c) as any}
-      style={style(p.style, c, true)}
+      style={style(p.style, c, true, surface)}
     />
   );
 });
 export type View = NativeView;
 export const View = forwardRef<NativeView, ViewProps>((p, ref) => {
   const c = useAppearance();
-  return <NativeView {...p} ref={ref} style={style(p.style, c)} />;
+  const surface = useContext(Surface);
+  return <Surface.Provider value={surfaceOf(p.style, c, surface)}><NativeView {...p} ref={ref} style={style(p.style, c)} /></Surface.Provider>;
 });
 export const Pressable = forwardRef<NativeView, PressableProps>(
   ({ style: s, ...p }, ref) => {
     const c = useAppearance();
+    const surface = useContext(Surface);
     return (
-      <NativePressable
+      <Surface.Provider value={surfaceOf(typeof s === "function" ? s({ pressed: false }) : s, c, surface)}><NativePressable
         {...p}
         ref={ref}
         style={typeof s === "function" ? (x) => style(s(x), c) : style(s, c)}
-      />
+      /></Surface.Provider>
     );
   },
 );
