@@ -158,6 +158,7 @@ export default function LemonadeGame({
   const t = (en: string, spanish: string) => (es ? spanish : en);
   const [showReport, setShowReport] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [resetPending, setResetPending] = useState(false);
   const running = useRef(false);
   useEffect(() => {
     if (
@@ -548,7 +549,59 @@ export default function LemonadeGame({
                     "Aumenta tu efectivo hasta $250. Cada decisión cambia el resultado.",
                   )}
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setResetPending(true)}
+              style={game.resetLink}
+            >
+              <Text style={game.resetLinkText}>
+                {t("Start a new game ↗", "Empezar un juego nuevo ↗")}
+              </Text>
+            </Pressable>
           </View>
+          {resetPending && (
+            <View style={game.resetConfirm}>
+              <Text style={game.resetTitle}>
+                {t("Start fresh?", "¿Empezar de nuevo?")}
+              </Text>
+              <Text style={game.resetDetail}>
+                {t(
+                  "This clears your current cash, upgrades, and past days on this device.",
+                  "Esto borra tu efectivo, mejoras y días anteriores en este dispositivo.",
+                )}
+              </Text>
+              <View style={game.resetActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setResetPending(false)}
+                  style={game.resetCancel}
+                >
+                  <Text style={game.resetCancelText}>
+                    {t("Keep playing", "Seguir jugando")}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setBusiness({
+                      ...initialBusiness,
+                      upgrades: { ...initialBusiness.upgrades },
+                      history: [],
+                    });
+                    setShowReport(false);
+                    setShowHistory(false);
+                    setResetPending(false);
+                    running.current = false;
+                  }}
+                  style={game.resetConfirmButton}
+                >
+                  <Text style={game.resetConfirmText}>
+                    {t("Start new stand", "Abrir un puesto nuevo")}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
           <View style={game.sectionHead}>
             <View>
               <Text style={game.eyebrow}>
@@ -747,20 +800,6 @@ export default function LemonadeGame({
                 ))}
             </View>
           )}
-          {business.cash <= 0 && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setBusiness({ ...initialBusiness })}
-              style={game.restart}
-            >
-              <Text style={game.restartText}>
-                {t(
-                  "Start a new stand with $60",
-                  "Empezar un nuevo puesto con $60",
-                )}
-              </Text>
-            </Pressable>
-          )}
         </>
       )}
     </View>
@@ -918,6 +957,49 @@ const game = StyleSheet.create({
   },
   progressFill: { height: 9, backgroundColor: "#EECF76", borderRadius: 8 },
   challengeHint: { color: "#E6D7E1", fontSize: 12, lineHeight: 17 },
+  resetLink: {
+    alignSelf: "flex-start",
+    minHeight: 30,
+    justifyContent: "center",
+  },
+  resetLinkText: { color: "#F5D88C", fontSize: 12, fontWeight: "900" },
+  resetConfirm: {
+    borderRadius: 13,
+    padding: 17,
+    backgroundColor: "#FFF8EE",
+    borderWidth: 1,
+    borderColor: "#DCC9BF",
+    gap: 9,
+  },
+  resetTitle: { color: "#382838", fontSize: 18, fontWeight: "900" },
+  resetDetail: { color: "#705D68", fontSize: 13, lineHeight: 19 },
+  resetActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 5,
+  },
+  resetCancel: {
+    flex: 1,
+    minWidth: 110,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: "#D8C9C7",
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  resetCancelText: { color: "#5C4152", fontSize: 12, fontWeight: "900" },
+  resetConfirmButton: {
+    flex: 1,
+    minWidth: 110,
+    minHeight: 44,
+    backgroundColor: "#702748",
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  resetConfirmText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
   sectionHead: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -1085,8 +1167,6 @@ const game = StyleSheet.create({
   },
   historyDay: { color: "#76626A", fontSize: 12 },
   historyProfit: { color: "#4F694E", fontSize: 13, fontWeight: "900" },
-  restart: { alignItems: "center", padding: 12 },
-  restartText: { color: "#8D3A62", fontSize: 13, fontWeight: "900" },
   reportHero: {
     borderRadius: 16,
     backgroundColor: "#42243B",
