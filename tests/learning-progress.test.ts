@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { learningJourney, learningMetrics, learningWeek, localLearningDay, readLearningActivity } from "../apps/mobile/src/learningProgress.ts";
+import { learningJourney, learningMetrics, learningWeek, localLearningDay, readLearningActivity } from "../apps/mobile/src/features/learning/learningProgress.ts";
 
 test("learning uses the learner's local calendar day", () => {
   assert.equal(localLearningDay(new Date(2026, 10, 28, 23, 59)), "2026-11-28");

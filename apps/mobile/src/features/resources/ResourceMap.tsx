@@ -1,6 +1,6 @@
 import React from "react";
 import MapView, { Marker } from "react-native-maps";
-import { Row } from "./domain";
+import { Row } from "../../core/domain";
 export default function ResourceMap({ rows }: { rows: Row[] }) {
   const valid = rows.filter(
     (r) =>

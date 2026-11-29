@@ -18,7 +18,7 @@ import {
   uid,
 } from "./domain";
 import { cancelReminder, disableNotifications, supabase } from "./services";
-import { forumExamples } from "./forumExamples";
+import { forumExamples } from "../features/community/forumExamples";
 const LANGUAGE_KEY = "finance-forward-language";
 const KEY = "finance-forward-demo-v1";
 const empty = () =>

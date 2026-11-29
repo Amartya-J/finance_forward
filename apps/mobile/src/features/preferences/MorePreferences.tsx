@@ -1,6 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Switch, Text, View, defaults, useAppearance } from "./appearance";
-import { Button, Pills } from "./ui";
+import { Pressable, StyleSheet, Switch, Text, View, defaults, useAppearance } from "../../core/appearance";
+import { Button, Pills } from "../../components/ui";
 
 export default function MorePreferences({ es, language }: { es: boolean; language: (s: string) => void }) {
   const { prefs, change, ready } = useAppearance();

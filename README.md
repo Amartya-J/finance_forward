@@ -1,127 +1,127 @@
 # Finance Forward
 
-A free app for financial education and practical money tools for single mothers across Austin, Leander, Dallas, Fort Worth, Houston, and San Antonio. All features and workshop registrations are free. No payment provider is required.
+Free financial education, practical money tools, and community support for single mothers. Built for English and Spanish, with an Expo participant app, a public website, a Next.js admin dashboard, and a Supabase backend.
 
-## Download the project
+## Start here
 
-**Easiest way:** open [Finance Forward on GitHub](https://github.com/Amartya-J/useless_repo), choose **Code → Download ZIP**, and extract the folder. Open a terminal in the extracted folder.
-
-**Using Git:**
+Use **Node.js 22+** and npm. From a fresh checkout:
 
 ```sh
-git clone https://github.com/Amartya-J/useless_repo.git Finance_Forward
-cd Finance_Forward
-```
-
-Install [Node.js 22 or newer](https://nodejs.org/en/download) first; it includes npm. Check your installation with `node --version` and `npm --version`.
-
-This download contains the source code. There is not yet an App Store listing or a downloadable signed iPhone/Android release. You can try the app in a browser immediately with the instructions below; a device build requires the Expo setup farther down.
-
-## Try the free app in your browser
-
-In the project folder, run:
-
-```sh
+git clone https://github.com/Amartya-J/finance_forward.git
+cd finance_forward
 npm ci
-npm run web --workspace=@finance-forward/mobile
+npm run web
 ```
 
-Open the local URL printed in the terminal (usually `http://localhost:8081`), then select **Explore the demo**. Try the budget builder, savings goals, debt calculator, courses, community, and free workshop RSVPs. Select **Explore ambassador demo** to try training and attendee check-in.
+Open the URL Expo prints, usually `http://localhost:8081`, and choose **Explore the demo**. No account or backend credentials are needed. Demo changes stay in your browser or device.
 
-No account, API key, or payment information is needed for the demo. It uses sample data saved in this browser/device. It does not contact real workshop organizers or send notifications. Clear the demo through **More → Settings → Delete account** when you want to reset it.
-
-## Run the admin dashboard
-
-Use Node 22 or newer and npm. From this directory:
+To preview the public website, About page, and app together:
 
 ```sh
-npm run admin
+npm run build:web
+python3 -m http.server 8133 --directory apps/mobile/dist
 ```
 
-Open http://localhost:3000 for the admin dashboard. With no environment variables, the apps run a clearly labeled demo using sample data. Demo edits stay on your device/browser and do not create real registrations or send notifications.
+Visit `http://localhost:8133/` for the website or `http://localhost:8133/demo/?topic=business` to open Business Lab directly. The hosted site uses this same build layout.
 
-You can run the app and dashboard at the same time in separate terminal windows. Stop either server with **Ctrl+C**.
+## What's inside
 
-## Run on iPhone or Android
+| Area          | What you can do                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Money         | Build monthly budgets, track savings, plan bills, and compare debt payoff strategies.                                            |
+| Learn         | Follow short lessons, read the library, complete quizzes, and track local XP and streaks.                                        |
+| Business Lab  | Run **The Little Lemon**, an interactive lemonade stand with customers, weather, inventory, upgrades, and a daily profit report. |
+| Investing Lab | Practice buying and selling fictional assets using simulated quotes and cash.                                                    |
+| Community     | Share questions and small wins, reply, and explore clearly labeled sample conversations.                                         |
+| Workshops     | Find free events and manage registrations; ambassadors can train and check in attendees.                                         |
+| Admin         | Manage learning content, workshops, resources, and community operations.                                                         |
+
+All features and workshops are free. There is no checkout or payment integration. Practice games use simulated money.
+
+## Play Business Lab
+
+Start with **$60** and try to grow your cash to **$250** over seven days. You can continue in free play afterward.
+
+1. Read the forecast. Hot weather increases demand; rain reduces street traffic. Conditions can change halfway through a shift.
+2. Pick a recipe, set a price, decide how many cups to prepare, and choose your sign budget. Supplies and marketing are paid when you open.
+3. Open for a **60-second day**. Neighbors walk past, decide whether to buy, and queue at the stand.
+4. Click the stand or **Serve lemonade** to serve the first customer. Their patience bars show how long they will wait.
+5. After six servings, **mix a fresh pitcher**. Mixing takes three seconds; a cooler reduces it to two.
+6. Review revenue, expenses, wasted cups, missed customers, and profit. Adjust tomorrow's plan and buy persistent upgrades.
+
+The stand reflects the price, pitcher level, queue, weather, and purchased upgrades. Pause whenever you need. Leaving the game pauses the shift; reloading restores it paused. Cash, history, and upgrades use the existing practice save, including saves from the earlier version.
+
+## Repository map
+
+| Path                          | Responsibility                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| `apps/mobile/App.tsx`         | Participant app composition, navigation, and shared screen orchestration.                      |
+| `apps/mobile/src/features/`   | Feature modules: auth, business, community, learning, money, practice, preferences, resources. |
+| `apps/mobile/src/components/` | Reusable UI controls, navigation, and platform-specific icons.                                 |
+| `apps/mobile/src/core/`       | Appearance, domain types, app state, and service connections.                                  |
+| `apps/mobile/assets/`         | Bundled app artwork and icon font.                                                             |
+| `apps/mobile/landing/`        | Public website, About page, and downloadable chapter PDFs.                                     |
+| `apps/admin/`                 | Next.js admin dashboard and privacy page.                                                      |
+| `packages/shared/`            | Shared definitions and financial calculations.                                                 |
+| `supabase/`                   | Database migrations, access policies, seed data, and Edge Functions.                           |
+| `tests/`                      | Unit, database, and browser checks.                                                            |
+| `scripts/`                    | Project maintenance and release helpers.                                                       |
+| `docs/`                       | Product, design, architecture, backend, validation, and release guides.                        |
+| `brand/`                      | App identity and store assets.                                                                 |
+
+The business feature separates simulation rules (`engine.ts`), recipe/weather data (`catalog.ts`), the interactive street (`StandScene.tsx`), and controls/reports (`LemonadeGame.tsx`). See [repository conventions](docs/repository.md) before adding a feature.
+
+## Commands
+
+Run commands from the repository root unless stated otherwise.
+
+| Command                     | Purpose                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `npm run web`               | Start the participant app in a browser with Expo.                              |
+| `npm run mobile`            | Start Expo for a development build on a device.                                |
+| `npm run admin`             | Start the admin dashboard at `http://localhost:3000`.                          |
+| `npm run build:web`         | Export the public website and participant demo to `apps/mobile/dist/`.         |
+| `npm run build`             | Create the production admin build.                                             |
+| `npm run typecheck`         | Check TypeScript across workspaces.                                            |
+| `npm test`                  | Run unit tests and the isolated database policy harness.                       |
+| `npm run test:business`     | Run the Business Lab browser check against a built preview on port 8133.       |
+| `npm run test:ui`           | Run the broader participant/admin browser suite against running local servers. |
+| `npm run ios:release-check` | Validate required iOS release configuration.                                   |
+| `npm run format`            | Format application source, tests, and project documentation.                   |
+
+The browser checks use locally installed Google Chrome by default. Set `PLAYWRIGHT_CHANNEL` to override the channel. Business Lab's browser check accepts `MOBILE_URL` to override `http://localhost:8133/demo/?topic=business`.
+
+## Connect real accounts and data
+
+The demo works without secrets. For a live installation:
+
+1. Follow [backend setup](docs/backend.md) to configure Supabase and apply migrations.
+2. Copy each app's `.env.example` into its local environment file and supply the project URL and public key.
+3. Keep service-role credentials on the admin server only. Never place them in `EXPO_PUBLIC_` or `NEXT_PUBLIC_` variables.
+4. Configure authentication email delivery, redirect URLs, and optional Google login.
+5. Restart the development servers after changing configuration.
+
+Demo data does not migrate into live accounts. Business and investing practice progress remains local to the device. See [backend configuration status](docs/live-backend.md) and [admin deployment](docs/admin-deployment.md).
+
+## Mobile builds and releases
+
+The app targets Expo SDK 54. Use a matching development build for device testing, native maps, and remote notifications. From `apps/mobile/`:
 
 ```sh
-npm run mobile
-# Browser preview of the participant app:
-npm run web --workspace=@finance-forward/mobile
-```
-
-Native maps and remote push notifications need a development build on a supported device. The web preview provides the core demo experience. This app targets Expo SDK 54; use a matching development build instead of assuming the latest Expo Go is compatible.
-
-To create an installable development build:
-
-```sh
-cd apps/mobile
 npx eas-cli login
 npx eas-cli init
-# Choose the platform you want:
 npx eas-cli build --profile development --platform android
-npx eas-cli build --profile development --platform ios
+# Or: npx eas-cli build --profile development --platform ios
 ```
 
-Set your Expo project ID in `apps/mobile/.env` using `.env.example` as a template. Follow the EAS installation link for the finished build, then start Metro with `npm run mobile` from the project root. Physical iPhone builds need Apple signing and registered devices; Android preview builds can be installed from the EAS download link. See [the release guide](docs/release.md) for production builds.
+iOS builds require Apple signing and registered devices. See the [release guide](docs/release.md) and [App Store submission packet](docs/app-store/submission.md). A successful web build does not establish native-device or store readiness.
 
-### Troubleshooting
+## More context
 
-- **`node` or `npm` not found:** install Node, then close and reopen your terminal.
-- **Port already in use:** stop the old server, or start the mobile preview with `npm run web --workspace=@finance-forward/mobile -- --port 8082`.
-- **Missing dependencies:** run `npm ci` in the project root, not inside an individual app folder.
-- **Expo Go reports an SDK mismatch:** use the development build instructions above.
-- **Live sign-in is unavailable:** the demo works without credentials; follow the backend setup below to enable real accounts.
+- [Product scope](PRODUCT.md)
+- [Design principles](DESIGN.md)
+- [Repository conventions](docs/repository.md)
+- [Business Lab rules and persistence](docs/business-lab.md)
+- [Validation and launch steps](docs/validation.md)
 
-## Project layout
-
-- `apps/mobile`: Expo participant and ambassador application.
-- `apps/admin`: Next.js administrative dashboard and hosted privacy page.
-- `packages/shared`: city and role definitions, money formatting, and tested debt calculations.
-- `supabase`: database migrations, example content, access policies, and Edge Functions.
-- `docs`: setup, validation, and release instructions.
-
-## Connect the live backend
-
-Finance Forward now has a provisioned Supabase backend. See [the live project and configuration status](docs/live-backend.md). The original development machine is connected; fresh downloads use the demo until environment files are supplied.
-
-1. Create a Supabase project. Apply migrations and seed content using the Supabase CLI; see [backend setup](docs/backend.md).
-2. Copy `apps/mobile/.env.example` to `apps/mobile/.env`, and `apps/admin/.env.example` to `apps/admin/.env.local`.
-3. Fill the public project URL and anon key. Keep the service role key exclusively on servers. Never add it to an `EXPO_PUBLIC_` or `NEXT_PUBLIC_` variable.
-4. Configure an SMTP sender for public signup emails and redirect allowlists for your real app scheme and browser URL. Google login is optional: configure its OAuth client in Google and Supabase, then set `EXPO_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
-5. Create the first administrator through the Supabase dashboard and assign its profile role there. Signing up must not grant administrator access.
-6. Configure the Expo project and notification credentials. Supply your actual privacy and support URLs before distribution.
-
-Restart local servers after changing environment variables. Demo state does not migrate into production accounts.
-
-## Validation
-
-```sh
-npm test
-npm run typecheck
-npm run build
-```
-
-The automated checks cover debt calculations, CMS input validation, and database access policies. With the participant preview running on port 8081, the admin server on port 3000, and Google Chrome installed, run `npm run test:ui` for the browser workflow checks. `MOBILE_URL`, `ADMIN_URL`, and `PLAYWRIGHT_CHANNEL` can override the test defaults.
-
-See [validation results and remaining launch steps](docs/validation.md). The source is formatted with Prettier; `npm run format` applies the project formatting.
-
-See [release checklist](docs/release.md) for device testing and store submission. External account setup, device notifications, and store submission require the project owner's service accounts and credentials; a successful local build does not establish these integrations are live.
-
-For iOS, use the [App Store submission packet](docs/app-store/submission.md), listing metadata, and `npm run ios:release-check`. Production builds reject incomplete live configuration and exclude demo entry points. Apple/Expo signing, public email delivery, finalized privacy/support pages, approved content, and TestFlight verification remain required.
-
-## Data and calculations
-
-Sample courses and resources are demonstration content, not vetted service listings. Replace and review them before launch. The payoff calculator is an estimate with fixed interest rates, monthly compounding, and a fixed payment budget; it excludes fees and lender-specific rounding rules.
-
-## Preview
-
-Participant app, shown in Spanish:
-
-![Finance Forward participant demo](docs/screenshots/participant.png)
-
-Administrative dashboard:
-
-![Finance Forward administrative demo](docs/screenshots/admin.png)
-
-Interface refinement follows the [Impeccable design guidance](https://github.com/pbakaus/impeccable), documented in [DESIGN.md](DESIGN.md).
+Sample courses, resources, forum conversations, and game scenarios are demonstration content. Debt calculations estimate fixed-rate monthly payments and exclude fees and lender-specific rounding.

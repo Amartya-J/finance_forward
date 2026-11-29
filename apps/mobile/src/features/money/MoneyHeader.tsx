@@ -5,7 +5,7 @@ import {
   Text,
   useWindowDimensions,
   View,
-} from "./appearance";
+} from "../../core/appearance";
 
 type Section = "Budget" | "Savings" | "Debt" | "Bills";
 

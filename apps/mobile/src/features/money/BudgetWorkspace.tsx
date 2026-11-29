@@ -1,4 +1,4 @@
-import { useAppearance } from "./appearance";
+import { useAppearance } from "../../core/appearance";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useState } from "react";
 import {
@@ -12,7 +12,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-} from "./appearance";
+} from "../../core/appearance";
 import {
   Body,
   Button,
@@ -22,8 +22,8 @@ import {
   Pills,
   Progress,
   colors,
-} from "./ui";
-import { amount, month, type Row } from "./domain";
+} from "../../components/ui";
+import { amount, month, type Row } from "../../core/domain";
 
 export function BudgetOverview({
   income,

@@ -23,3 +23,10 @@ apps/mobile/android/
 *.p8
 *.p12
 *.mobileprovision
+
+# Local exports, experiments, and Python caches are not app source.
+tmp/
+output/
+outputs/
+__pycache__/
+*.py[cod]

@@ -1,4 +1,4 @@
-import { sampleNames } from "./src/forumExamples";
+import { sampleNames } from "./src/features/community/forumExamples";
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -14,18 +14,18 @@ import {
   useWindowDimensions,
   View,
   KeyboardAvoidingView,
-} from "./src/appearance";
-import MorePreferences from "./src/MorePreferences";
+} from "./src/core/appearance";
+import MorePreferences from "./src/features/preferences/MorePreferences";
 import {
   AppearanceProvider,
   SafeAreaView,
   useAppearance,
-} from "./src/appearance";
+} from "./src/core/appearance";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Ionicons from "./src/AppIcons";
-import { Provider, useStore } from "./src/store";
-import { amount, cities, money, month, payoff, Row, Table } from "./src/domain";
+import Ionicons from "./src/components/AppIcons";
+import { Provider, useStore } from "./src/core/store";
+import { amount, cities, money, month, payoff, Row, Table } from "./src/core/domain";
 import {
   disableNotifications,
   enableNotifications,
@@ -34,19 +34,19 @@ import {
   openUrl,
   remind,
   supabase,
-} from "./src/services";
-import ResourceMap from "./src/ResourceMap";
-import { stockBook } from "./src/stockGuide";
-import chapterBooks from "./src/chapterBooks.json";
-import { libraryFiction } from "./src/libraryFiction";
-import BudgetWorkspace, { BudgetOverview } from "./src/BudgetWorkspace";
-import MoneyHeader from "./src/MoneyHeader";
-import LearningLibrary from "./src/LearningLibrary";
-import PracticeScreen from "./src/PracticeScreen";
-import TopNav from "./src/TopNav";
-import LoginScreen from "./src/LoginScreen";
-import { learningLayout } from "./src/learningLayout";
-import { DailyQuests, LearningHeader, LearningPath, LessonPlayer, useLearningActivity } from "./src/LearningExperience";
+} from "./src/core/services";
+import ResourceMap from "./src/features/resources/ResourceMap";
+import { stockBook } from "./src/features/learning/stockGuide";
+import chapterBooks from "./src/features/learning/chapterBooks.json";
+import { libraryFiction } from "./src/features/learning/libraryFiction";
+import BudgetWorkspace, { BudgetOverview } from "./src/features/money/BudgetWorkspace";
+import MoneyHeader from "./src/features/money/MoneyHeader";
+import LearningLibrary from "./src/features/learning/LearningLibrary";
+import PracticeScreen from "./src/features/practice/PracticeScreen";
+import TopNav from "./src/components/TopNav";
+import LoginScreen from "./src/features/auth/LoginScreen";
+import { learningLayout } from "./src/features/learning/learningLayout";
+import { DailyQuests, LearningHeader, LearningPath, LessonPlayer, useLearningActivity } from "./src/features/learning/LearningExperience";
 import {
   Body,
   Button,
@@ -57,7 +57,7 @@ import {
   Pills,
   Progress,
   styles as s,
-} from "./src/ui";
+} from "./src/components/ui";
 
 const sectionChrome = StyleSheet.create({
   intro: {

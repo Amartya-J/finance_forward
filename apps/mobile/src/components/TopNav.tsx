@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Image, Pressable, ScrollView, StyleSheet, Text, useTint, useWindowDimensions, View } from "./appearance";
+import { Image, Pressable, ScrollView, StyleSheet, Text, useTint, useWindowDimensions, View } from "../core/appearance";
 import Ionicons from "./AppIcons";
 
 type Item = { key: string; icon: string; label: string };
@@ -43,7 +43,7 @@ export default function TopNav({ items, selected, onSelect, secondaryItems = [],
     <View pointerEvents="box-none" style={[st.position, { top: insets.top + 12, width: Math.min(width - 24, 720) }]}>
       <View style={st.bar}>
         <Pressable accessibilityRole="button" accessibilityLabel={es ? "Inicio de Finance Forward" : "Finance Forward home"} onPress={() => navigate("Home")} style={st.brand}>
-          <Image accessibilityLabel="Finance Forward" source={require("../assets/finance-forward-logo.png")} resizeMode="contain" style={st.logo} />
+          <Image accessibilityLabel="Finance Forward" source={require("../../assets/finance-forward-logo.png")} resizeMode="contain" style={st.logo} />
         </Pressable>
         <View style={st.separator} />
         {compact ? <Text numberOfLines={1} style={st.current}>{current?.label || (es ? "Finance Forward" : "Finance Forward")}</Text> : <View accessibilityRole="tablist" style={st.links}>{items.map(item => entry(item))}</View>}

@@ -1,13 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "./appearance";
-import { Button, Field } from "./ui";
-import type { Language } from "./domain";
-import Ionicons from "./AppIcons";
-import LemonadeGame, {
+import { Pressable, StyleSheet, Text, View } from "../../core/appearance";
+import { Button, Field } from "../../components/ui";
+import type { Language } from "../../core/domain";
+import Ionicons from "../../components/AppIcons";
+import LemonadeGame from "../business/LemonadeGame";
+import {
   initialBusiness,
+  restoreBusiness,
   type BusinessState,
-} from "./LemonadeGame";
+} from "../business/engine";
 
 type Fill = {
   asset: string;
@@ -133,22 +135,7 @@ export default function PracticeScreen({
       .then((raw) => {
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (saved.business)
-          setBusiness({
-            ...initialBusiness,
-            ...saved.business,
-            upgrades: {
-              ...initialBusiness.upgrades,
-              ...saved.business.upgrades,
-            },
-            history: Array.isArray(saved.business.history)
-              ? saved.business.history
-              : [],
-            lastResult:
-              saved.business.lastResult?.visitors !== undefined
-                ? saved.business.lastResult
-                : undefined,
-          });
+        if (saved.business) setBusiness(restoreBusiness(saved.business));
         if (saved.investing)
           setInvesting({ ...initialInvesting, ...saved.investing });
       })
@@ -239,7 +226,22 @@ export default function PracticeScreen({
   };
   return (
     <View style={lab.shell}>
-      <View style={lab.hubHeader}><View style={lab.hubIcon}><Ionicons name="barbell" size={38} color="#C6358D" /></View><View style={{flex:1, gap:6}}><Text accessibilityRole="header" style={lab.hubTitle}>{t("Practice hub", "Centro de práctica")}</Text><Text style={lab.body}>{t("Try it. Learn from it. Grow your confidence.", "Prueba, aprende y gana confianza.")}</Text></View></View>
+      <View style={lab.hubHeader}>
+        <View style={lab.hubIcon}>
+          <Ionicons name="barbell" size={38} color="#C6358D" />
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text accessibilityRole="header" style={lab.hubTitle}>
+            {t("Practice hub", "Centro de práctica")}
+          </Text>
+          <Text style={lab.body}>
+            {t(
+              "Try it. Learn from it. Grow your confidence.",
+              "Prueba, aprende y gana confianza.",
+            )}
+          </Text>
+        </View>
+      </View>
       <View style={lab.tabRow}>
         {(["Simulate", "Invest"] as const).map((id, i) => (
           <Pressable
@@ -574,9 +576,29 @@ export default function PracticeScreen({
 }
 const lab = StyleSheet.create({
   shell: { gap: 22 },
-  hubHeader: { flexDirection: "row", alignItems: "center", gap: 18, paddingVertical: 15 },
-  hubIcon: { width: 78, height: 78, borderRadius: 22, backgroundColor: "#FCE9F5", borderWidth: 2, borderBottomWidth: 5, borderColor: "#ECC3DE", alignItems: "center", justifyContent: "center" },
-  hubTitle: { color: "#342434", fontSize: 30, lineHeight: 37, fontWeight: "800" },
+  hubHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+    paddingVertical: 15,
+  },
+  hubIcon: {
+    width: 78,
+    height: 78,
+    borderRadius: 22,
+    backgroundColor: "#FCE9F5",
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: "#ECC3DE",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hubTitle: {
+    color: "#342434",
+    fontSize: 30,
+    lineHeight: 37,
+    fontWeight: "800",
+  },
   tabRow: {
     flexDirection: "row",
     gap: 7,

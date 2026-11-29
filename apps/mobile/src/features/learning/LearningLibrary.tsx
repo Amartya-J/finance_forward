@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "./appearance";
-import type { Row } from "./domain";
-import Ionicons from "./AppIcons";
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "../../core/appearance";
+import type { Row } from "../../core/domain";
+import Ionicons from "../../components/AppIcons";
 
 type Shelf = { name: string; rows: Row[] };
 const covers = ["#EED578", "#F1D8D8", "#D7E5DB", "#E5D9F0", "#F0E2CA"];

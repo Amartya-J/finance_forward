@@ -1,6 +1,6 @@
 import React from "react";
-import { Text, View } from "./appearance";
-import { Row } from "./domain";
+import { Text, View } from "../../core/appearance";
+import { Row } from "../../core/domain";
 export default function ResourceMap({ rows }: { rows: Row[] }) {
   return (
     <View style={{ padding: 20, backgroundColor: "#E8F2DD", borderRadius: 20 }}>

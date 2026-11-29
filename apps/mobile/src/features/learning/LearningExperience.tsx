@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from "./appearance";
-import Ionicons from "./AppIcons";
-import type { Row } from "./domain";
-import { Button, colors, Progress } from "./ui";
+import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from "../../core/appearance";
+import Ionicons from "../../components/AppIcons";
+import type { Row } from "../../core/domain";
+import { Button, colors, Progress } from "../../components/ui";
 
 const pink = "#C6358D", deep = "#98256B", gold = "#C9A34D";
 import { learningJourney, learningMetrics, learningWeek, localLearningDay as dayKey, readLearningActivity, type LearningActivity as Activity } from "./learningProgress";
@@ -38,7 +38,7 @@ export function LearningHeader({ es, xp, streak, onQuests, onProfile, onLanguage
   const { width } = useWindowDimensions();
   const { desktop, scale } = learningLayout(width);
   return <View style={[st.header, desktop && { minHeight: 62 * scale, marginBottom: 6 * scale }]}>
-    {width < 1100 && <Image source={require("../assets/finance-forward-logo.png")} accessibilityLabel="Finance Forward" style={st.logo} resizeMode="contain" />}
+    {width < 1100 && <Image source={require("../../../assets/finance-forward-logo.png")} accessibilityLabel="Finance Forward" style={st.logo} resizeMode="contain" />}
     <Pressable accessibilityRole="button" accessibilityLabel={es ? "Cambiar a inglés" : "Switch to Spanish"} onPress={onLanguage} style={st.metric}>
       <Ionicons name="globe-outline" size={25 * scale} color={pink} /><Text style={[st.metricText, { fontSize: 17 * scale }]}>{es ? "ES" : "EN"}</Text>
     </Pressable>
@@ -143,7 +143,7 @@ export function LearningPath({ courses, progress, es, todayXP, streak, week, hea
                     <View style={[st.node, { width: 78 * scale, height: 68 * scale, borderRadius: 48 * scale, borderBottomWidth: 7 * scale }, done && st.nodeDone, future && st.nodeFuture, isReview && !future && st.nodeReview]}><View pointerEvents="none" style={st.nodeSheen} /><Ionicons name={(done ? "checkmark" : isReview ? "trophy" : future ? "lock-closed" : "star") as any} size={36 * scale} color={future ? "#A99AA5" : "#FFFFFF"} /></View>
                   </Pressable>
                   {show && <View style={[st.nodePopup, { transform: [{ translateX: -positions[index % positions.length] * 0.55 }] }]}><Text style={st.questTitle}>{text(lesson, "title")}</Text><Text style={st.copy}>{done ? t("A quick refresher is always a good idea.", "Un repaso siempre ayuda.") : future ? t("This lesson is ahead on your path. You can still explore it now.", "Esta lección está más adelante. También puedes explorarla ahora.") : isReview ? t("Check what you learned and finish the unit.", "Comprueba lo aprendido y termina la unidad.") : t("One small step toward money confidence.", "Un paso hacia la confianza financiera.")}</Text><Button label={done ? t("REVIEW", "REPASAR") : t("LET’S GO", "EMPEZAR")} onPress={() => onOpen(course, index)} /></View>}
-                  {index === 1 && desktop && <View pointerEvents="none" style={[st.pathBrand, { left: 190 * scale, top: 0 }]}><View style={[st.pathLogoTile, { width: 78 * scale, height: 98 * scale }]}><Image source={require("../assets/finance-forward-logo.png")} style={{ width: 62 * scale, height: 78 * scale, borderRadius: 10 }} resizeMode="contain" /></View></View>}
+                  {index === 1 && desktop && <View pointerEvents="none" style={[st.pathBrand, { left: 190 * scale, top: 0 }]}><View style={[st.pathLogoTile, { width: 78 * scale, height: 98 * scale }]}><Image source={require("../../../assets/finance-forward-logo.png")} style={{ width: 62 * scale, height: 78 * scale, borderRadius: 10 }} resizeMode="contain" /></View></View>}
                 </View>
               </React.Fragment>;
             })}

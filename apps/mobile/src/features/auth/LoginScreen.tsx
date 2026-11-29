@@ -15,8 +15,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Ionicons from "./AppIcons";
-import { cities } from "./domain";
+import Ionicons from "../../components/AppIcons";
+import { cities } from "../../core/domain";
 
 type Props = {
   es: boolean;
@@ -115,7 +115,7 @@ export default function LoginScreen(props: Props) {
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[st.formArea, { paddingHorizontal: wide ? 42 : 24 }]} showsVerticalScrollIndicator={false}>
             <View style={st.form}>
-              <View style={st.brandIcon}><Image source={require("../assets/finance-forward-logo.png")} accessibilityLabel="Finance Forward" style={st.logo} resizeMode="contain" /></View>
+              <View style={st.brandIcon}><Image source={require("../../../assets/finance-forward-logo.png")} accessibilityLabel="Finance Forward" style={st.logo} resizeMode="contain" /></View>
               <Text accessibilityRole="header" style={st.heading}>{mode === "login" ? t("Welcome back!", "¡Qué gusto verte!") : t("Create your account", "Crea tu cuenta")}</Text>
               <View style={st.signupLine}><Text style={st.subheading}>{mode === "login" ? t("Don’t have an account yet?", "¿Todavía no tienes cuenta?") : t("Already have an account?", "¿Ya tienes cuenta?")}</Text><Pressable accessibilityRole="button" disabled={busy} onPress={() => props.onMode(mode === "login" ? "signup" : "login")} style={st.inlineLink}><Text style={st.link}>{mode === "login" ? t("Sign up now", "Regístrate") : t("Log in", "Inicia sesión")}</Text></Pressable></View>
               {!!props.error && <View style={st.error}><Text accessibilityRole="alert" style={st.errorText}>{props.error}</Text><Pressable accessibilityRole="button" accessibilityLabel={t("Dismiss error", "Cerrar error")} onPress={props.onDismiss} style={st.dismiss}><Ionicons name="close" size={18} color="#9B3144" /></Pressable></View>}

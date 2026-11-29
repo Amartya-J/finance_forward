@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, View, StyleSheet } from "./appearance";
+import { Pressable, Text, TextInput, View, StyleSheet } from "../core/appearance";
 import Ionicons from "./AppIcons";
-import { useStore } from "./store";
+import { useStore } from "../core/store";
 export const colors = {
   primary: "#662044",
   secondary: "#F7ECCD",

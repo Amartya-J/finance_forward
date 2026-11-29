@@ -1,4 +1,4 @@
-import { calculateDebtPayoff } from "../../../packages/shared/src/index";
+import { calculateDebtPayoff } from "../../../../packages/shared/src/index";
 export type Language = "en" | "es";
 export type Role = "mom" | "ambassador" | "admin";
 export interface Row {

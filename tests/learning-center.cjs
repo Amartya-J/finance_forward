@@ -40,7 +40,7 @@ const assert = require("node:assert/strict");
     await page.getByRole("button", { name: "Start this activity" }).click();
     await page.getByRole("heading", { name: "The library" }).waitFor();
     assert(urls.some((url) => /reading-room\..*\.jpg/.test(url)));
-    for (const book of require("../apps/mobile/src/chapterBooks.json")) {
+    for (const book of require("../apps/mobile/src/features/learning/chapterBooks.json")) {
       await page
         .getByRole("textbox", { name: "Find a title" })
         .fill(book.title);
@@ -253,7 +253,8 @@ const assert = require("node:assert/strict");
       }
     }
     await page.getByRole("button", { name: /Open the stand/ }).click();
-    await page.getByText("Cups sold", { exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Keep it flowing." }).waitFor();
+    await page.getByRole("button", { name: "Pause day", exact: true }).click();
     await page.getByRole("tab", { name: "Community", exact: true }).click();
     await page.getByText(/Sample conversations are fictional/).waitFor();
     assert.equal(
