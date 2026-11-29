@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "./appearance";
 import type { Row } from "./domain";
+import Ionicons from "./AppIcons";
 
 type Shelf = { name: string; rows: Row[] };
 const covers = ["#EED578", "#F1D8D8", "#D7E5DB", "#E5D9F0", "#F0E2CA"];
@@ -17,10 +18,9 @@ export default function LearningLibrary({ shelves, es, title, open, complete }: 
 
   return <View style={st.room}>
     <View style={st.hero}>
-      <Image accessible={false} source={require("../assets/reading-room.jpg")} resizeMode="cover" style={st.heroImage} />
-      <View style={st.heroShade} />
+      <View style={st.libraryBadge}><Ionicons name="book" size={40} color="#C6358D" /></View>
       <Text style={st.kicker}>{t("FINANCE FORWARD  /  READING ROOM", "FINANCE FORWARD  /  SALA DE LECTURA")}</Text>
-      <Text accessibilityRole="header" style={st.title}>{t("Find your next idea.", "Encuentra tu próxima idea.")}</Text>
+      <Text accessibilityRole="header" style={st.title}>{t("Your learning library.", "Tu biblioteca de aprendizaje.")}</Text>
       <Text style={st.heroBody}>{t("Guides, stories and lessons for every stage of your money journey.", "Guías, historias y lecciones para cada etapa de tu camino financiero.")}</Text>
     </View>
     <View style={st.catalog}>
@@ -43,12 +43,12 @@ export default function LearningLibrary({ shelves, es, title, open, complete }: 
         {shown.map(({ row, group, groupIndex, index }) =>
           <Pressable key={group + ":" + row.id} accessibilityRole="button" accessibilityLabel={title(row)} onPress={() => open(row)} style={({ pressed }) => [st.book, { width: width >= 850 ? "32%" : "100%", opacity: pressed ? 0.72 : 1 }]}>
             <View style={[st.bookMark, { backgroundColor: covers[groupIndex % covers.length] }]}>
-              <Text style={st.bookNumber}>{String(index + 1).padStart(2, "0")}</Text><Text style={st.bookArrow}>↗</Text>
+              <Text style={st.bookNumber}>{String(index + 1).padStart(2, "0")}</Text><Text style={st.bookArrow}><Ionicons name="book-outline" size={24} color="#662044" /></Text>
             </View>
             <View style={st.bookContent}>
               <Text numberOfLines={1} style={st.bookGroup}>{group.toLocaleUpperCase()}</Text>
               <Text style={st.bookTitle}>{title(row)}</Text>
-              <Text style={st.bookState}>{complete(row) ? t("✓ Completed", "✓ Completado") : t("Open title  →", "Abrir título  →")}</Text>
+              <Text style={st.bookState}>{complete(row) ? t("✓ Completed", "✓ Completado") : t("Open title", "Abrir título")}</Text>
             </View>
           </Pressable>
         )}
@@ -59,13 +59,12 @@ export default function LearningLibrary({ shelves, es, title, open, complete }: 
 }
 
 const st = StyleSheet.create({
-  room: { backgroundColor: "#FFFAF2", borderWidth: 1, borderColor: "#D6C8C0", borderRadius: 12, overflow: "hidden" },
-  hero: { minHeight: 260, padding: 25, justifyContent: "flex-end", gap: 10, overflow: "hidden" },
-  heroImage: { position: "absolute", width: "100%", height: "100%" },
-  heroShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(30,17,26,0.76)" },
-  kicker: { color: "#EED578", fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
-  title: { color: "#FFF9ED", fontFamily: "Georgia", fontSize: 44, lineHeight: 47, letterSpacing: -1.5, maxWidth: 680 },
-  heroBody: { color: "#F6E9DF", fontSize: 15, lineHeight: 22, maxWidth: 580 },
+  room: { backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "#E8E0E6", borderRadius: 18, overflow: "hidden" },
+  hero: { padding: 26, gap: 12, backgroundColor: "#FCEBF6", borderBottomWidth: 2, borderColor: "#F1D6E7" },
+  libraryBadge: { width: 76, height: 76, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 2, borderBottomWidth: 5, borderColor: "#ECC3DE", alignItems: "center", justifyContent: "center", marginBottom: 5 },
+  kicker: { color: "#A82E75", fontSize: 12, fontWeight: "800", letterSpacing: 1.5 },
+  title: { color: "#46213A", fontWeight: "800", fontSize: 32, lineHeight: 39, letterSpacing: -0.8, maxWidth: 680 },
+  heroBody: { color: "#7C5B70", fontSize: 16, lineHeight: 22, maxWidth: 580 },
   catalog: { padding: 22, gap: 21 },
   catalogHeading: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   eyebrow: { color: "#A62F73", fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
@@ -78,13 +77,13 @@ const st = StyleSheet.create({
   filterText: { color: "#543D4B", fontSize: 13, fontWeight: "700" },
   filterTextActive: { color: "#FFFFFF" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  book: { flexDirection: "row", minHeight: 156, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D8CFC9", borderRadius: 9, overflow: "hidden" },
+  book: { flexDirection: "row", minHeight: 156, backgroundColor: "#FFFFFF", borderWidth: 2, borderBottomWidth: 5, borderColor: "#E8E0E6", borderRadius: 16, overflow: "hidden" },
   bookMark: { width: 58, alignItems: "center", justifyContent: "space-between", paddingVertical: 16 },
   bookNumber: { color: "#47253A", fontSize: 12, fontWeight: "800" },
   bookArrow: { color: "#47253A", fontSize: 22, fontWeight: "700" },
   bookContent: { flex: 1, padding: 16, justifyContent: "space-between", gap: 10 },
   bookGroup: { color: "#9C316C", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  bookTitle: { color: "#2E2430", fontFamily: "Georgia", fontSize: 21, lineHeight: 24 },
+  bookTitle: { color: "#2E2430", fontWeight: "700", fontSize: 20, lineHeight: 24 },
   bookState: { color: "#68545F", fontSize: 12, fontWeight: "700" },
   empty: { padding: 24, backgroundColor: "#F4EEE7", borderRadius: 8, gap: 6 },
   emptyTitle: { color: "#321C2C", fontSize: 18, fontWeight: "800" },

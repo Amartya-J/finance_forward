@@ -40,9 +40,13 @@ import { stockBook } from "./src/stockGuide";
 import chapterBooks from "./src/chapterBooks.json";
 import { libraryFiction } from "./src/libraryFiction";
 import BudgetWorkspace, { BudgetOverview } from "./src/BudgetWorkspace";
+import MoneyHeader from "./src/MoneyHeader";
 import LearningLibrary from "./src/LearningLibrary";
 import PracticeScreen from "./src/PracticeScreen";
-import BottomNav from "./src/BottomNav";
+import TopNav from "./src/TopNav";
+import LoginScreen from "./src/LoginScreen";
+import { learningLayout } from "./src/learningLayout";
+import { DailyQuests, LearningHeader, LearningPath, LessonPlayer, useLearningActivity } from "./src/LearningExperience";
 import {
   Body,
   Button,
@@ -54,128 +58,6 @@ import {
   Progress,
   styles as s,
 } from "./src/ui";
-
-const welcome = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.canvas },
-  content: {
-    width: "100%",
-    maxWidth: 1180,
-    alignSelf: "center",
-    paddingHorizontal: 24,
-    paddingTop: 22,
-    paddingBottom: 44,
-    gap: 28,
-  },
-  topbar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 16,
-  },
-  brand: { flexDirection: "row", alignItems: "center", gap: 12 },
-  brandMark: {
-    width: 46,
-    height: 46,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  brandMarkText: {
-    color: colors.secondary,
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: "800",
-    letterSpacing: -3,
-  },
-  brandName: {
-    color: colors.primary,
-    fontSize: 17,
-    fontWeight: "800",
-    letterSpacing: -0.5,
-  },
-  brandCaption: {
-    color: colors.muted,
-    fontSize: 9,
-    fontWeight: "800",
-    letterSpacing: 1.5,
-    marginTop: 2,
-  },
-  language: {
-    minWidth: 72,
-    minHeight: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    backgroundColor: "#FFFFFF",
-  },
-  languageText: { color: colors.primary, fontSize: 13, fontWeight: "800" },
-  columns: { flexDirection: "row", gap: 38, alignItems: "flex-start" },
-  stack: { flexDirection: "column", gap: 28 },
-  intro: { flex: 1, width: "100%", gap: 20 },
-  introWide: { paddingTop: 18 },
-  headline: {
-    color: colors.primary,
-    fontSize: 60,
-    lineHeight: 66,
-    fontWeight: "800",
-    letterSpacing: -2.6,
-  },
-  headlineSmall: { fontSize: 43, lineHeight: 49, letterSpacing: -1.9 },
-  introBody: {
-    color: colors.muted,
-    fontSize: 17,
-    lineHeight: 26,
-    maxWidth: 530,
-  },
-  demoArea: { gap: 10, paddingTop: 6 },
-  demoTitle: {
-    color: colors.primary,
-    fontSize: 20,
-    fontWeight: "800",
-    letterSpacing: -0.4,
-  },
-  demoCopy: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 21,
-    marginBottom: 4,
-  },
-  textLink: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  textLinkText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
-  authCard: {
-    width: "100%",
-    padding: 26,
-    borderRadius: 6,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: 16,
-  },
-  authWide: { flex: 1, width: undefined, padding: 32 },
-  authTitle: {
-    color: colors.primary,
-    fontSize: 31,
-    fontWeight: "800",
-    letterSpacing: -1.2,
-  },
-  authDescription: {
-    color: colors.muted,
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: -10,
-  },
-});
 
 const sectionChrome = StyleSheet.create({
   intro: {
@@ -228,10 +110,230 @@ const sectionChrome = StyleSheet.create({
     letterSpacing: 1.1,
     textTransform: "uppercase",
   },
-  eventDate: { width: 76, minHeight: 86, padding: 10, borderRadius: 9, backgroundColor: "#EED578", alignItems: "center", justifyContent: "center", gap: 2 },
-  eventMonth: { color: "#4A2437", fontSize: 11, fontWeight: "800", letterSpacing: 1.2, textTransform: "uppercase" },
-  eventDay: { color: "#321C2C", fontSize: 35, lineHeight: 39, fontWeight: "800", letterSpacing: -1 },
-  detailStrip: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 8, backgroundColor: "#F3EBE3" },
+  eventDate: {
+    width: 76,
+    minHeight: 86,
+    padding: 10,
+    borderRadius: 9,
+    backgroundColor: "#EED578",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  eventMonth: {
+    color: "#4A2437",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+  },
+  eventDay: {
+    color: "#321C2C",
+    fontSize: 35,
+    lineHeight: 39,
+    fontWeight: "800",
+    letterSpacing: -1,
+  },
+  detailStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 14,
+    borderRadius: 8,
+    backgroundColor: "#F3EBE3",
+  },
+});
+
+const moneyPage = StyleSheet.create({
+  sectionHead: { gap: 6, marginTop: 11, marginBottom: 2 },
+  eyebrow: {
+    color: "#985276",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  title: {
+    color: "#302333",
+    fontSize: 26,
+    fontWeight: "900",
+    letterSpacing: -0.8,
+  },
+  description: { color: "#78646F", fontSize: 13, lineHeight: 19 },
+  goalCard: {
+    backgroundColor: "#EAF1E5",
+    borderWidth: 1,
+    borderColor: "#C8D5BE",
+    borderRadius: 15,
+    padding: 20,
+    gap: 14,
+  },
+  goalHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  goalIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#D4E4CC",
+  },
+  goalGlyph: { color: "#54754B", fontSize: 28, fontWeight: "700" },
+  itemTitle: {
+    color: "#314238",
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: "900",
+  },
+  goalLabel: {
+    color: "#64805D",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+  goalValue: {
+    color: "#27372D",
+    fontSize: 33,
+    fontWeight: "900",
+    letterSpacing: -1.2,
+    fontVariant: ["tabular-nums"],
+  },
+  goalTarget: { color: "#637962", fontSize: 15, fontWeight: "700" },
+  goalTrack: {
+    height: 9,
+    backgroundColor: "#CEDFC8",
+    borderRadius: 6,
+    overflow: "hidden",
+  },
+  goalFill: { height: 9, backgroundColor: "#678C66", borderRadius: 6 },
+  goalFoot: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  goalNote: { color: "#5A7158", fontSize: 12, fontWeight: "800" },
+  formCard: {
+    backgroundColor: "#FFFBF5",
+    borderWidth: 1,
+    borderColor: "#E0D0C7",
+    borderRadius: 15,
+    padding: 20,
+    gap: 14,
+  },
+  formIcon: { color: "#A25579", fontSize: 29, fontWeight: "700" },
+  formTitle: { color: "#392837", fontSize: 22, fontWeight: "900" },
+  formHint: { color: "#796771", fontSize: 13, lineHeight: 19 },
+  strategyCard: {
+    backgroundColor: "#EEE9F5",
+    borderWidth: 1,
+    borderColor: "#D5C9E2",
+    borderRadius: 15,
+    padding: 20,
+    gap: 14,
+  },
+  strategyTitle: { color: "#382E4C", fontSize: 22, fontWeight: "900" },
+  strategyOptions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  strategyOption: {
+    flex: 1,
+    flexBasis: 140,
+    minHeight: 126,
+    backgroundColor: "#FCFAFF",
+    borderWidth: 1,
+    borderColor: "#D2C7E1",
+    borderRadius: 11,
+    padding: 12,
+    gap: 5,
+  },
+  strategySelected: {
+    borderWidth: 2,
+    borderColor: "#7E5D9C",
+    backgroundColor: "#F6F0FF",
+  },
+  strategyOptionGlyph: { color: "#7E5D9C", fontSize: 23, fontWeight: "700" },
+  strategyOptionTitle: { color: "#3D304D", fontSize: 13, fontWeight: "900" },
+  strategyOptionDetail: { color: "#776A82", fontSize: 11, lineHeight: 15 },
+  estimate: {
+    backgroundColor: "#FBF9FF",
+    borderRadius: 10,
+    padding: 14,
+    gap: 5,
+  },
+  estimateLabel: {
+    color: "#7A6A8C",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
+  estimateValue: { color: "#372748", fontSize: 23, fontWeight: "900" },
+  debtCard: {
+    backgroundColor: "#FFFCF8",
+    borderWidth: 1,
+    borderColor: "#DDD0CE",
+    borderRadius: 13,
+    padding: 17,
+    gap: 12,
+  },
+  debtTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  debtName: { color: "#372638", fontSize: 17, fontWeight: "900" },
+  debtBalance: {
+    color: "#35273B",
+    fontSize: 25,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
+  },
+  debtBadge: {
+    color: "#694D86",
+    backgroundColor: "#EEE9F5",
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 7,
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  debtFoot: { color: "#766772", fontSize: 12 },
+  billCard: {
+    backgroundColor: "#FFFCF7",
+    borderWidth: 1,
+    borderColor: "#DED0C4",
+    borderRadius: 13,
+    padding: 16,
+    gap: 14,
+  },
+  billTop: { flexDirection: "row", alignItems: "center", gap: 13 },
+  dateTile: {
+    width: 57,
+    minHeight: 60,
+    backgroundColor: "#F4E7BC",
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+  },
+  dateMonth: {
+    color: "#7B5E27",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
+  dateDay: {
+    color: "#3F3034",
+    fontSize: 25,
+    fontWeight: "900",
+    lineHeight: 27,
+  },
+  billName: { color: "#392737", fontSize: 18, fontWeight: "900" },
+  billAmount: {
+    color: "#35252F",
+    fontSize: 23,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
+  },
+  billHint: { color: "#806C6D", fontSize: 12 },
 });
 
 const settingsStyles = StyleSheet.create({
@@ -327,23 +429,78 @@ const settingsStyles = StyleSheet.create({
 
 const moreStyles = StyleSheet.create({
   heading: { gap: 7, paddingVertical: 4 },
-  eyebrow: { color: "#9D2D6C", fontSize: 11, fontWeight: "900", letterSpacing: 1.5 },
-  title: { color: "#321C2C", fontFamily: "Georgia", fontSize: 52, lineHeight: 56, letterSpacing: -1.6 },
+  eyebrow: {
+    color: "#9D2D6C",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  title: {
+    color: "#321C2C",
+    fontWeight: "800",
+    fontSize: 34,
+    lineHeight: 42,
+    letterSpacing: -0.7,
+  },
   intro: { color: "#66545E", fontSize: 15, lineHeight: 22, maxWidth: 570 },
-  profileCard: { backgroundColor: "#4A2139", borderRadius: 16, padding: 23, gap: 19 },
-  profileAvatar: { width: 62, height: 62, borderRadius: 18, backgroundColor: "#EED578", alignItems: "center", justifyContent: "center" },
-  profileInitial: { color: "#4A2139", fontFamily: "Georgia", fontSize: 34, fontWeight: "700" },
-  profileName: { color: "#FFF9ED", fontSize: 23, fontWeight: "800", letterSpacing: -0.5 },
+  profileCard: {
+    backgroundColor: "#4A2139",
+    borderRadius: 16,
+    padding: 23,
+    gap: 19,
+  },
+  profileAvatar: {
+    width: 62,
+    height: 62,
+    borderRadius: 18,
+    backgroundColor: "#EED578",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileInitial: {
+    color: "#4A2139",
+    fontFamily: "Georgia",
+    fontSize: 34,
+    fontWeight: "700",
+  },
+  profileName: {
+    color: "#FFF9ED",
+    fontSize: 23,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
   profileMeta: { color: "#EACDDD", fontSize: 13, lineHeight: 18 },
   profileArrow: { color: "#EED578", fontSize: 28, fontWeight: "700" },
   profileRule: { height: 1, backgroundColor: "#81546C" },
-  profileStatus: { color: "#EED578", fontSize: 10, fontWeight: "900", letterSpacing: 0.7, flexShrink: 1 },
-  profileAction: { color: "#FFF9ED", fontSize: 10, fontWeight: "900", letterSpacing: 1.1 },
+  profileStatus: {
+    color: "#EED578",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 0.7,
+    flexShrink: 1,
+  },
+  profileAction: {
+    color: "#FFF9ED",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.1,
+  },
 });
 
 const homeStyles = StyleSheet.create({
-  sectionKicker: { color: "#9B2F6B", fontSize: 11, fontWeight: "900", letterSpacing: 1.5 },
-  sectionHeading: { color: "#321C2C", fontFamily: "Georgia", fontSize: 37, lineHeight: 41, letterSpacing: -1.2 },
+  sectionKicker: {
+    color: "#9B2F6B",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  sectionHeading: {
+    color: "#321C2C",
+    fontFamily: "Georgia",
+    fontSize: 37,
+    lineHeight: 41,
+    letterSpacing: -1.2,
+  },
   sectionBody: { color: "#67565F", fontSize: 15, lineHeight: 22 },
   hero: {
     backgroundColor: colors.white,
@@ -387,7 +544,12 @@ const homeStyles = StyleSheet.create({
     borderColor: "#BDAEAA",
     backgroundColor: "#EED578",
   },
-  journeyToggle: { flexDirection: "row", alignItems: "center", gap: 13, minHeight: 72 },
+  journeyToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    minHeight: 72,
+  },
   journeyLabel: {
     color: "#321C2C",
     fontSize: 23,
@@ -399,24 +561,131 @@ const homeStyles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
   },
-  journeyNumber: { color: "#624254", fontSize: 10, fontWeight: "900", letterSpacing: 1.4 },
-  journeyIcon: { width: 51, height: 51, borderRadius: 26, backgroundColor: "rgba(255,255,255,0.55)", alignItems: "center", justifyContent: "center" },
+  journeyNumber: {
+    color: "#624254",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.4,
+  },
+  journeyIcon: {
+    width: 51,
+    height: 51,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   journeyPlus: { color: "#4C3040", fontSize: 25, fontWeight: "400" },
-  journeyDetail: { color: "#4E3944", fontSize: 14, lineHeight: 20, maxWidth: 390 },
-  journeyAction: { minHeight: 43, alignSelf: "flex-start", minWidth: 145, paddingHorizontal: 15, borderRadius: 7, backgroundColor: "#321C2C", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 25 },
-  journeyActionText: { color: "#FFF9EE", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
+  journeyDetail: {
+    color: "#4E3944",
+    fontSize: 14,
+    lineHeight: 20,
+    maxWidth: 390,
+  },
+  journeyAction: {
+    minHeight: 43,
+    alignSelf: "flex-start",
+    minWidth: 145,
+    paddingHorizontal: 15,
+    borderRadius: 7,
+    backgroundColor: "#321C2C",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 25,
+  },
+  journeyActionText: {
+    color: "#FFF9EE",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
   snapshotRow: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  snapshot: { flex: 1, minWidth: 155, minHeight: 165, borderRadius: 12, borderWidth: 1, borderColor: "#C7B8B9", padding: 19, justifyContent: "space-between", gap: 8 },
-  snapshotLabel: { color: "#5A2842", fontSize: 10, fontWeight: "900", letterSpacing: 1.2 },
-  snapshotValue: { color: "#321C2C", fontFamily: "Georgia", fontSize: 30, lineHeight: 34, fontWeight: "700", letterSpacing: -1.2 },
-  snapshotCaption: { color: "#655560", fontSize: 12, lineHeight: 17, fontWeight: "600" },
-  postcard: { backgroundColor: "#51223E", borderRadius: 12, minHeight: 230, padding: 24, flexDirection: "row", flexWrap: "wrap", gap: 20, overflow: "hidden" },
-  postcardKicker: { color: "#EED578", fontSize: 11, fontWeight: "900", letterSpacing: 1.4 },
-  postcardTitle: { color: "#FFF8EB", fontFamily: "Georgia", fontSize: 37, lineHeight: 39, letterSpacing: -1.4 },
-  postcardEvent: { color: "#FFE7F1", fontSize: 15, fontWeight: "700", lineHeight: 21 },
-  postcardMeta: { color: "#EBC5D8", fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
-  postcardStamp: { width: 102, height: 102, borderRadius: 51, borderWidth: 2, borderStyle: "dashed", borderColor: "#EED578", alignItems: "center", justifyContent: "center", gap: 3, transform: [{ rotate: "12deg" }] },
-  postcardStampText: { color: "#EED578", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
+  snapshot: {
+    flex: 1,
+    minWidth: 155,
+    minHeight: 165,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#C7B8B9",
+    padding: 19,
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  snapshotLabel: {
+    color: "#5A2842",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+  snapshotValue: {
+    color: "#321C2C",
+    fontFamily: "Georgia",
+    fontSize: 30,
+    lineHeight: 34,
+    fontWeight: "700",
+    letterSpacing: -1.2,
+  },
+  snapshotCaption: {
+    color: "#655560",
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: "600",
+  },
+  postcard: {
+    backgroundColor: "#51223E",
+    borderRadius: 12,
+    minHeight: 230,
+    padding: 24,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 20,
+    overflow: "hidden",
+  },
+  postcardKicker: {
+    color: "#EED578",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.4,
+  },
+  postcardTitle: {
+    color: "#FFF8EB",
+    fontFamily: "Georgia",
+    fontSize: 37,
+    lineHeight: 39,
+    letterSpacing: -1.4,
+  },
+  postcardEvent: {
+    color: "#FFE7F1",
+    fontSize: 15,
+    fontWeight: "700",
+    lineHeight: 21,
+  },
+  postcardMeta: {
+    color: "#EBC5D8",
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  postcardStamp: {
+    width: 102,
+    height: 102,
+    borderRadius: 51,
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: "#EED578",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    transform: [{ rotate: "12deg" }],
+  },
+  postcardStampText: {
+    color: "#EED578",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
 });
 
 function SettingsRow({
@@ -486,9 +755,9 @@ function Screen() {
     [menu, setMenu] = useState(""),
     [sort, setSort] = useState("new"),
     [rules, setRules] = useState(false);
-  const wideWelcome = width >= 900;
   const st = useStore();
   const { data, profile, language, demo } = st;
+  const learning = useLearningActivity(profile?.id, demo);
   const es = language === "es";
   const t = (en: string, spanish: string) => (es ? spanish : en);
   const cash = (n: number) => money(n, language);
@@ -509,7 +778,7 @@ function Screen() {
     [notice, setNotice] = useState(""),
     [section, setSection] = useState("Budget"),
     [form, setForm] = useState<Record<string, string>>({}),
-    [authMode, setAuthMode] = useState("login"),
+    [authMode, setAuthMode] = useState<"login" | "signup">("login"),
     [city, setCity] = useState("Austin"),
     [selected, setSelected] = useState<Row | null>(null),
     [step, setStep] = useState(0),
@@ -529,7 +798,8 @@ function Screen() {
     contentRef.current?.scrollTo({ y: 0, animated: false });
     if (Platform.OS === "web") {
       const scroller = Array.from(document.querySelectorAll("div")).find(
-        (element) => element.clientHeight > window.innerHeight * 0.6 &&
+        (element) =>
+          element.clientHeight > window.innerHeight * 0.6 &&
           element.scrollHeight > element.clientHeight &&
           getComputedStyle(element).overflowY === "auto",
       );
@@ -638,6 +908,27 @@ function Screen() {
         : "",
     );
   };
+  async function completeSelectedCourse(course: Row, submittedAnswers: number[]) {
+    const quiz = course.quiz || [];
+    const old = data.course_progress.find(r => r.course_id === course.id);
+    if (demo) {
+      if (quiz.some((q: Row, i: number) => submittedAnswers[i] !== (q.answerIndex ?? q.correct))) return false;
+      await st.save("course_progress", {
+        ...(old ? { id: old.id } : {}), course_id: course.id,
+        completed_lessons: (course.lessons || []).map((_: unknown, i: number) => i),
+        quiz_score: 100, completed_at: new Date().toISOString(),
+      });
+      if (course.is_ambassador_training && profile?.role !== "mom" && !data.ambassador_certifications.some(c => c.module_id === course.id))
+        await st.save("ambassador_certifications", { module_id: course.id, completed_at: new Date().toISOString() });
+    } else {
+      const result = await supabase!.rpc("complete_course", { target_course: course.id, answers: quiz.map((_: unknown, i: number) => submittedAnswers[i]) });
+      if (result.error) throw result.error;
+      await st.refresh();
+      if (!result.data?.completed_at) return false;
+    }
+    await learning.record(`${old?.completed_at ? "review" : "course"}:${course.id}`, old?.completed_at ? 10 : 20);
+    return true;
+  }
   if (!st.ready)
     return (
       <View style={[s.page, { justifyContent: "center" }]}>
@@ -778,357 +1069,40 @@ function Screen() {
       </SafeAreaView>
     );
   if (!profile)
-    return (
-      <SafeAreaView style={welcome.page}>
-        <StatusBar style={appearance.dark ? "light" : "dark"} />
-        <ScrollView
-          contentContainerStyle={welcome.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          {Platform.OS === "web" && (
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => window.location.assign("/")}
-              style={{ alignSelf: "flex-start", paddingVertical: 7, paddingHorizontal: 12, backgroundColor: "#E9DDD5", borderRadius: 18 }}
-            >
-              <Text
-                style={{
-                  color: colors.primary,
-                  fontSize: 11,
-                  fontWeight: "800",
-                  letterSpacing: 0.8,
-                }}
-              >
-                {t("← BACK TO WEBSITE", "← VOLVER AL SITIO")}
-              </Text>
-            </Pressable>
-          )}
-          <View style={welcome.topbar}>
-            <View style={welcome.brand}>
-              <View style={welcome.brandMark}>
-                <Text style={welcome.brandMarkText}>f.</Text>
-              </View>
-              <View>
-                <Text style={welcome.brandName}>Finance Forward</Text>
-                <Text style={welcome.brandCaption}>
-                  {t("FINANCIAL EDUCATION", "EDUCACIÓN FINANCIERA")}
-                </Text>
-              </View>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={es ? "English" : "Español"}
-              style={welcome.language}
-              onPress={() => run(() => st.setLanguage(es ? "en" : "es"))}
-            >
-              <Ionicons name="globe-outline" size={18} color={colors.primary} />
-              <Text style={welcome.languageText}>{es ? "EN" : "ES"}</Text>
-            </Pressable>
-          </View>
-          <View style={[welcome.columns, !wideWelcome && welcome.stack]}>
-            <View style={[welcome.intro, wideWelcome && welcome.introWide]}>
-              <Text
-                accessibilityRole="header"
-                style={[
-                  welcome.headline,
-                  !wideWelcome && welcome.headlineSmall,
-                ]}
-              >
-                {entryTopic === "learn"
-                  ? t("Learning library", "Biblioteca")
-                  : entryTopic === "budget"
-                    ? t("Monthly budget", "Presupuesto mensual")
-                    : entryTopic === "business"
-                      ? t(
-                          "Run a lemonade stand",
-                          "Administra un puesto de limonada",
-                        )
-                      : entryTopic === "invest"
-                        ? t("Practice investing", "Practica inversiones")
-                        : t(
-                            "Financial learning lab",
-                            "Laboratorio de finanzas",
-                          )}
-              </Text>
-              <Text style={welcome.introBody}>
-                {entryTopic === "learn"
-                  ? t(
-                      "Read a lesson, find a worksheet, or browse the reading room.",
-                      "Lee una lección, busca una hoja de trabajo o visita la sala de lectura.",
-                    )
-                  : entryTopic === "budget"
-                    ? t(
-                        "Work through a household budget with sample income and expenses.",
-                        "Practica con un presupuesto familiar de ingresos y gastos de ejemplo.",
-                      )
-                    : entryTopic === "business"
-                      ? t(
-                          "Price your lemonade, buy supplies, and check your sales at closing time.",
-                          "Fija el precio, compra suministros y revisa las ventas al cerrar.",
-                        )
-                      : entryTopic === "invest"
-                        ? t(
-                            "Buy and sell with a $500 practice balance.",
-                            "Compra y vende con un saldo de práctica de $500.",
-                          )
-                        : t(
-                            "Read about household budgets, compare spending choices, or try running a small business.",
-                            "Estudia presupuestos familiares, compara gastos o prueba cómo administrar un pequeño negocio.",
-                          )}
-              </Text>
-              {!supabase && error}
-              {process.env.EXPO_PUBLIC_APP_MODE !== "production" && (
-                <View style={welcome.demoArea}>
-                  <Text style={welcome.demoTitle}>
-                    {t(
-                      "Practice without an account",
-                      "Practica sin una cuenta",
-                    )}
-                  </Text>
-                  <Text style={welcome.demoCopy}>
-                    {t(
-                      "Try sample data. Anything you do stays on this device.",
-                      "Prueba con datos de ejemplo. Todo se queda en este dispositivo.",
-                    )}
-                  </Text>
-                  <Button
-                    disabled={busy}
-                    label={
-                      entryTopic
-                        ? t("Start this activity", "Comenzar esta actividad")
-                        : t("Explore the demo →", "Explorar la demo →")
-                    }
-                    onPress={() => run(() => st.startDemo())}
-                  />
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    onPress={() => run(() => st.startDemo("ambassador"))}
-                    style={welcome.textLink}
-                  >
-                    <Text style={welcome.textLinkText}>
-                      {t(
-                        "Explore ambassador demo",
-                        "Explorar demo de embajadora",
-                      )}
-                    </Text>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={16}
-                      color={colors.primary}
-                    />
-                  </Pressable>
-                </View>
-              )}
-            </View>
-            {!supabase && (
-              <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
-                <Text style={s.label}>
-                  {t("INSIDE THE LAB", "DENTRO DEL LABORATORIO")}
-                </Text>
-                <Heading>
-                  {t("One household, one month", "Un hogar, un mes")}
-                </Heading>
-                <Body>
-                  {t(
-                    "The budget worksheet opens with a sample household. What remains after expenses?",
-                    "La hoja de presupuesto comienza con un hogar de ejemplo. ¿Cuánto queda después de los gastos?",
-                  )}
-                </Body>
-                {[
-                  [t("Income", "Ingresos"), 3400],
-                  [t("Expenses", "Gastos"), 1850],
-                  [t("Left to plan", "Queda por asignar"), 1550],
-                ].map(([label, value]) => (
-                  <View
-                    key={label}
-                    style={{
-                      borderTopWidth: 1,
-                      borderColor: colors.line,
-                      paddingTop: 12,
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      gap: 12,
-                    }}
-                  >
-                    <Text style={s.body}>{label}</Text>
-                    <Text
-                      style={{
-                        fontWeight: "700",
-                        fontSize: 18,
-                        color: colors.ink,
-                      }}
-                    >
-                      {cash(Number(value))}
-                    </Text>
-                  </View>
-                ))}
-                {process.env.EXPO_PUBLIC_APP_MODE === "production" && (
-                  <Body>
-                    {t(
-                      "Account access is unavailable right now.",
-                      "El acceso a cuentas no está disponible en este momento.",
-                    )}
-                  </Body>
-                )}
-              </View>
-            )}
-            {supabase && (
-              <View style={[welcome.authCard, wideWelcome && welcome.authWide]}>
-                <Text style={welcome.authTitle}>
-                  {authMode === "login"
-                    ? t("Sign in", "Iniciar sesión")
-                    : t("Create an account", "Crear una cuenta")}
-                </Text>
-                <Text style={welcome.authDescription}>
-                  {authMode === "login"
-                    ? t(
-                        "Pick up where you left off.",
-                        "Continúa donde te quedaste.",
-                      )
-                    : t(
-                        "Create an account to save your progress.",
-                        "Crea una cuenta para guardar tu progreso.",
-                      )}
-                </Text>
-                {error}
-                <Pills
-                  values={["login", "signup"]}
-                  value={authMode}
-                  onChange={setAuthMode}
-                />
-                {authMode === "signup" &&
-                  input("name", t("Your name", "Tu nombre"))}
-                {input("email", t("Email", "Correo electrónico"))}
-                <Field
-                  label={t(
-                    "Password (10+ characters)",
-                    "Contraseña (10+ caracteres)",
-                  )}
-                  value={f("password")}
-                  onChange={(v) => setForm((o) => ({ ...o, password: v }))}
-                  secure
-                />
-                {authMode === "signup" && (
-                  <>
-                    <Pills values={cities} value={city} onChange={setCity} />
-                    <Pills
-                      values={["mom", "ambassador"]}
-                      value={f("role") || "mom"}
-                      onChange={(v) => setForm((o) => ({ ...o, role: v }))}
-                    />
-                    <Body>
-                      {t(
-                        "Ambassador access requires team approval.",
-                        "El acceso de embajadora requiere aprobación del equipo.",
-                      )}
-                    </Body>
-                  </>
-                )}
-                <Button
-                  disabled={busy || !supabase}
-                  label={t(
-                    authMode === "login" ? "Sign in" : "Create account",
-                    authMode === "login" ? "Iniciar sesión" : "Crear cuenta",
-                  )}
-                  onPress={() =>
-                    run(async () => {
-                      if (
-                        !f("email").includes("@") ||
-                        (authMode === "signup"
-                          ? f("password").length < 10
-                          : !f("password"))
-                      )
-                        throw new Error(
-                          t(
-                            "Enter an email and password. New passwords need at least 10 characters.",
-                            "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres.",
-                          ),
-                        );
-                      const result =
-                        authMode === "login"
-                          ? await supabase!.auth.signInWithPassword({
-                              email: f("email").trim(),
-                              password: f("password"),
-                            })
-                          : await supabase!.auth.signUp({
-                              email: f("email").trim(),
-                              password: f("password"),
-                              options: {
-                                data: {
-                                  name: f("name"),
-                                  city,
-                                  requested_role: f("role") || "mom",
-                                },
-                              },
-                            });
-                      if (result.error) throw result.error;
-                      if (authMode === "signup")
-                        setNotice(
-                          t(
-                            "Check your email to confirm your account.",
-                            "Revisa tu correo para confirmar tu cuenta.",
-                          ),
-                        );
-                    })
-                  }
-                />
-                {supabase &&
-                  process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED ===
-                    "true" && (
-                    <Button
-                      secondary
-                      disabled={busy}
-                      label={t("Forgot password?", "¿Olvidaste tu contraseña?")}
-                      onPress={() => {
-                        setRecoveryEmail(f("email"));
-                        setRecovering(true);
-                        setNotice("");
-                        st.setError("");
-                      }}
-                    />
-                  )}
-                {googleLoginEnabled && (
-                  <Button
-                    disabled={busy || !supabase}
-                    secondary
-                    label={t("Continue with Google", "Continuar con Google")}
-                    onPress={() => run(googleLogin)}
-                  />
-                )}
-                {!supabase && (
-                  <Body>
-                    {t(
-                      "Live sign-in will be available when Supabase is configured.",
-                      "El inicio de sesión estará disponible al configurar Supabase.",
-                    )}
-                  </Body>
-                )}
-                {notice && <Body>{notice}</Body>}
-                {process.env.EXPO_PUBLIC_PRIVACY_URL && (
-                  <Button
-                    secondary
-                    label={t("Privacy policy", "Política de privacidad")}
-                    onPress={() =>
-                      run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!))
-                    }
-                  />
-                )}
-                {process.env.EXPO_PUBLIC_SUPPORT_URL && (
-                  <Button
-                    secondary
-                    label={t("Contact support", "Contactar soporte")}
-                    onPress={() =>
-                      run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!))
-                    }
-                  />
-                )}
-              </View>
-            )}
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    );
+    return <LoginScreen
+      es={es}
+      mode={authMode}
+      values={form}
+      city={city}
+      busy={busy}
+      configured={!!supabase}
+      canRecover={!!supabase && process.env.EXPO_PUBLIC_PASSWORD_RECOVERY_ENABLED === "true"}
+      demoEnabled={process.env.EXPO_PUBLIC_APP_MODE !== "production"}
+      googleEnabled={googleLoginEnabled}
+      error={st.error}
+      notice={notice}
+      onMode={mode => { setAuthMode(mode); setNotice(""); st.setError(""); }}
+      onChange={(key, value) => setForm(previous => ({ ...previous, [key]: value }))}
+      onCity={setCity}
+      onLanguage={() => run(() => st.setLanguage(es ? "en" : "es"))}
+      onWebsite={() => Platform.OS === "web" ? window.location.assign("/") : run(() => openUrl("https://financeforwarddeca.org"))}
+      onDismiss={() => st.setError("")}
+      onDemo={role => run(() => st.startDemo(role))}
+      onGoogle={() => run(googleLogin)}
+      onRecover={() => { setRecoveryEmail(f("email")); setRecovering(true); setNotice(""); st.setError(""); }}
+      onPrivacy={process.env.EXPO_PUBLIC_PRIVACY_URL ? () => run(() => openUrl(process.env.EXPO_PUBLIC_PRIVACY_URL!)) : undefined}
+      onSupport={process.env.EXPO_PUBLIC_SUPPORT_URL ? () => run(() => openUrl(process.env.EXPO_PUBLIC_SUPPORT_URL!)) : undefined}
+      onSubmit={() => run(async () => {
+        if (!supabase) return;
+        if (!f("email").includes("@") || (authMode === "signup" ? f("password").length < 10 : !f("password")))
+          throw new Error(t("Enter an email and password. New passwords need at least 10 characters.", "Ingresa un correo y una contraseña. Las contraseñas nuevas necesitan al menos 10 caracteres."));
+        const result = authMode === "login"
+          ? await supabase.auth.signInWithPassword({ email: f("email").trim(), password: f("password") })
+          : await supabase.auth.signUp({ email: f("email").trim(), password: f("password"), options: { data: { name: f("name"), city, requested_role: f("role") || "mom" } } });
+        if (result.error) throw result.error;
+        if (authMode === "signup") setNotice(t("Check your email to confirm your account.", "Revisa tu correo para confirmar tu cuenta."));
+      })}
+    />;
   const budget = data.budgets.filter(
     (r) => String(r.month).slice(0, 7) === month().slice(0, 7),
   );
@@ -1144,7 +1118,10 @@ function Screen() {
     (demo && data.savings_goals.some((r) => r.current_amount >= r.target_amount)
       ? 1
       : 0);
-  const saved = data.savings_goals.reduce((sum, goal) => sum + Number(goal.current_amount || 0), 0);
+  const saved = data.savings_goals.reduce(
+    (sum, goal) => sum + Number(goal.current_amount || 0),
+    0,
+  );
   const upcomingWorkshops =
     tab === "Workshops"
       ? data.workshops
@@ -1190,6 +1167,13 @@ function Screen() {
   const navSelected = (key: string) =>
     tab === key ||
     (key === "More" && ["Settings", "Resources", "Ambassador"].includes(tab));
+  const activeLesson = tab === "Learn" && !!selected?.lessons;
+  const participantCourses = data.courses.filter(c => !c.is_ambassador_training);
+  const participantProgress = data.course_progress.filter(p => participantCourses.some(c => c.id === p.course_id));
+  const completedLessons = participantProgress.reduce((sum, p) => sum + (p.completed_lessons?.length || 0), 0);
+  const totalXP = Math.max(learning.totalXP, completedLessons * 10 + participantProgress.filter(p => p.completed_at).length * 20);
+  const layout = learningLayout(width);
+  const learningHeader = <LearningHeader es={es} xp={totalXP} streak={learning.streak} onQuests={() => go("Quests")} onProfile={() => go("More")} onLanguage={() => run(() => st.setLanguage(es ? "en" : "es"))} />;
   return (
     <SafeAreaView style={s.page} edges={["top", "bottom"]}>
       <StatusBar style={appearance.dark ? "light" : "dark"} />
@@ -1198,7 +1182,8 @@ function Screen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={s.content}
+          ref={contentRef}
+          contentContainerStyle={[s.content, { maxWidth: tab === "Home" ? layout.desktop ? width - layout.sidebar : undefined : 1200, paddingHorizontal: layout.gutter, paddingTop: activeLesson ? 12 : 90, paddingBottom: 35, gap: 23 }]}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
@@ -1208,52 +1193,7 @@ function Screen() {
             />
           }
         >
-          {Platform.OS === "web" && (
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => window.location.assign("/")}
-              style={{ alignSelf: "flex-start", paddingVertical: 7, paddingHorizontal: 12, backgroundColor: "#E9DDD5", borderRadius: 18 }}
-            >
-              <Text
-                style={{
-                  color: colors.primary,
-                  fontSize: 11,
-                  fontWeight: "800",
-                  letterSpacing: 0.8,
-                }}
-              >
-                {t("← BACK TO WEBSITE", "← VOLVER AL SITIO")}
-              </Text>
-            </Pressable>
-          )}
-          <View style={[s.row, { justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#CDBFBA", paddingBottom: 20 }]}>
-            <View style={[s.row, { gap: 12 }]}>
-              <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-                <Text style={{ color: "#EED578", fontSize: 24, fontWeight: "900", letterSpacing: -3 }}>F↗</Text>
-              </View>
-              <View>
-                <Text style={{ color: colors.primary, fontSize: 14, fontWeight: "900", letterSpacing: 0.6 }}>FINANCE FORWARD</Text>
-                <Text style={{ color: colors.muted, fontSize: 10, fontWeight: "700", letterSpacing: 1.2 }}>{t("YOUR FIELD GUIDE", "TU GUÍA PRÁCTICA")}</Text>
-              </View>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("Open settings", "Abrir ajustes")}
-              onPress={() => go("Settings")}
-              style={{
-                backgroundColor: "#F0D5D5",
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: colors.primary, fontWeight: "700" }}>
-                {profile.name?.slice(0, 1) || "F"}
-              </Text>
-            </Pressable>
-          </View>
+          {!activeLesson && (!layout.desktop || tab !== "Home") && learningHeader}
           {tab !== "Settings" && tab !== "Home" && tab !== "More" && (
             <Text style={s.label}>
               {demo
@@ -1264,7 +1204,7 @@ function Screen() {
                 : profile.city}
             </Text>
           )}
-          {introduction[tab] && (
+          {introduction[tab] && tab !== "Budget" && (
             <View style={sectionChrome.intro}>
               <Text style={sectionChrome.kicker}>
                 {t("FINANCE FORWARD / EXPLORE", "FINANCE FORWARD / EXPLORA")}
@@ -1282,7 +1222,12 @@ function Screen() {
             </Card>
           )}
           {busy && <ActivityIndicator color={colors.primary} />}
-          {tab === "Home" && (
+          {tab === "Dashboard" && <Button secondary label={t("BACK TO LEARNING PATH", "VOLVER AL CAMINO")} onPress={() => go("Home")} />}
+          {tab === "Home" && <LearningPath courses={participantCourses} progress={participantProgress} es={es} todayXP={learning.todayXP} streak={learning.streak} week={learning.week} header={learningHeader}
+            onOpen={(course, lessonStep) => run(async () => { go("Learn"); await openCourse(course); setStep(lessonStep); })}
+            onLibrary={() => go("Learn")} onPractice={() => go("Practice")} onQuests={() => go("Quests")} />}
+          {tab === "Quests" && <DailyQuests es={es} todayXP={learning.todayXP} streak={learning.streak} completed={completedLessons} week={learning.week} onLearn={() => go("Home")} />}
+          {tab === "Dashboard" && (
             <>
               <BudgetOverview
                 {...{ income, expenses, es, demo, cash }}
@@ -1371,50 +1316,37 @@ function Screen() {
           )}
           {tab === "Budget" && (
             <>
-              <View
-                style={{
-                  flexDirection: "row",
-                  backgroundColor: "#FFF9EF",
-                  borderBottomWidth: 1,
-                  borderColor: "#D3C6C1",
+              <MoneyHeader
+                section={section}
+                onSection={(next) => {
+                  contentRef.current?.scrollTo({ y: 0, animated: false });
+                  setSection(next);
+                  setForm({});
                 }}
-              >
-                {[
-                  ["Budget", t("Budget", "Presupuesto")],
-                  ["Savings", t("Savings", "Ahorros")],
-                  ["Debt", t("Debt", "Deudas")],
-                  ["Bills", t("Bills", "Facturas")],
-                ].map(([key, label]) => (
-                  <Pressable
-                    key={key}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: section === key }}
-                    onPress={() => {
-                      contentRef.current?.scrollTo({ y: 0, animated: false });
-                      setSection(key);
-                      setForm({});
-                    }}
-                    style={{
-                      flex: 1,
-                      minHeight: 52,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      borderBottomWidth: section === key ? 4 : 4,
-                      borderBottomColor: section === key ? "#C6358D" : "transparent",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: section === key ? "#482337" : "#625961",
-                        fontWeight: section === key ? "800" : "600",
-                        fontSize: 13,
-                      }}
-                    >
-                      {label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+                es={es}
+                cash={cash}
+                income={income}
+                expenses={expenses}
+                saved={data.savings_goals.reduce(
+                  (sum, goal) => sum + Number(goal.current_amount || 0),
+                  0,
+                )}
+                savingsTarget={data.savings_goals.reduce(
+                  (sum, goal) => sum + Number(goal.target_amount || 0),
+                  0,
+                )}
+                debt={data.debts.reduce(
+                  (sum, item) => sum + Number(item.balance || 0),
+                  0,
+                )}
+                bills={data.bill_reminders.reduce(
+                  (sum, bill) => sum + Number(bill.amount || 0),
+                  0,
+                )}
+                goalCount={data.savings_goals.length}
+                debtCount={data.debts.length}
+                billCount={data.bill_reminders.length}
+              />
               {section === "Budget" && (
                 <BudgetWorkspace
                   key={(demo ? "demo:" : "member:") + profile.id}
@@ -1434,28 +1366,91 @@ function Screen() {
               )}
               {section === "Savings" && (
                 <>
-                  <View style={sectionChrome.summary}>
-                    <Text style={sectionChrome.summaryKicker}>
-                      {t("YOUR SAVINGS / IN MOTION", "TUS AHORROS / EN MARCHA")}
+                  <View style={moneyPage.sectionHead}>
+                    <Text style={moneyPage.eyebrow}>
+                      {t("SAVINGS / GOAL TRACKER", "AHORROS / METAS")}
                     </Text>
-                    <Text style={sectionChrome.summaryValue}>
-                      {cash(data.savings_goals.reduce((sum, goal) => sum + Number(goal.current_amount || 0), 0))}
+                    <Text accessibilityRole="header" style={moneyPage.title}>
+                      {t("Goals worth growing", "Metas para crecer")}
                     </Text>
-                    <Text style={sectionChrome.summaryDetail}>
-                      {data.savings_goals.length} {data.savings_goals.length === 1
-                        ? t("active goal · Every contribution counts.", "meta activa · Cada aportación cuenta.")
-                        : t("active goals · Every contribution counts.", "metas activas · Cada aportación cuenta.")}
+                    <Text style={moneyPage.description}>
+                      {t(
+                        "See the distance to each goal and add to it when you can.",
+                        "Mira cuánto falta para cada meta y aporta cuando puedas.",
+                      )}
                     </Text>
                   </View>
                   {data.savings_goals.map((r) => (
-                    <Card key={r.id}>
-                      <Text style={sectionChrome.itemEyebrow}>{t("Savings goal", "Meta de ahorro")}</Text>
-                      <Heading>{r.name}</Heading>
-                      <Text style={s.title}>
+                    <View key={r.id} style={moneyPage.goalCard}>
+                      <View style={moneyPage.goalHead}>
+                        <View style={moneyPage.goalIcon}>
+                          <Text style={moneyPage.goalGlyph}>◇</Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={moneyPage.goalLabel}>
+                            {t("SAVINGS GOAL", "META DE AHORRO")}
+                          </Text>
+                          <Text style={moneyPage.itemTitle}>
+                            {r.name.includes(" / ")
+                              ? r.name.split(" / ")[es ? 1 : 0]
+                              : r.name}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={moneyPage.goalValue}>
                         {cash(r.current_amount)}{" "}
-                        <Text style={s.body}>/ {cash(r.target_amount)}</Text>
+                        <Text style={moneyPage.goalTarget}>
+                          / {cash(r.target_amount)}
+                        </Text>
                       </Text>
-                      <Progress value={r.current_amount / r.target_amount} />
+                      <View
+                        accessibilityRole="progressbar"
+                        accessibilityLabel={r.name}
+                        accessibilityValue={{
+                          min: 0,
+                          max: 100,
+                          now: Math.min(
+                            100,
+                            Math.round(
+                              (100 * Number(r.current_amount)) /
+                                Math.max(1, Number(r.target_amount)),
+                            ),
+                          ),
+                        }}
+                        style={moneyPage.goalTrack}
+                      >
+                        <View
+                          style={[
+                            moneyPage.goalFill,
+                            {
+                              width:
+                                `${Math.min(100, (100 * Number(r.current_amount)) / Math.max(1, Number(r.target_amount)))}%` as `${number}%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                      <View style={moneyPage.goalFoot}>
+                        <Text style={moneyPage.goalNote}>
+                          {Math.min(
+                            100,
+                            Math.round(
+                              (100 * Number(r.current_amount)) /
+                                Math.max(1, Number(r.target_amount)),
+                            ),
+                          )}
+                          % {t("complete", "completado")}
+                        </Text>
+                        <Text style={moneyPage.goalNote}>
+                          {cash(
+                            Math.max(
+                              0,
+                              Number(r.target_amount) -
+                                Number(r.current_amount),
+                            ),
+                          )}{" "}
+                          {t("to go", "restante")}
+                        </Text>
+                      </View>
                       {input(
                         "add" + r.id,
                         t("Add savings", "Agregar ahorros"),
@@ -1483,12 +1478,19 @@ function Screen() {
                         label={t("Remove goal", "Eliminar meta")}
                         onPress={() => remove("savings_goals", r.id)}
                       />
-                    </Card>
+                    </View>
                   ))}
-                  <Card>
-                    <Heading>
-                      {t("Dream it. Plan it.", "Sueña. Planifica.")}
-                    </Heading>
+                  <View style={moneyPage.formCard}>
+                    <Text style={moneyPage.formIcon}>✳</Text>
+                    <Text style={moneyPage.formTitle}>
+                      {t("Start another goal", "Crea otra meta")}
+                    </Text>
+                    <Text style={moneyPage.formHint}>
+                      {t(
+                        "Give it a name and a target. You can add money over time.",
+                        "Ponle un nombre y una meta. Puedes aportar poco a poco.",
+                      )}
+                    </Text>
                     {input("name", t("Goal name", "Nombre de la meta"))}
                     {input(
                       "target",
@@ -1512,44 +1514,77 @@ function Screen() {
                         })
                       }
                     />
-                  </Card>
+                  </View>
                 </>
               )}
               {section === "Debt" && (
                 <>
-                  <View style={sectionChrome.summary}>
-                    <Text style={sectionChrome.summaryKicker}>
-                      {t("YOUR PAYOFF PLAN", "TU PLAN DE PAGO")}
+                  <View style={moneyPage.sectionHead}>
+                    <Text style={moneyPage.eyebrow}>
+                      {t("DEBT / PAYOFF STUDIO", "DEUDAS / PLAN DE PAGO")}
                     </Text>
-                    <Text style={sectionChrome.summaryValue}>
-                      {cash(data.debts.reduce((sum, debt) => sum + Number(debt.balance || 0), 0))}
+                    <Text accessibilityRole="header" style={moneyPage.title}>
+                      {t("Choose your route out", "Elige tu camino")}
                     </Text>
-                    <Text style={sectionChrome.summaryDetail}>
-                      {data.debts.length} {data.debts.length === 1
-                        ? t("debt in your plan · Choose the order that works for you.", "deuda en tu plan · Elige el orden que mejor te sirva.")
-                        : t("debts in your plan · Choose the order that works for you.", "deudas en tu plan · Elige el orden que mejor te sirva.")}
+                    <Text style={moneyPage.description}>
+                      {t(
+                        "Compare two payoff approaches with your own balances and extra payment.",
+                        "Compara dos formas de pagar con tus saldos y un pago adicional.",
+                      )}
                     </Text>
                   </View>
-                  <Card>
-                    <Heading>
-                      {t("A path toward debt freedom", "Un camino sin deudas")}
-                    </Heading>
-                    <Pills
-                      values={["snowball", "avalanche"]}
-                      value={strategy}
-                      onChange={(v) => setStrategy(v as typeof strategy)}
-                    />
-                    <Body>
+                  <View style={moneyPage.strategyCard}>
+                    <Text style={moneyPage.strategyTitle}>
+                      {t(
+                        "How would you like to pay?",
+                        "¿Cómo prefieres pagar?",
+                      )}
+                    </Text>
+                    <View style={moneyPage.strategyOptions}>
+                      {(["snowball", "avalanche"] as const).map((option) => (
+                        <Pressable
+                          key={option}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: strategy === option }}
+                          onPress={() => setStrategy(option)}
+                          style={[
+                            moneyPage.strategyOption,
+                            strategy === option && moneyPage.strategySelected,
+                          ]}
+                        >
+                          <Text style={moneyPage.strategyOptionGlyph}>
+                            {option === "snowball" ? "◌" : "↘"}
+                          </Text>
+                          <Text style={moneyPage.strategyOptionTitle}>
+                            {option === "snowball"
+                              ? t("Smallest first", "Menor saldo primero")
+                              : t("Highest interest", "Mayor interés primero")}
+                          </Text>
+                          <Text style={moneyPage.strategyOptionDetail}>
+                            {option === "snowball"
+                              ? t(
+                                  "Build momentum with a quick win.",
+                                  "Gana impulso con un pago rápido.",
+                                )
+                              : t(
+                                  "Focus on the costliest balance.",
+                                  "Prioriza la deuda más costosa.",
+                                )}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <Text style={moneyPage.description}>
                       {strategy === "snowball"
                         ? t(
-                            "Smallest balance first. All minimum payments stay in the plan.",
-                            "Primero el saldo más pequeño. Se mantienen todos los pagos mínimos.",
+                            "Minimum payments continue on every other debt.",
+                            "Los pagos mínimos continúan en las demás deudas.",
                           )
                         : t(
-                            "Highest interest first. Paid-off payments roll into the next debt.",
-                            "Primero el interés más alto. Los pagos liberados se aplican a la siguiente deuda.",
+                            "Payments you free up roll into the next balance.",
+                            "Los pagos liberados se aplican al siguiente saldo.",
                           )}
-                    </Body>
+                    </Text>
                     {input(
                       "extra",
                       t("Extra each month", "Extra cada mes"),
@@ -1563,19 +1598,27 @@ function Screen() {
                       );
                       return (
                         <>
-                          <Heading>
-                            {!data.debts.length
-                              ? t("Add a debt below", "Agrega una deuda abajo")
-                              : p.paid
+                          <View style={moneyPage.estimate}>
+                            <Text style={moneyPage.estimateLabel}>
+                              {t("ESTIMATED PAYOFF", "PAGO ESTIMADO")}
+                            </Text>
+                            <Text style={moneyPage.estimateValue}>
+                              {!data.debts.length
                                 ? t(
-                                    `${p.months} months · ${cash(p.interest)} interest`,
-                                    `${p.months} meses · ${cash(p.interest)} de interés`,
+                                    "Add a debt below",
+                                    "Agrega una deuda abajo",
                                   )
-                                : t(
-                                    "Not paid off within 50 years. Increase the payment.",
-                                    "No se liquida en 50 años. Aumenta el pago.",
-                                  )}
-                          </Heading>
+                                : p.paid
+                                  ? t(
+                                      `${p.months} months · ${cash(p.interest)} interest`,
+                                      `${p.months} meses · ${cash(p.interest)} de interés`,
+                                    )
+                                  : t(
+                                      "Not paid off within 50 years. Increase the payment.",
+                                      "No se liquida en 50 años. Aumenta el pago.",
+                                    )}
+                            </Text>
+                          </View>
                           <View
                             style={[
                               s.row,
@@ -1591,7 +1634,7 @@ function Screen() {
                                     3,
                                     (60 * v) / (p.points[0] || 1),
                                   ),
-                                  backgroundColor: "#7AAE75",
+                                  backgroundColor: "#8B6DA3",
                                   borderRadius: 3,
                                 }}
                               />
@@ -1606,25 +1649,37 @@ function Screen() {
                         </>
                       );
                     })()}
-                  </Card>
+                  </View>
                   {data.debts.map((r) => (
-                    <Card key={r.id}>
-                      <Text style={sectionChrome.itemEyebrow}>{t("In your plan", "En tu plan")}</Text>
-                      <Heading>
-                        {r.name} · {cash(r.balance)}
-                      </Heading>
-                      <Body>
-                        {r.interest_rate}% APR · {cash(r.min_payment)} /{" "}
-                        {t("month", "mes")}
-                      </Body>
+                    <View key={r.id} style={moneyPage.debtCard}>
+                      <View style={moneyPage.debtTop}>
+                        <Text style={moneyPage.debtName}>{r.name}</Text>
+                        <Text style={moneyPage.debtBadge}>
+                          {r.interest_rate}% {t("APR", "TAE")}
+                        </Text>
+                      </View>
+                      <Text style={moneyPage.debtBalance}>
+                        {cash(r.balance)}
+                      </Text>
+                      <Text style={moneyPage.debtFoot}>
+                        {t("Minimum payment", "Pago mínimo")} ·{" "}
+                        {cash(r.min_payment)} / {t("month", "mes")}
+                      </Text>
                       <Button
                         secondary
                         label={t("Remove debt", "Eliminar deuda")}
                         onPress={() => remove("debts", r.id)}
                       />
-                    </Card>
+                    </View>
                   ))}
-                  <Card>
+                  <View style={moneyPage.formCard}>
+                    <Text style={moneyPage.formIcon}>＋</Text>
+                    <Text style={moneyPage.formTitle}>
+                      {t(
+                        "Add a balance to your plan",
+                        "Agrega un saldo a tu plan",
+                      )}
+                    </Text>
                     {input("name", t("Debt name", "Nombre de deuda"))}
                     {input("balance", t("Balance", "Saldo"), true)}
                     {input(
@@ -1655,41 +1710,76 @@ function Screen() {
                         })
                       }
                     />
-                  </Card>
+                  </View>
                 </>
               )}
               {section === "Bills" && (
                 <>
-                  <View style={sectionChrome.summary}>
-                    <Text style={sectionChrome.summaryKicker}>
-                      {t("BILLS / AHEAD OF TIME", "FACTURAS / CON TIEMPO")}
+                  <View style={moneyPage.sectionHead}>
+                    <Text style={moneyPage.eyebrow}>
+                      {t("BILLS / UPCOMING", "FACTURAS / PRÓXIMAS")}
                     </Text>
-                    <Text style={sectionChrome.summaryValue}>
-                      {cash(data.bill_reminders.reduce((sum, bill) => sum + Number(bill.amount || 0), 0))}
+                    <Text accessibilityRole="header" style={moneyPage.title}>
+                      {t("What’s coming due", "Próximos pagos")}
                     </Text>
-                    <Text style={sectionChrome.summaryDetail}>
-                      {data.bill_reminders.length} {data.bill_reminders.length === 1
-                        ? t("reminder on your list", "recordatorio en tu lista")
-                        : t("reminders on your list", "recordatorios en tu lista")}
+                    <Text style={moneyPage.description}>
+                      {t(
+                        "A simple list of the payments you want to remember.",
+                        "Una lista sencilla de los pagos que quieres recordar.",
+                      )}
                     </Text>
                   </View>
-                  {data.bill_reminders.map((r) => (
-                    <Card key={r.id}>
-                      <Text style={sectionChrome.itemEyebrow}>{t("Due", "Vence")} {r.due_date}</Text>
-                      <Heading>
-                        {r.name} · {cash(r.amount)}
-                      </Heading>
-                      <Button
-                        secondary
-                        label={t(
-                          "Paid · remove reminder",
-                          "Pagado · eliminar recordatorio",
-                        )}
-                        onPress={() => remove("bill_reminders", r.id)}
-                      />
-                    </Card>
-                  ))}
-                  <Card>
+                  {data.bill_reminders
+                    .slice()
+                    .sort((a, b) =>
+                      String(a.due_date).localeCompare(String(b.due_date)),
+                    )
+                    .map((r) => (
+                      <View key={r.id} style={moneyPage.billCard}>
+                        <View style={moneyPage.billTop}>
+                          <View style={moneyPage.dateTile}>
+                            <Text style={moneyPage.dateMonth}>
+                              {new Date(String(r.due_date) + "T12:00:00")
+                                .toLocaleDateString(es ? "es-US" : "en-US", {
+                                  month: "short",
+                                })
+                                .toUpperCase()}
+                            </Text>
+                            <Text style={moneyPage.dateDay}>
+                              {String(r.due_date).slice(-2)}
+                            </Text>
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={moneyPage.billName}>{r.name}</Text>
+                            <Text style={moneyPage.billHint}>
+                              {t("Due", "Vence")} {r.due_date}
+                            </Text>
+                          </View>
+                          <Text style={moneyPage.billAmount}>
+                            {cash(r.amount)}
+                          </Text>
+                        </View>
+                        <Button
+                          secondary
+                          label={t(
+                            "Paid · remove reminder",
+                            "Pagado · eliminar recordatorio",
+                          )}
+                          onPress={() => remove("bill_reminders", r.id)}
+                        />
+                      </View>
+                    ))}
+                  <View style={moneyPage.formCard}>
+                    <Text style={moneyPage.formIcon}>◷</Text>
+                    <Text style={moneyPage.formTitle}>
+                      {t("Add a bill reminder", "Agrega un recordatorio")}
+                    </Text>
+                    <Text style={moneyPage.formHint}>
+                      {t(
+                        "Give it a due date so it has a place in your list.",
+                        "Ponle una fecha para que aparezca en tu lista.",
+                      )}
+                    </Text>
                     {input("name", t("Bill name", "Nombre de factura"))}
                     {input("amount", t("Amount", "Importe"), true)}
                     {input(
@@ -1734,14 +1824,26 @@ function Screen() {
                         "Activa notificaciones en Ajustes para recibir recordatorios.",
                       )}
                     </Body>
-                  </Card>
+                  </View>
                 </>
               )}
             </>
           )}
           {tab === "Learn" && (
             <>
-              {selected ? (
+              {selected?.lessons ? <LessonPlayer key={selected.id} course={selected} es={es} step={step} setStep={setStep} initialAnswers={answers} busy={busy}
+                alreadyComplete={data.course_progress.some(p => p.course_id === selected.id && p.completed_at)}
+                onExit={() => go("Home")}
+                onDraft={next => { setAnswers(next); AsyncStorage.setItem(`quiz:${profile.id}:${selected.id}`, JSON.stringify(next)).catch(e => st.setError(e.message)); }}
+                onLesson={async lessonStep => {
+                  const old = data.course_progress.find(p => p.course_id === selected.id);
+                  if (!old?.completed_at && !old?.completed_lessons?.includes(lessonStep)) {
+                    await st.save("course_progress", { ...(old ? { id: old.id } : { course_id: selected.id }), completed_lessons: Array.from(new Set([...(old?.completed_lessons || []), lessonStep])) });
+                  }
+                  await learning.record(`lesson:${selected.id}:${lessonStep}`, 10);
+                }}
+                onFinish={next => completeSelectedCourse(selected, next)}
+              /> : selected ? (
                 <>
                   <Button
                     secondary
@@ -1768,180 +1870,7 @@ function Screen() {
                               : t("Reading", "Lectura")}
                     </Text>
                     <Heading>{text(selected, "title")}</Heading>
-                    {selected.lessons ? (
-                      (() => {
-                        const lessons = selected.lessons as Row[],
-                          quiz = selected.quiz || [],
-                          lesson = lessons[step];
-                        return lesson ? (
-                          <>
-                            <Text style={s.label}>
-                              {step + 1} / {lessons.length}
-                            </Text>
-                            <Progress value={(step + 1) / lessons.length} />
-                            <Heading>{text(lesson, "title")}</Heading>
-                            <Body>{text(lesson, "body")}</Body>
-                            <Button
-                              disabled={busy}
-                              label={t(
-                                "Complete lesson →",
-                                "Completar lección →",
-                              )}
-                              onPress={() =>
-                                run(async () => {
-                                  const old = data.course_progress.find(
-                                    (r) => r.course_id === selected.id,
-                                  );
-                                  if (!old?.completed_at)
-                                    await st.save("course_progress", {
-                                      ...(old
-                                        ? { id: old.id }
-                                        : { course_id: selected.id }),
-                                      completed_lessons: Array.from(
-                                        new Set([
-                                          ...(old?.completed_lessons || []),
-                                          step,
-                                        ]),
-                                      ),
-                                    });
-                                  setStep(step + 1);
-                                })
-                              }
-                            />
-                          </>
-                        ) : (
-                          <>
-                            <Heading>
-                              {t(
-                                "Put your knowledge into practice",
-                                "Pon en práctica lo aprendido",
-                              )}
-                            </Heading>
-                            {quiz.map((q: Row, i: number) => (
-                              <View key={i} style={{ gap: 10 }}>
-                                <Body>{text(q, "question")}</Body>
-                                {(es
-                                  ? q.options_es || q.options
-                                  : q.options
-                                ).map((o: string, j: number) => (
-                                  <Button
-                                    key={j}
-                                    secondary={answers[i] !== j}
-                                    label={o}
-                                    onPress={() => {
-                                      const next = [...answers];
-                                      next[i] = j;
-                                      setAnswers(next);
-                                      AsyncStorage.setItem(
-                                        `quiz:${profile.id}:${selected.id}`,
-                                        JSON.stringify(next),
-                                      ).catch((e) => st.setError(e.message));
-                                    }}
-                                  />
-                                ))}
-                              </View>
-                            ))}
-                            <Button
-                              disabled={
-                                busy ||
-                                quiz.some(
-                                  (_: unknown, i: number) =>
-                                    !Number.isInteger(answers[i]),
-                                )
-                              }
-                              label={
-                                quiz.length
-                                  ? t("Check answers", "Comprobar respuestas")
-                                  : t("Complete course", "Completar curso")
-                              }
-                              onPress={() =>
-                                run(async () => {
-                                  if (demo) {
-                                    if (
-                                      quiz.some(
-                                        (q: Row, i: number) =>
-                                          answers[i] !==
-                                          (q.answerIndex ?? q.correct),
-                                      )
-                                    ) {
-                                      setQuizFeedback(
-                                        t(
-                                          "Not quite. Review your answers and try again.",
-                                          "Casi. Revisa tus respuestas e inténtalo de nuevo.",
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    const old = data.course_progress.find(
-                                      (r) => r.course_id === selected.id,
-                                    );
-                                    await st.save("course_progress", {
-                                      ...(old ? { id: old.id } : {}),
-                                      course_id: selected.id,
-                                      completed_lessons: lessons.map(
-                                        (_, i) => i,
-                                      ),
-                                      quiz_score: 100,
-                                      completed_at: new Date().toISOString(),
-                                    });
-                                    if (
-                                      selected.is_ambassador_training &&
-                                      profile.role !== "mom" &&
-                                      !data.ambassador_certifications.some(
-                                        (c) => c.module_id === selected.id,
-                                      )
-                                    )
-                                      await st.save(
-                                        "ambassador_certifications",
-                                        {
-                                          module_id: selected.id,
-                                          completed_at:
-                                            new Date().toISOString(),
-                                        },
-                                      );
-                                  } else {
-                                    const result = await supabase!.rpc(
-                                      "complete_course",
-                                      {
-                                        target_course: selected.id,
-                                        answers: quiz.map(
-                                          (_: unknown, i: number) => answers[i],
-                                        ),
-                                      },
-                                    );
-                                    if (result.error) throw result.error;
-                                    await st.refresh();
-                                    if (!result.data?.completed_at) {
-                                      setQuizFeedback(
-                                        t(
-                                          "Not quite. Review your answers and try again.",
-                                          "Casi. Revisa tus respuestas e inténtalo de nuevo.",
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                  }
-                                  setQuizFeedback(
-                                    t(
-                                      "You did it! Course complete.",
-                                      "¡Lo lograste! Curso completado.",
-                                    ),
-                                  );
-                                })
-                              }
-                            />
-                            <Body>{quizFeedback}</Body>
-                            {lessons.length > 0 && (
-                              <Button
-                                secondary
-                                label={t("Review lessons", "Repasar lecciones")}
-                                onPress={() => setStep(0)}
-                              />
-                            )}
-                          </>
-                        );
-                      })()
-                    ) : selected.sections ? (
+                    {selected.sections ? (
                       <View style={{ gap: 15 }}>
                         <Body>
                           {selected.guide && es
@@ -2128,13 +2057,19 @@ function Screen() {
               />
               <View style={sectionChrome.summary}>
                 <Text style={sectionChrome.summaryKicker}>
-                  {t("LEARN TOGETHER / NEAR YOU", "APRENDER JUNTAS / CERCA DE TI")}
+                  {t(
+                    "LEARN TOGETHER / NEAR YOU",
+                    "APRENDER JUNTAS / CERCA DE TI",
+                  )}
                 </Text>
                 <Text style={sectionChrome.summaryValue}>
                   {upcomingWorkshops.length}
                 </Text>
                 <Text style={sectionChrome.summaryDetail}>
-                  {t("free workshops matching your selection", "talleres gratuitos según tus filtros")}
+                  {t(
+                    "free workshops matching your selection",
+                    "talleres gratuitos según tus filtros",
+                  )}
                 </Text>
               </View>
               <Pills
@@ -2156,17 +2091,37 @@ function Screen() {
                 );
                 return (
                   <Card key={w.id}>
-                    <View style={[s.row, { alignItems: "flex-start", gap: 16 }]}>
+                    <View
+                      style={[s.row, { alignItems: "flex-start", gap: 16 }]}
+                    >
                       <View style={sectionChrome.eventDate}>
                         <Text style={sectionChrome.eventMonth}>
-                          {new Date(w.date).toLocaleDateString(es ? "es-US" : "en-US", { month: "short" })}
+                          {new Date(w.date).toLocaleDateString(
+                            es ? "es-US" : "en-US",
+                            { month: "short" },
+                          )}
                         </Text>
-                        <Text style={sectionChrome.eventDay}>{new Date(w.date).getDate()}</Text>
+                        <Text style={sectionChrome.eventDay}>
+                          {new Date(w.date).getDate()}
+                        </Text>
                       </View>
                       <View style={{ flex: 1, minWidth: 180, gap: 5 }}>
-                        <Text style={sectionChrome.itemEyebrow}>{registration ? t("YOUR SPOT IS SAVED", "TU LUGAR ESTÁ RESERVADO") : t("FREE COMMUNITY WORKSHOP", "TALLER COMUNITARIO GRATIS")}</Text>
+                        <Text style={sectionChrome.itemEyebrow}>
+                          {registration
+                            ? t("YOUR SPOT IS SAVED", "TU LUGAR ESTÁ RESERVADO")
+                            : t(
+                                "FREE COMMUNITY WORKSHOP",
+                                "TALLER COMUNITARIO GRATIS",
+                              )}
+                        </Text>
                         <Heading>{w.title}</Heading>
-                        <Body>{w.city} · {new Date(w.date).toLocaleTimeString(es ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" })}</Body>
+                        <Body>
+                          {w.city} ·{" "}
+                          {new Date(w.date).toLocaleTimeString(
+                            es ? "es-US" : "en-US",
+                            { hour: "numeric", minute: "2-digit" },
+                          )}
+                        </Body>
                       </View>
                     </View>
                     <Body>{w.description}</Body>
@@ -2837,86 +2792,170 @@ function Screen() {
             })()}
           {tab === "More" && (
             <>
+              {Platform.OS === "web" && <Button secondary label={t("BACK TO WEBSITE", "VOLVER AL SITIO")} onPress={() => window.location.assign("/")} />}
               <View style={moreStyles.heading}>
-                <Text style={moreStyles.eyebrow}>{t("YOUR SPACE / YOUR WAY", "TU ESPACIO / A TU MANERA")}</Text>
-                <Text accessibilityRole="header" style={moreStyles.title}>{t("Settings.", "Ajustes.")}</Text>
-                <Text style={moreStyles.intro}>{t("Make the app feel right for you, and keep the things you need close.", "Adapta la aplicación a ti y ten a mano lo que necesitas.")}</Text>
+                <Text style={moreStyles.eyebrow}>
+                  {t("YOUR SPACE / YOUR WAY", "TU ESPACIO / A TU MANERA")}
+                </Text>
+                <Text accessibilityRole="header" style={moreStyles.title}>
+                  {t("Your profile", "Tu perfil")}
+                </Text>
+                <Text style={moreStyles.intro}>
+                  {t(
+                    "Make the app feel right for you, and keep the things you need close.",
+                    "Adapta la aplicación a ti y ten a mano lo que necesitas.",
+                  )}
+                </Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={t("Manage profile and account", "Administrar perfil y cuenta")} onPress={() => go("Settings")} style={moreStyles.profileCard}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t(
+                  "Manage profile and account",
+                  "Administrar perfil y cuenta",
+                )}
+                onPress={() => go("Settings")}
+                style={moreStyles.profileCard}
+              >
                 <View style={[s.row, { gap: 15, alignItems: "center" }]}>
-                  <View style={moreStyles.profileAvatar}><Text style={moreStyles.profileInitial}>{profile.name?.trim().slice(0, 1).toUpperCase() || "F"}</Text></View>
+                  <View style={moreStyles.profileAvatar}>
+                    <Text style={moreStyles.profileInitial}>
+                      {profile.name?.trim().slice(0, 1).toUpperCase() || "F"}
+                    </Text>
+                  </View>
                   <View style={{ flex: 1, minWidth: 160, gap: 4 }}>
-                    <Text style={moreStyles.profileName}>{profile.name || t("Your profile", "Tu perfil")}</Text>
-                    <Text style={moreStyles.profileMeta}>{profile.city || t("Choose a city", "Elige una ciudad")} · {profile.role === "mom" ? t("Participant", "Participante") : profile.role === "ambassador" ? t("Ambassador", "Embajadora") : t("Administrator", "Administradora")}</Text>
+                    <Text style={moreStyles.profileName}>
+                      {profile.name || t("Your profile", "Tu perfil")}
+                    </Text>
+                    <Text style={moreStyles.profileMeta}>
+                      {profile.city || t("Choose a city", "Elige una ciudad")} ·{" "}
+                      {profile.role === "mom"
+                        ? t("Participant", "Participante")
+                        : profile.role === "ambassador"
+                          ? t("Ambassador", "Embajadora")
+                          : t("Administrator", "Administradora")}
+                    </Text>
                   </View>
                   <Text style={moreStyles.profileArrow}>↗</Text>
                 </View>
                 <View style={moreStyles.profileRule} />
                 <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={moreStyles.profileStatus}>{demo ? t("● DEMO · SAVED ON THIS DEVICE", "● DEMO · GUARDADO EN ESTE DISPOSITIVO") : t("● LIVE ACCOUNT · SYNCED ONLINE", "● CUENTA REAL · SINCRONIZADA")}</Text>
-                  <Text style={moreStyles.profileAction}>{t("EDIT PROFILE", "EDITAR PERFIL")}</Text>
+                  <Text style={moreStyles.profileStatus}>
+                    {demo
+                      ? t(
+                          "● DEMO · SAVED ON THIS DEVICE",
+                          "● DEMO · GUARDADO EN ESTE DISPOSITIVO",
+                        )
+                      : t(
+                          "● LIVE ACCOUNT · SYNCED ONLINE",
+                          "● CUENTA REAL · SINCRONIZADA",
+                        )}
+                  </Text>
+                  <Text style={moreStyles.profileAction}>
+                    {t("EDIT PROFILE", "EDITAR PERFIL")}
+                  </Text>
                 </View>
               </Pressable>
-              <View style={{ flexDirection: width >= 850 ? "row" : "column", alignItems: "flex-start", gap: 20 }}>
-                <View style={{ flex: width >= 850 ? 1.25 : undefined, width: width < 850 ? "100%" : undefined }}>
+              <DailyQuests es={es} todayXP={learning.todayXP} streak={learning.streak} completed={completedLessons} compact onLearn={() => go("Home")} />
+              <View
+                style={{
+                  flexDirection: width >= 850 ? "row" : "column",
+                  alignItems: "flex-start",
+                  gap: 20,
+                }}
+              >
+                <View
+                  style={{
+                    flex: width >= 850 ? 1.25 : undefined,
+                    width: width < 850 ? "100%" : undefined,
+                  }}
+                >
                   <MorePreferences
                     es={es}
-                    language={(v) => run(() => st.setLanguage(v === "Español" ? "es" : "en"))}
+                    language={(v) =>
+                      run(() => st.setLanguage(v === "Español" ? "es" : "en"))
+                    }
                   />
                 </View>
-                <View style={{ flex: width >= 850 ? 0.85 : undefined, width: width < 850 ? "100%" : undefined, gap: 20 }}>
-              <View style={settingsStyles.section}>
-                <Text
-                  accessibilityRole="header"
-                  style={settingsStyles.sectionTitle}
+                <View
+                  style={{
+                    flex: width >= 850 ? 0.85 : undefined,
+                    width: width < 850 ? "100%" : undefined,
+                    gap: 20,
+                  }}
                 >
-                  {t("Account & privacy", "Cuenta y privacidad")}
-                </Text>
-                <SettingsRow
-                  icon="people-outline"
-                  title={t("Profile, notifications & data", "Perfil, notificaciones y datos")}
-                  detail={t("Edit details, review privacy, or get help", "Edita tus datos, revisa la privacidad o pide ayuda")}
-                  onPress={() => go("Settings")}
-                />
-              </View>
-              <View style={settingsStyles.section}>
-                <Text accessibilityRole="header" style={settingsStyles.sectionTitle}>{t("Explore nearby", "Explora cerca de ti")}</Text>
-                <Text style={settingsStyles.sectionIntro}>{t("The rest of Finance Forward is still one tap away.", "El resto de Finance Forward sigue a un toque de distancia.")}</Text>
-                <SettingsRow
-                  icon="calendar-outline"
-                  title={t("Free workshops", "Talleres gratuitos")}
-                  detail={t(
-                    "Practice with neighbors in your city",
-                    "Practica con personas de tu ciudad",
-                  )}
-                  onPress={() => go("Workshops")}
-                />
-                <View style={settingsStyles.divider} />
-                <SettingsRow
-                  icon="location-outline"
-                  title={t("Local resources", "Recursos locales")}
-                  detail={t(
-                    "Find support near your city",
-                    "Encuentra apoyo cerca de tu ciudad",
-                  )}
-                  onPress={() => go("Resources")}
-                />
-                {(profile.role === "ambassador" ||
-                  profile.role === "admin") && (
-                  <>
+                  <View style={settingsStyles.section}>
+                    <Text
+                      accessibilityRole="header"
+                      style={settingsStyles.sectionTitle}
+                    >
+                      {t("Account & privacy", "Cuenta y privacidad")}
+                    </Text>
+                    <SettingsRow
+                      icon="people-outline"
+                      title={t(
+                        "Profile, notifications & data",
+                        "Perfil, notificaciones y datos",
+                      )}
+                      detail={t(
+                        "Edit details, review privacy, or get help",
+                        "Edita tus datos, revisa la privacidad o pide ayuda",
+                      )}
+                      onPress={() => go("Settings")}
+                    />
+                  </View>
+                  <View style={settingsStyles.section}>
+                    <Text
+                      accessibilityRole="header"
+                      style={settingsStyles.sectionTitle}
+                    >
+                      {t("Explore nearby", "Explora cerca de ti")}
+                    </Text>
+                    <SettingsRow icon="grid-outline" title={t("My dashboard", "Mi panel")} detail={t("Your money overview, savings, milestones, and updates", "Resumen de dinero, ahorros, logros y novedades")} onPress={() => go("Dashboard")} />
+                    <SettingsRow icon="book-outline" title={t("Full learning library", "Biblioteca completa")} detail={t("All books, guides, stories, courses, videos, and newsletters", "Libros, guías, cuentos, cursos, videos y boletines")} onPress={() => go("Learn")} />
+                    <Text style={settingsStyles.sectionIntro}>
+                      {t(
+                        "The rest of Finance Forward is still one tap away.",
+                        "El resto de Finance Forward sigue a un toque de distancia.",
+                      )}
+                    </Text>
+                    <SettingsRow
+                      icon="calendar-outline"
+                      title={t("Free workshops", "Talleres gratuitos")}
+                      detail={t(
+                        "Practice with neighbors in your city",
+                        "Practica con personas de tu ciudad",
+                      )}
+                      onPress={() => go("Workshops")}
+                    />
                     <View style={settingsStyles.divider} />
                     <SettingsRow
-                      icon="ribbon-outline"
-                      title={t("Ambassador portal", "Portal de embajadoras")}
+                      icon="location-outline"
+                      title={t("Local resources", "Recursos locales")}
                       detail={t(
-                        "Training and workshop check-in",
-                        "Formación y registro de asistencia",
+                        "Find support near your city",
+                        "Encuentra apoyo cerca de tu ciudad",
                       )}
-                      onPress={() => go("Ambassador")}
+                      onPress={() => go("Resources")}
                     />
-                  </>
-                )}
-              </View>
+                    {(profile.role === "ambassador" ||
+                      profile.role === "admin") && (
+                      <>
+                        <View style={settingsStyles.divider} />
+                        <SettingsRow
+                          icon="ribbon-outline"
+                          title={t(
+                            "Ambassador portal",
+                            "Portal de embajadoras",
+                          )}
+                          detail={t(
+                            "Training and workshop check-in",
+                            "Formación y registro de asistencia",
+                          )}
+                          onPress={() => go("Ambassador")}
+                        />
+                      </>
+                    )}
+                  </View>
                 </View>
               </View>
             </>
@@ -2930,11 +2969,19 @@ function Screen() {
               />
               <View style={sectionChrome.summary}>
                 <Text style={sectionChrome.summaryKicker}>
-                  {t("LOCAL SUPPORT / FIND YOUR NEXT STEP", "APOYO LOCAL / TU SIGUIENTE PASO")}
+                  {t(
+                    "LOCAL SUPPORT / FIND YOUR NEXT STEP",
+                    "APOYO LOCAL / TU SIGUIENTE PASO",
+                  )}
                 </Text>
-                <Text style={sectionChrome.summaryValue}>{data.resources.length}</Text>
+                <Text style={sectionChrome.summaryValue}>
+                  {data.resources.length}
+                </Text>
                 <Text style={sectionChrome.summaryDetail}>
-                  {t("services in the directory · Search by name or category below.", "servicios en el directorio · Busca por nombre o categoría.")}
+                  {t(
+                    "services in the directory · Search by name or category below.",
+                    "servicios en el directorio · Busca por nombre o categoría.",
+                  )}
                 </Text>
               </View>
               {input(
@@ -2983,15 +3030,32 @@ function Screen() {
                     )}
                     {rows.map((r) => (
                       <Card key={r.id}>
-                        <View style={[s.row, { justifyContent: "space-between" }]}>
-                          <Text style={sectionChrome.itemEyebrow}>{r.category}</Text>
-                          <Text style={[sectionChrome.itemEyebrow, { color: "#6E5A63" }]}>{r.city}</Text>
+                        <View
+                          style={[s.row, { justifyContent: "space-between" }]}
+                        >
+                          <Text style={sectionChrome.itemEyebrow}>
+                            {r.category}
+                          </Text>
+                          <Text
+                            style={[
+                              sectionChrome.itemEyebrow,
+                              { color: "#6E5A63" },
+                            ]}
+                          >
+                            {r.city}
+                          </Text>
                         </View>
                         <Heading>{r.name}</Heading>
                         <Body>{r.description}</Body>
                         <View style={sectionChrome.detailStrip}>
-                          <Ionicons name="location-outline" size={19} color={colors.primary} />
-                          <Text style={[s.body, { flex: 1, fontSize: 14 }]}>{r.address}</Text>
+                          <Ionicons
+                            name="location-outline"
+                            size={19}
+                            color={colors.primary}
+                          />
+                          <Text style={[s.body, { flex: 1, fontSize: 14 }]}>
+                            {r.address}
+                          </Text>
                         </View>
                         {r.phone && (
                           <Button
@@ -3592,30 +3656,27 @@ function Screen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-      <BottomNav
+      {!activeLesson && <TopNav
         items={[
-          { key: "Home", icon: "home-outline", label: t("Home", "Inicio") },
-          {
-            key: "Budget",
-            icon: "wallet-outline",
-            label: t("Money", "Dinero"),
-          },
-          { key: "Learn", icon: "book-outline", label: t("Learn", "Aprende") },
-          {
-            key: "Practice",
-            icon: "flask-outline",
-            label: t("Practice", "Practica"),
-          },
-          {
-            key: "Community",
-            icon: "people-outline",
-            label: t("Forum", "Foro"),
-          },
-          { key: "More", icon: "settings-outline", label: t("Settings", "Ajustes") },
+          { key: "Home", icon: "home", label: t("Learn", "Aprende") },
+          { key: "Practice", icon: "barbell", label: t("Practice", "Practica") },
+          { key: "Quests", icon: "gift", label: t("Quests", "Misiones") },
+          { key: "Budget", icon: "wallet", label: t("Money", "Dinero") },
+          { key: "Community", icon: "people", label: t("Forum", "Foro") },
+          { key: "More", icon: "person-circle", label: t("Profile", "Perfil") },
         ]}
-        selected={navSelected("More") ? "More" : tab}
+        selected={tab}
+        es={es}
+        secondaryItems={[
+          { key: "Dashboard", icon: "grid", label: t("Dashboard", "Mi panel") },
+          { key: "Learn", icon: "book", label: t("Library", "Biblioteca") },
+          { key: "Workshops", icon: "calendar", label: t("Workshops", "Talleres") },
+          { key: "Resources", icon: "location", label: t("Resources", "Recursos") },
+          { key: "Settings", icon: "settings", label: t("Settings", "Ajustes") },
+          ...(profile.role === "ambassador" || profile.role === "admin" ? [{ key: "Ambassador", icon: "ribbon", label: t("Ambassador", "Embajadora") }] : []),
+        ]}
         onSelect={go}
-      />
+      />}
     </SafeAreaView>
   );
 }

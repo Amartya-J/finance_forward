@@ -2,16 +2,16 @@
 
 ## Direction
 
-Keep the participant app grounded in forest green, with a fresh editorial dashboard layout. These are task interfaces: participant tools and an administrative workspace. Clarity, familiar controls, and accessibility take priority over decoration. Apply Impeccable's Operate and Polish guidance while preserving this identity.
+Use a Duolingo-style participant experience with a winding lesson path, raised rounded controls, short quiz steps, and responsive navigation. Keep the existing dashboard and every tool available. These are task interfaces: participant tools and an administrative workspace. Clarity, familiar controls, and accessibility take priority over decoration. Apply Impeccable's Operate and Polish guidance while preserving this identity.
 
 ## Color and spacing
 
-- Forest green (`#173F35`) carries primary actions, navigation, and text emphasis.
-- Pale sage (`#F3F5EE`) is the canvas; white distinguishes tools and grouped information.
-- Light lime (`#DDF0B8`) marks selected controls and featured content.
-- Dark green text (`#203B34`) and muted text (`#526257`) must retain sufficient contrast; avoid tiny or faint data labels.
-- Use semantic color roles across native screens, following daisyUI's theme guidance. Warm apricot (`#F3C797`) is reserved for supporting emphasis.
-- Use consistent spacing steps and group related fields. Avoid nested card borders and repeated equal-weight containers.
+- Magenta (`#C6358D`) carries learning actions and selected navigation; plum (`#662044`) carries primary text and supporting emphasis.
+- Gold (`#C9A34D`, `#EED578`) marks achievements and progress.
+- The default night theme uses a deep plum canvas with magenta actions, gold achievements, and soft borders; existing theme choices remain available.
+- Use the official Finance Forward logo. Keep all existing tools, content, account controls, and saved data.
+- Learning progress reads existing course records. Daily XP and streak activity are stored per account on this device; course progress retains its existing synchronization. A seven-day calendar uses local dates and refreshes while the app is open. Only the earliest unfinished unit is highlighted as the next suggested step; all content remains accessible.
+
 
 ## Type and controls
 
@@ -19,7 +19,7 @@ Use a readable sans family with a stronger dashboard heading scale, readable bod
 
 ## Responsive behavior
 
-The mobile app uses a centered reading width on web and bottom navigation on phones. The admin sidebar collapses on narrow screens; data tables scroll inside their container rather than forcing page overflow. Check desktop and phone layouts with realistic text and Spanish expansion.
+The participant app uses a compact floating top bar with primary links and a More dropdown. Phones use the same top bar with an expandable menu. The Learn page retains its winding lesson path and right column for XP, progress, quests, and streaks. The admin sidebar collapses on narrow screens; data tables scroll inside their container rather than forcing page overflow. Check desktop and phone layouts with realistic text and Spanish expansion.
 
 ## Verification
 

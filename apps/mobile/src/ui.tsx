@@ -5,10 +5,10 @@ import { useStore } from "./store";
 export const colors = {
   primary: "#662044",
   secondary: "#F7ECCD",
-  canvas: "#F4F0E9",
+  canvas: "#FFFFFF",
   ink: "#252127",
   muted: "#625B61",
-  line: "#D9CEC9",
+  line: "#E8E0E6",
   white: "#FFFFFF",
   accent: "#EED578",
   focus: "#963068",
@@ -32,10 +32,10 @@ export const styles = StyleSheet.create({
   },
   card: {
     padding: 25,
-    borderRadius: 8,
-    backgroundColor: "#FFFCF7",
-    borderWidth: 1,
-    borderColor: "#D8CBC4",
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    borderColor: "#E8E0E6",
     gap: 16,
     shadowColor: "#662044",
     shadowOpacity: 0.035,
@@ -44,11 +44,11 @@ export const styles = StyleSheet.create({
     elevation: 1,
   },
   title: {
-    fontSize: 48,
-    lineHeight: 52,
+    fontSize: 34,
+    lineHeight: 41,
     fontWeight: "800",
     color: colors.primary,
-    letterSpacing: -2,
+    letterSpacing: -0.8,
   },
   h2: {
     fontSize: 22,
@@ -75,15 +75,16 @@ export const styles = StyleSheet.create({
     minHeight: 48,
   },
   button: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
+    backgroundColor: "#C6358D",
+    borderRadius: 15,
     paddingVertical: 13,
     paddingHorizontal: 18,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 50,
     borderWidth: 2,
-    borderColor: "transparent",
+    borderBottomWidth: 5,
+    borderColor: "#98256B",
     flexDirection: "row",
     gap: 8,
   },
@@ -91,7 +92,8 @@ export const styles = StyleSheet.create({
     color: "white",
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: "600",
+    fontWeight: "800",
+    letterSpacing: 0.4,
     flexShrink: 1,
     textAlign: "center",
   },
@@ -168,11 +170,11 @@ export function Button({
       onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
         styles.button,
-        secondary && { backgroundColor: colors.secondary },
+        secondary && { backgroundColor: "#FFFFFF", borderColor: "#E8E0E6" },
         hovered &&
-          !disabled && { backgroundColor: secondary ? "#F0DEAB" : "#511635" },
-        pressed && { opacity: 0.8 },
-        disabled && { backgroundColor: "#EAE6E8" },
+          !disabled && { backgroundColor: secondary ? "#FFF5FB" : "#B42C7E" },
+        pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2, marginTop: 3 },
+        disabled && { backgroundColor: "#EAE6E8", borderColor: "#D6CCD2" },
         focused && {
           borderColor: secondary ? colors.primary : colors.secondary,
         },
@@ -353,18 +355,18 @@ export function Progress({ value }: { value: number }) {
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
       style={{
-        height: 9,
-        borderRadius: 8,
+        height: 16,
+        borderRadius: 10,
         backgroundColor: colors.line,
         overflow: "hidden",
       }}
     >
       <View
         style={{
-          height: 9,
+          height: 16,
           width: `${percent}%`,
-          backgroundColor: "#963068",
-          borderRadius: 8,
+          backgroundColor: "#C6358D",
+          borderRadius: 10,
         }}
       />
     </View>

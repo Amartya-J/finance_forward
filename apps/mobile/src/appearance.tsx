@@ -13,6 +13,7 @@ import {
   StyleSheet,
   AccessibilityInfo,
   useColorScheme,
+  Platform,
 } from "react-native";
 import type {
   TextProps,
@@ -43,7 +44,7 @@ type Pref = {
   motion: boolean;
 };
 export const defaults: Pref = {
-  theme: "plum",
+  theme: "night",
   size: "standard",
   spacing: false,
   contrast: false,
@@ -78,7 +79,7 @@ export function AppearanceProvider({
               p.theme,
             )
               ? p.theme
-              : "plum",
+              : defaults.theme,
             size: ["standard", "large", "largest"].includes(p.size)
               ? p.size
               : "standard",
@@ -121,7 +122,7 @@ export function AppearanceProvider({
         reduce: prefs.motion || osMotion,
       }}
     >
-      <Surface.Provider value={prefs.theme === "night" || (prefs.theme === "system" && os === "dark") ? "#1c1c1c" : "#ffffff"}>
+      <Surface.Provider value={prefs.theme === "night" || (prefs.theme === "system" && os === "dark") ? "#19141e" : "#ffffff"}>
         {children}
       </Surface.Provider>
     </C.Provider>
@@ -200,6 +201,12 @@ function color(value: unknown, c: Config): unknown {
       return c.prefs.theme === "forest" ? "#bfe5c8" : "#c4e5fa";
   }
   if (!c.dark) return value;
+  const night: Record<string, string> = {
+    "#ffffff": "#19141e", "#252127": "#f4eef6", "#eee8ee": "#403543", "#e8e0e6": "#403543", "#e8dee5": "#403543", "#e5dce3": "#403543",
+    "#fce9f5": "#382132", "#fbe8f4": "#382132", "#f4d2e8": "#59304a", "#ecc3de": "#75405f", "#c6358d": "#c6358d", "#98256b": "#98256b", "#c9a34d": "#c9a34d", "#eed578": "#eed578",
+    "#887b84": "#c2b3bf", "#948491": "#ad9da9", "#776a74": "#e3d6e0", "#93868f": "#b4a6b1", "#8d7e88": "#b4a6b1", "#eae5e9": "#39303d", "#d4cbd2": "#2b2330",
+  };
+  if (night[hex]) return night[hex];
   // Mirror lightness while retaining hue, so light ink on dark panels remains paired.
   const shift = 255 - Math.max(...rgb) - Math.min(...rgb);
   return (
@@ -230,10 +237,16 @@ function style(raw: any, c: Config, text = false, parentSurface = "#ffffff"): an
     if (c.prefs.spacing)
       out.letterSpacing = Math.max(base.letterSpacing ?? 0, 0.4);
     if (!base.color && c.dark) out.color = "#ededed";
+    if (!base.fontFamily && Platform.OS === "web") out.fontFamily = 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif';
   }
   for (const prop of Object.keys(base))
     if (prop === "color" || prop.endsWith("Color")) {
-      const next = color(base[prop], c);
+      let next = color(base[prop], c);
+      if (text && c.dark && prop === "color") {
+        const foreground = rgbOf(base[prop]);
+        const background = rgbOf(surfaceOf(raw, c, parentSurface));
+        if (foreground && background && Math.min(...foreground) > 210 && background[0] * 0.299 + background[1] * 0.587 + background[2] * 0.114 < 155) next = "#f4eef6";
+      }
       if (next !== base[prop]) out[prop] = next;
     }
   if (text && c.prefs.contrast) {

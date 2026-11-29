@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "./appearance";
 import { Button, Field } from "./ui";
 import type { Language } from "./domain";
+import Ionicons from "./AppIcons";
 import LemonadeGame, {
   initialBusiness,
   type BusinessState,
@@ -238,6 +239,7 @@ export default function PracticeScreen({
   };
   return (
     <View style={lab.shell}>
+      <View style={lab.hubHeader}><View style={lab.hubIcon}><Ionicons name="barbell" size={38} color="#C6358D" /></View><View style={{flex:1, gap:6}}><Text accessibilityRole="header" style={lab.hubTitle}>{t("Practice hub", "Centro de práctica")}</Text><Text style={lab.body}>{t("Try it. Learn from it. Grow your confidence.", "Prueba, aprende y gana confianza.")}</Text></View></View>
       <View style={lab.tabRow}>
         {(["Simulate", "Invest"] as const).map((id, i) => (
           <Pressable
@@ -571,13 +573,16 @@ export default function PracticeScreen({
   );
 }
 const lab = StyleSheet.create({
-  shell: { gap: 18 },
+  shell: { gap: 22 },
+  hubHeader: { flexDirection: "row", alignItems: "center", gap: 18, paddingVertical: 15 },
+  hubIcon: { width: 78, height: 78, borderRadius: 22, backgroundColor: "#FCE9F5", borderWidth: 2, borderBottomWidth: 5, borderColor: "#ECC3DE", alignItems: "center", justifyContent: "center" },
+  hubTitle: { color: "#342434", fontSize: 30, lineHeight: 37, fontWeight: "800" },
   tabRow: {
     flexDirection: "row",
     gap: 7,
     padding: 5,
     borderRadius: 14,
-    backgroundColor: "#ECE4E1",
+    backgroundColor: "#FCF0F8",
   },
   tab: {
     flex: 1,
@@ -585,12 +590,13 @@ const lab = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 8,
-    borderRadius: 10,
+    borderRadius: 13,
   },
   chosen: {
     backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#D8C8CC",
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: "#E9BAD8",
   },
   tabText: { fontSize: 13, fontWeight: "800", color: "#5C4A54" },
   chosenText: { color: "#612546" },
